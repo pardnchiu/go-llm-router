@@ -6,7 +6,7 @@ import (
 	"net/http"
 
 	llmrouter "github.com/pardnchiu/go-llm-router/core"
-	oauthGrok "github.com/pardnchiu/go-llm-router/core/oauth/grok"
+	oauthGrok "github.com/pardnchiu/go-llm-router/core/oauth/login/grok"
 )
 
 type Agent struct {

@@ -14,10 +14,11 @@ import (
 	"github.com/pardnchiu/go-llm-router/core/api_key/nvidia"
 	"github.com/pardnchiu/go-llm-router/core/api_key/ollamacloud"
 	"github.com/pardnchiu/go-llm-router/core/api_key/openai"
+	"github.com/pardnchiu/go-llm-router/core/api_key/openrouter"
 	"github.com/pardnchiu/go-llm-router/core/api_key/typesafe"
-	"github.com/pardnchiu/go-llm-router/core/binary/claudeCode"
 	"github.com/pardnchiu/go-llm-router/core/copilot"
 	"github.com/pardnchiu/go-llm-router/core/grok"
+	"github.com/pardnchiu/go-llm-router/core/oauth/binary/claudeCode"
 	openaicodex "github.com/pardnchiu/go-llm-router/core/openaiCodex"
 )
 

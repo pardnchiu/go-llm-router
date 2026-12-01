@@ -7,7 +7,7 @@ import (
 	"sync"
 
 	llmrouter "github.com/pardnchiu/go-llm-router/core"
-	oauthCopilot "github.com/pardnchiu/go-llm-router/core/oauth/copilot"
+	oauthCopilot "github.com/pardnchiu/go-llm-router/core/oauth/login/copilot"
 )
 
 type Agent struct {
