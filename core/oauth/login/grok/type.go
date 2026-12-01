@@ -1,4 +1,4 @@
-package oauthGrok
+package grok
 
 const (
 	tokenKey    = "GROK_OAUTH_TOKEN"

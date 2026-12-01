@@ -7,7 +7,7 @@ import (
 	"sync"
 
 	llmrouter "github.com/pardnchiu/go-llm-router/core"
-	oauthCopilot "github.com/pardnchiu/go-llm-router/core/oauth/login/copilot"
+	oauthlogincopilot "github.com/pardnchiu/go-llm-router/core/oauth/login/copilot"
 )
 
 type Agent struct {
@@ -43,7 +43,7 @@ func (a *Agent) Name() string {
 }
 
 func (a *Agent) authHeader(ctx context.Context) (string, error) {
-	refresh, err := oauthCopilot.EnsureFreshSession(ctx, a.Token, a.Refresh)
+	refresh, err := oauthlogincopilot.EnsureFreshSession(ctx, a.Token, a.Refresh)
 	if err != nil {
 		return "", fmt.Errorf("oauth.EnsureFreshSession: %w", err)
 	}

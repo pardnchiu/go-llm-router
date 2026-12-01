@@ -1,4 +1,4 @@
-package oauthCopilot
+package copilot
 
 import (
 	"context"

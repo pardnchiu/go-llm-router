@@ -6,7 +6,7 @@ import (
 	"net/http"
 
 	llmrouter "github.com/pardnchiu/go-llm-router/core"
-	oauthGrok "github.com/pardnchiu/go-llm-router/core/oauth/login/grok"
+	oauthlogingrok "github.com/pardnchiu/go-llm-router/core/oauth/login/grok"
 )
 
 type Agent struct {
@@ -42,9 +42,9 @@ func (a *Agent) Name() string {
 func (a *Agent) headers(ctx context.Context) (map[string]string, error) {
 	auth := "Bearer " + a.apiKey
 	if a.token != nil {
-		token, err := oauthGrok.EnsureFresh(ctx, a.token)
+		token, err := oauthlogingrok.EnsureFresh(ctx, a.token)
 		if err != nil {
-			return nil, fmt.Errorf("oauthGrok: EnsureFresh: %w", err)
+			return nil, fmt.Errorf("oauthlogingrok: EnsureFresh: %w", err)
 		}
 		a.token = token
 		auth = "Bearer " + token.AccessToken

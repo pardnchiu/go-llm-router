@@ -5,7 +5,7 @@ import (
 	"fmt"
 
 	llmrouter "github.com/pardnchiu/go-llm-router/core"
-	copilotResponse "github.com/pardnchiu/go-llm-router/core/oauth/copilot/response"
+	oauthcopilotresponse "github.com/pardnchiu/go-llm-router/core/oauth/copilot/response"
 	go_pkg_http "github.com/pardnchiu/go-pkg/http"
 )
 
@@ -39,8 +39,8 @@ func (a *Agent) buildResponsesBody(ctx context.Context, messages []llmrouter.Mes
 
 	body := map[string]any{
 		"model":        a.model,
-		"input":        copilotResponse.ConvertInput(nonSystem),
-		"tools":        copilotResponse.ConvertTools(tools),
+		"input":        oauthcopilotresponse.ConvertInput(nonSystem),
+		"tools":        oauthcopilotresponse.ConvertTools(tools),
 		"instructions": instructions,
 		"store":        false,
 	}
@@ -81,7 +81,7 @@ func (a *Agent) Send(ctx context.Context, messages []llmrouter.Message, tools []
 	fast := mode == llmrouter.ModeFast && llmrouter.SupportFast("openai", a.model)
 
 	if llmrouter.ResponsesAPI("openai", a.model) {
-		result, code, err := go_pkg_http.POST[copilotResponse.Output](ctx, a.httpClient, responsesAPI, a.headers(), a.buildResponsesBody(ctx, messages, tools, reasoning, fast), "json")
+		result, code, err := go_pkg_http.POST[oauthcopilotresponse.Output](ctx, a.httpClient, responsesAPI, a.headers(), a.buildResponsesBody(ctx, messages, tools, reasoning, fast), "json")
 		if err != nil {
 			return nil, code, err
 		}
@@ -92,7 +92,7 @@ func (a *Agent) Send(ctx context.Context, messages []llmrouter.Message, tools []
 			llmrouter.WarnFastDowngrade("openai", a.model, result.ServiceTier)
 		}
 
-		out := copilotResponse.ConvertOutput(result)
+		out := oauthcopilotresponse.ConvertOutput(result)
 		return &out, code, nil
 	}
 

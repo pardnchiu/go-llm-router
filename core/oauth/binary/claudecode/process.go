@@ -1,4 +1,4 @@
-package claudeCode
+package claudecode
 
 import (
 	"bufio"
@@ -16,7 +16,7 @@ import (
 	"time"
 
 	llmrouter "github.com/pardnchiu/go-llm-router/core"
-	"github.com/pardnchiu/go-llm-router/core/oauth/binary/textTool"
+	"github.com/pardnchiu/go-llm-router/core/oauth/binary/texttool"
 	go_pkg_filesystem "github.com/pardnchiu/go-pkg/filesystem"
 	go_pkg_utils "github.com/pardnchiu/go-pkg/utils"
 )
@@ -31,8 +31,8 @@ const (
 )
 
 var (
-	plainPrompt = strings.ReplaceAll(textTool.BasePrompt, textTool.DEFAULT_TOOL, "You have no native tools.")
-	toolPrompt  = plainPrompt + "\n" + textTool.ProtocolPrompt
+	plainPrompt = strings.ReplaceAll(texttool.BasePrompt, texttool.DEFAULT_TOOL, "You have no native tools.")
+	toolPrompt  = plainPrompt + "\n" + texttool.ProtocolPrompt
 )
 
 var (
@@ -329,7 +329,7 @@ func (p *process) readResult() (*resultLine, error) {
 }
 
 func buildOutput(line *resultLine) (*llmrouter.Output, int, error) {
-	message, finish, err := textTool.ParseReply(line.Result)
+	message, finish, err := texttool.ParseReply(line.Result)
 	if err != nil {
 		return nil, 0, fmt.Errorf("claude: %w", err)
 	}

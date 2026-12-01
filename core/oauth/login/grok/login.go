@@ -1,4 +1,4 @@
-package oauthGrok
+package grok
 
 import (
 	"context"

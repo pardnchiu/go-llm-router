@@ -1,4 +1,4 @@
-package claudeCode
+package claudecode
 
 import (
 	"bytes"

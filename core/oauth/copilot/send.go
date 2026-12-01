@@ -7,7 +7,7 @@ import (
 	"strings"
 
 	llmrouter "github.com/pardnchiu/go-llm-router/core"
-	copilotResponse "github.com/pardnchiu/go-llm-router/core/oauth/copilot/response"
+	oauthcopilotresponse "github.com/pardnchiu/go-llm-router/core/oauth/copilot/response"
 	go_pkg_http "github.com/pardnchiu/go-pkg/http"
 )
 
@@ -45,8 +45,8 @@ func (a *Agent) buildResponsesBody(messages []llmrouter.Message, tools []llmrout
 
 	body := map[string]any{
 		"model":        a.model,
-		"input":        copilotResponse.ConvertInput(nonSystem),
-		"tools":        copilotResponse.ConvertTools(tools),
+		"input":        oauthcopilotresponse.ConvertInput(nonSystem),
+		"tools":        oauthcopilotresponse.ConvertTools(tools),
 		"instructions": instructions,
 		"store":        false,
 	}
@@ -128,7 +128,7 @@ func (a *Agent) Send(ctx context.Context, messages []llmrouter.Message, tools []
 	if a.useResponses(ctx) {
 		body := a.buildResponsesBody(messages, tools, reasoning)
 
-		result, code, err := go_pkg_http.POST[copilotResponse.Output](ctx, a.httpClient, responsesAPI, headers, body, "json")
+		result, code, err := go_pkg_http.POST[oauthcopilotresponse.Output](ctx, a.httpClient, responsesAPI, headers, body, "json")
 		if err != nil {
 			return nil, code, err
 		}
@@ -136,7 +136,7 @@ func (a *Agent) Send(ctx context.Context, messages []llmrouter.Message, tools []
 			return nil, code, fmt.Errorf("%s: %s", label, result.Error.Message)
 		}
 
-		out := copilotResponse.ConvertOutput(result)
+		out := oauthcopilotresponse.ConvertOutput(result)
 		return &out, code, nil
 	}
 

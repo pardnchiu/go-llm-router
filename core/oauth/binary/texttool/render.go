@@ -1,4 +1,4 @@
-package textTool
+package texttool
 
 import (
 	"crypto/sha256"

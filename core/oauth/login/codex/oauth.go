@@ -1,4 +1,4 @@
-package oauthCodex
+package codex
 
 import (
 	"context"

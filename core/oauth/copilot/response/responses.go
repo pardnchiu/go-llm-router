@@ -1,4 +1,4 @@
-package copilotResponse
+package response
 
 import (
 	"encoding/json"

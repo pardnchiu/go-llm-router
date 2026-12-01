@@ -1,10 +1,10 @@
-package claudeCode
+package claudecode
 
 import (
 	"strings"
 
 	llmrouter "github.com/pardnchiu/go-llm-router/core"
-	"github.com/pardnchiu/go-llm-router/core/oauth/binary/textTool"
+	"github.com/pardnchiu/go-llm-router/core/oauth/binary/texttool"
 )
 
 type blockWriter struct {
@@ -56,12 +56,12 @@ func imageSource(url string) map[string]any {
 
 func renderInitial(system string, toolDefs []llmrouter.Tool, messages []llmrouter.Message) []map[string]any {
 	w := &blockWriter{}
-	textTool.WriteInitial(w, system, toolDefs, messages)
+	texttool.WriteInitial(w, system, toolDefs, messages)
 	return w.blocks()
 }
 
 func renderMessages(messages []llmrouter.Message, idName map[string]string) []map[string]any {
 	w := &blockWriter{}
-	textTool.WriteMessages(w, messages, idName)
+	texttool.WriteMessages(w, messages, idName)
 	return w.blocks()
 }

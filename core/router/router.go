@@ -17,7 +17,7 @@ import (
 	"github.com/pardnchiu/go-llm-router/core/api_key/openrouter"
 	"github.com/pardnchiu/go-llm-router/core/api_key/typesafe"
 	"github.com/pardnchiu/go-llm-router/core/grok"
-	"github.com/pardnchiu/go-llm-router/core/oauth/binary/claudeCode"
+	"github.com/pardnchiu/go-llm-router/core/oauth/binary/claudecode"
 	"github.com/pardnchiu/go-llm-router/core/oauth/codex"
 	"github.com/pardnchiu/go-llm-router/core/oauth/copilot"
 )
@@ -40,7 +40,7 @@ var newFn = map[string]func(config Config) (llmrouter.Agent, error){
 		return claude.New(llmrouter.Config{Model: strings.TrimPrefix(config.Name, llmrouter.PROVIDER_CLAUDE+"@"), APIKey: config.APIKey})
 	},
 	llmrouter.PROVIDER_CLAUDE_CODE: func(config Config) (llmrouter.Agent, error) {
-		return claudeCode.New(llmrouter.Config{
+		return claudecode.New(llmrouter.Config{
 			Model:       strings.TrimPrefix(config.Name, llmrouter.PROVIDER_CLAUDE_CODE+"@"),
 			EnableThird: config.EnableThird,
 			StateDir:    config.StateDir,

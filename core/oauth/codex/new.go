@@ -6,7 +6,7 @@ import (
 	"net/http"
 
 	llmrouter "github.com/pardnchiu/go-llm-router/core"
-	oauthCodex "github.com/pardnchiu/go-llm-router/core/oauth/login/codex"
+	oauthlogincodex "github.com/pardnchiu/go-llm-router/core/oauth/login/codex"
 )
 
 type Agent struct {
@@ -34,9 +34,9 @@ func (a *Agent) Name() string {
 }
 
 func (a *Agent) authHeader(ctx context.Context) (string, error) {
-	token, err := oauthCodex.EnsureFresh(ctx, a.token)
+	token, err := oauthlogincodex.EnsureFresh(ctx, a.token)
 	if err != nil {
-		return "", fmt.Errorf("oauthCodex.EnsureFresh: %w", err)
+		return "", fmt.Errorf("oauthlogincodex.EnsureFresh: %w", err)
 	}
 	a.token = token
 	return "Bearer " + token.AccessToken, nil

@@ -8,7 +8,7 @@ import (
 	"strings"
 
 	llmrouter "github.com/pardnchiu/go-llm-router/core"
-	copilotResponse "github.com/pardnchiu/go-llm-router/core/oauth/copilot/response"
+	oauthcopilotresponse "github.com/pardnchiu/go-llm-router/core/oauth/copilot/response"
 )
 
 const responsesAPI = "https://api.x.ai/v1/responses"
@@ -31,7 +31,7 @@ func responsesBody(ctx context.Context, model string, messages []llmrouter.Messa
 
 	body := map[string]any{
 		"model":        model,
-		"input":        copilotResponse.ConvertInput(nonSystem),
+		"input":        oauthcopilotresponse.ConvertInput(nonSystem),
 		"tools":        buildTools(tools, xSearch),
 		"instructions": instructions,
 		"store":        false,
@@ -50,7 +50,7 @@ func responsesBody(ctx context.Context, model string, messages []llmrouter.Messa
 }
 
 func buildTools(tools []llmrouter.Tool, xSearch bool) []any {
-	converted := copilotResponse.ConvertTools(tools)
+	converted := oauthcopilotresponse.ConvertTools(tools)
 	result := make([]any, 0, len(converted)+1)
 	for _, t := range converted {
 		result = append(result, t)
@@ -78,7 +78,7 @@ type sseEvent struct {
 		Name      string `json:"name"`
 		Arguments string `json:"arguments"`
 	} `json:"item"`
-	Response *copilotResponse.Output `json:"response"`
+	Response *oauthcopilotresponse.Output `json:"response"`
 }
 
 type pendingCall struct {
@@ -200,7 +200,7 @@ func parseSSEStream(label string, resp *http.Response) (*llmrouter.Output, error
 					Output:    ev.Response.Usage.OutputTokens,
 					CacheRead: ev.Response.Usage.InputTokensDetails.CachedTokens,
 				}
-				out := copilotResponse.ConvertOutput(*ev.Response)
+				out := oauthcopilotresponse.ConvertOutput(*ev.Response)
 				if len(out.Choices) > 0 {
 					if str, ok := out.Choices[0].Message.Content.(string); ok {
 						completedText = str
