@@ -23,14 +23,14 @@ func New(config llmrouter.Config) (*Agent, error) {
 		model:      config.Model,
 	}
 	if token, ok := config.Token.(*llmrouter.GrokToken); ok && token != nil {
-		a.provider = llmrouter.PROVIDER_GROK_OAUTH
+		a.provider = llmrouter.PROVIDER_GROK
 		a.token = token
 		return a, nil
 	}
 	if config.APIKey == "" {
 		return nil, fmt.Errorf("[Invalid] grok: New: APIKey or Token is required")
 	}
-	a.provider = llmrouter.PROVIDER_GROK
+	a.provider = llmrouter.PROVIDER_XAI
 	a.apiKey = config.APIKey
 	return a, nil
 }

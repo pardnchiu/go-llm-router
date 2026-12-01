@@ -52,8 +52,8 @@ var newFn = map[string]func(config Config) (llmrouter.Agent, error){
 	llmrouter.PROVIDER_GEMINI: func(config Config) (llmrouter.Agent, error) {
 		return gemini.New(llmrouter.Config{Model: strings.TrimPrefix(config.Name, llmrouter.PROVIDER_GEMINI+"@"), APIKey: config.APIKey})
 	},
-	llmrouter.PROVIDER_GROK: func(config Config) (llmrouter.Agent, error) {
-		return grok.New(llmrouter.Config{Model: strings.TrimPrefix(config.Name, llmrouter.PROVIDER_GROK+"@"), APIKey: config.APIKey})
+	llmrouter.PROVIDER_XAI: func(config Config) (llmrouter.Agent, error) {
+		return grok.New(llmrouter.Config{Model: strings.TrimPrefix(config.Name, llmrouter.PROVIDER_XAI+"@"), APIKey: config.APIKey})
 	},
 	llmrouter.PROVIDER_DEEPSEEK: func(config Config) (llmrouter.Agent, error) {
 		return deepseek.New(llmrouter.Config{Model: strings.TrimPrefix(config.Name, llmrouter.PROVIDER_DEEPSEEK+"@"), APIKey: config.APIKey})
@@ -93,8 +93,8 @@ var newFn = map[string]func(config Config) (llmrouter.Agent, error){
 	llmrouter.PROVIDER_CODEX: func(config Config) (llmrouter.Agent, error) {
 		return codex.New(llmrouter.Config{Model: strings.TrimPrefix(config.Name, llmrouter.PROVIDER_CODEX+"@"), Token: config.Token})
 	},
-	llmrouter.PROVIDER_GROK_OAUTH: func(config Config) (llmrouter.Agent, error) {
-		return grok.New(llmrouter.Config{Model: strings.TrimPrefix(config.Name, llmrouter.PROVIDER_GROK_OAUTH+"@"), Token: config.Token})
+	llmrouter.PROVIDER_GROK: func(config Config) (llmrouter.Agent, error) {
+		return grok.New(llmrouter.Config{Model: strings.TrimPrefix(config.Name, llmrouter.PROVIDER_GROK+"@"), Token: config.Token})
 	},
 }
 

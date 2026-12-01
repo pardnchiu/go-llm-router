@@ -11,7 +11,7 @@ func (a *Agent) SendStream(ctx context.Context, messages []llmrouter.Message, to
 	if err != nil {
 		return nil, err
 	}
-	fast := mode == llmrouter.ModeFast && llmrouter.SupportFast(llmrouter.PROVIDER_GROK, a.model)
+	fast := mode == llmrouter.ModeFast && llmrouter.SupportFast(a.provider, a.model)
 
 	resp, err := llmrouter.OpenStream(ctx, a.httpClient, responsesAPI, headers, a.buildBody(ctx, messages, tools, reasoning, fast), a.provider)
 	if err != nil {

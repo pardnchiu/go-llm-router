@@ -21,7 +21,7 @@ func (a *Agent) Send(ctx context.Context, messages []llmrouter.Message, tools []
 	if err != nil {
 		return nil, 0, err
 	}
-	fast := mode == llmrouter.ModeFast && llmrouter.SupportFast(llmrouter.PROVIDER_GROK, a.model)
+	fast := mode == llmrouter.ModeFast && llmrouter.SupportFast(a.provider, a.model)
 
 	resp, err := go_pkg_http.POSTStream(ctx, a.httpClient, responsesAPI, headers, a.buildBody(ctx, messages, tools, reasoning, fast), "json")
 	if err != nil {
