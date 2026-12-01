@@ -1,4 +1,4 @@
-package openaicodex
+package codex
 
 import (
 	"context"
@@ -19,7 +19,7 @@ type Agent struct {
 func New(config llmrouter.Config) (*Agent, error) {
 	token, ok := config.Token.(*llmrouter.CodexToken)
 	if !ok || token == nil {
-		return nil, fmt.Errorf("openaicodex.New: Token is required")
+		return nil, fmt.Errorf("[Invalid] codex: New: Token is required")
 	}
 
 	return &Agent{

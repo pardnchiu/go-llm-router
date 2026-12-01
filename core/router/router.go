@@ -16,10 +16,10 @@ import (
 	"github.com/pardnchiu/go-llm-router/core/api_key/openai"
 	"github.com/pardnchiu/go-llm-router/core/api_key/openrouter"
 	"github.com/pardnchiu/go-llm-router/core/api_key/typesafe"
-	"github.com/pardnchiu/go-llm-router/core/copilot"
 	"github.com/pardnchiu/go-llm-router/core/grok"
 	"github.com/pardnchiu/go-llm-router/core/oauth/binary/claudeCode"
-	openaicodex "github.com/pardnchiu/go-llm-router/core/openaiCodex"
+	"github.com/pardnchiu/go-llm-router/core/oauth/codex"
+	"github.com/pardnchiu/go-llm-router/core/oauth/copilot"
 )
 
 type Config struct {
@@ -91,7 +91,7 @@ var newFn = map[string]func(config Config) (llmrouter.Agent, error){
 		return copilot.New(llmrouter.Config{Model: strings.TrimPrefix(config.Name, llmrouter.PROVIDER_COPILOT+"@"), Token: config.Token})
 	},
 	llmrouter.PROVIDER_CODEX: func(config Config) (llmrouter.Agent, error) {
-		return openaicodex.New(llmrouter.Config{Model: strings.TrimPrefix(config.Name, llmrouter.PROVIDER_CODEX+"@"), Token: config.Token})
+		return codex.New(llmrouter.Config{Model: strings.TrimPrefix(config.Name, llmrouter.PROVIDER_CODEX+"@"), Token: config.Token})
 	},
 	llmrouter.PROVIDER_GROK_OAUTH: func(config Config) (llmrouter.Agent, error) {
 		return grok.New(llmrouter.Config{Model: strings.TrimPrefix(config.Name, llmrouter.PROVIDER_GROK_OAUTH+"@"), Token: config.Token})

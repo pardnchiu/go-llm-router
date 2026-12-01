@@ -1,4 +1,4 @@
-package openaicodex
+package codex
 
 import (
 	llmrouter "github.com/pardnchiu/go-llm-router/core"

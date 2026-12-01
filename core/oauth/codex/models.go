@@ -1,4 +1,4 @@
-package openaicodex
+package codex
 
 import (
 	"context"

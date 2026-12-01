@@ -8,7 +8,7 @@ import (
 	"strings"
 
 	llmrouter "github.com/pardnchiu/go-llm-router/core"
-	copilotResponse "github.com/pardnchiu/go-llm-router/core/copilot/response"
+	copilotResponse "github.com/pardnchiu/go-llm-router/core/oauth/copilot/response"
 )
 
 const responsesAPI = "https://api.x.ai/v1/responses"
