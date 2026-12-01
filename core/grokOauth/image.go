@@ -5,7 +5,7 @@ import (
 	"fmt"
 
 	llmrouter "github.com/pardnchiu/go-llm-router/core"
-	"github.com/pardnchiu/go-llm-router/core/grok"
+	"github.com/pardnchiu/go-llm-router/core/api_key/grok"
 )
 
 func (a *Agent) GenerateImage(ctx context.Context, prompt string, opts llmrouter.ImageOptions) (*llmrouter.ImageResult, error) {

@@ -5,7 +5,7 @@ import (
 	"fmt"
 
 	llmrouter "github.com/pardnchiu/go-llm-router/core"
-	"github.com/pardnchiu/go-llm-router/core/openai"
+	"github.com/pardnchiu/go-llm-router/core/api_key/openai"
 )
 
 const imageLabel = "codex image"
