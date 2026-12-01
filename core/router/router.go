@@ -5,8 +5,9 @@ import (
 	"strings"
 
 	llmrouter "github.com/pardnchiu/go-llm-router/core"
+	"github.com/pardnchiu/go-llm-router/core/binary/claudeCode"
 	"github.com/pardnchiu/go-llm-router/core/claude"
-	"github.com/pardnchiu/go-llm-router/core/claudeCode"
+	"github.com/pardnchiu/go-llm-router/core/binary/claudeCode"
 	"github.com/pardnchiu/go-llm-router/core/cloudflare"
 	"github.com/pardnchiu/go-llm-router/core/compat"
 	"github.com/pardnchiu/go-llm-router/core/copilot"

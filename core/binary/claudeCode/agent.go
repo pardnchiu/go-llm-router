@@ -12,7 +12,7 @@ import (
 	"time"
 
 	llmrouter "github.com/pardnchiu/go-llm-router/core"
-	"github.com/pardnchiu/go-llm-router/core/textTool"
+	"github.com/pardnchiu/go-llm-router/core/binary/textTool"
 	go_pkg_utils "github.com/pardnchiu/go-pkg/utils"
 )
 

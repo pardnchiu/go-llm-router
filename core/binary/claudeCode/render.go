@@ -4,7 +4,7 @@ import (
 	"strings"
 
 	llmrouter "github.com/pardnchiu/go-llm-router/core"
-	"github.com/pardnchiu/go-llm-router/core/textTool"
+	"github.com/pardnchiu/go-llm-router/core/binary/textTool"
 )
 
 type blockWriter struct {
