@@ -1,4 +1,4 @@
-package xai
+package grok
 
 import (
 	"bufio"
@@ -11,9 +11,9 @@ import (
 	copilotResponse "github.com/pardnchiu/go-llm-router/core/copilot/response"
 )
 
-const ResponsesAPI = "https://api.x.ai/v1/responses"
+const responsesAPI = "https://api.x.ai/v1/responses"
 
-func BuildBody(ctx context.Context, model string, messages []llmrouter.Message, tools []llmrouter.Tool, effort string, fast, xSearch bool) map[string]any {
+func responsesBody(ctx context.Context, model string, messages []llmrouter.Message, tools []llmrouter.Tool, effort string, fast, xSearch bool) map[string]any {
 	var instructions string
 	var nonSystem []llmrouter.Message
 	for _, m := range messages {
@@ -88,7 +88,7 @@ type pendingCall struct {
 	args   string
 }
 
-func ParseSSEStream(label string, resp *http.Response) (*llmrouter.Output, error) {
+func parseSSEStream(label string, resp *http.Response) (*llmrouter.Output, error) {
 	var (
 		textBuf       strings.Builder
 		completedText string

@@ -10,7 +10,6 @@ import (
 	"github.com/pardnchiu/go-llm-router/core/api_key/compat"
 	"github.com/pardnchiu/go-llm-router/core/api_key/deepseek"
 	"github.com/pardnchiu/go-llm-router/core/api_key/gemini"
-	"github.com/pardnchiu/go-llm-router/core/api_key/grok"
 	"github.com/pardnchiu/go-llm-router/core/api_key/mistral"
 	"github.com/pardnchiu/go-llm-router/core/api_key/nvidia"
 	ollamacloud "github.com/pardnchiu/go-llm-router/core/api_key/ollamaCloud"
@@ -19,7 +18,7 @@ import (
 	"github.com/pardnchiu/go-llm-router/core/api_key/typesafe"
 	"github.com/pardnchiu/go-llm-router/core/binary/claudeCode"
 	"github.com/pardnchiu/go-llm-router/core/copilot"
-	grokoauth "github.com/pardnchiu/go-llm-router/core/grokOauth"
+	"github.com/pardnchiu/go-llm-router/core/grok"
 	openaicodex "github.com/pardnchiu/go-llm-router/core/openaiCodex"
 )
 
@@ -95,7 +94,7 @@ var newFn = map[string]func(config Config) (llmrouter.Agent, error){
 		return openaicodex.New(llmrouter.Config{Model: strings.TrimPrefix(config.Name, llmrouter.PROVIDER_CODEX+"@"), Token: config.Token})
 	},
 	llmrouter.PROVIDER_GROK_OAUTH: func(config Config) (llmrouter.Agent, error) {
-		return grokoauth.New(llmrouter.Config{Model: strings.TrimPrefix(config.Name, llmrouter.PROVIDER_GROK_OAUTH+"@"), Token: config.Token})
+		return grok.New(llmrouter.Config{Model: strings.TrimPrefix(config.Name, llmrouter.PROVIDER_GROK_OAUTH+"@"), Token: config.Token})
 	},
 }
 

@@ -34,7 +34,7 @@ func (a *Agent) effort(reasoning llmrouter.Reasoning) (string, bool) {
 		return "", false
 	}
 
-	level := llmrouter.ClampReasoning(reasoning, low, high, "grok", a.model)
+	level := llmrouter.ClampReasoning(reasoning, low, high, a.provider, a.model)
 	if level == llmrouter.ReasoningNone {
 		return "none", true
 	}

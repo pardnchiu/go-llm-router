@@ -1,0 +1,56 @@
+package grok
+
+import (
+	"context"
+	"fmt"
+	"net/http"
+
+	llmrouter "github.com/pardnchiu/go-llm-router/core"
+	oauthGrok "github.com/pardnchiu/go-llm-router/core/oauth/grok"
+)
+
+type Agent struct {
+	httpClient *http.Client
+	model      string
+	provider   string
+	apiKey     string
+	token      *llmrouter.GrokToken
+}
+
+func New(config llmrouter.Config) (*Agent, error) {
+	a := &Agent{
+		httpClient: llmrouter.NewStreamHTTPClient(),
+		model:      config.Model,
+	}
+	if token, ok := config.Token.(*llmrouter.GrokToken); ok && token != nil {
+		a.provider = llmrouter.PROVIDER_GROK_OAUTH
+		a.token = token
+		return a, nil
+	}
+	if config.APIKey == "" {
+		return nil, fmt.Errorf("[Invalid] grok: New: APIKey or Token is required")
+	}
+	a.provider = llmrouter.PROVIDER_GROK
+	a.apiKey = config.APIKey
+	return a, nil
+}
+
+func (a *Agent) Name() string {
+	return a.provider + "@" + a.model
+}
+
+func (a *Agent) headers(ctx context.Context) (map[string]string, error) {
+	auth := "Bearer " + a.apiKey
+	if a.token != nil {
+		token, err := oauthGrok.EnsureFresh(ctx, a.token)
+		if err != nil {
+			return nil, fmt.Errorf("oauthGrok: EnsureFresh: %w", err)
+		}
+		a.token = token
+		auth = "Bearer " + token.AccessToken
+	}
+	return map[string]string{
+		"Authorization": auth,
+		"Content-Type":  "application/json",
+	}, nil
+}
