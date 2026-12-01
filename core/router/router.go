@@ -32,8 +32,8 @@ type Config struct {
 	AccountID string
 	GatewayID string
 
-	EnableClaude bool
-	StateDir     string
+	EnableThird bool
+	StateDir    string
 }
 
 var newFn = map[string]func(config Config) (llmrouter.Agent, error){
@@ -42,9 +42,9 @@ var newFn = map[string]func(config Config) (llmrouter.Agent, error){
 	},
 	llmrouter.PROVIDER_CLAUDE_CODE: func(config Config) (llmrouter.Agent, error) {
 		return claudeCode.New(llmrouter.Config{
-			Model:        strings.TrimPrefix(config.Name, llmrouter.PROVIDER_CLAUDE_CODE+"@"),
-			EnableClaude: config.EnableClaude,
-			StateDir:     config.StateDir,
+			Model:       strings.TrimPrefix(config.Name, llmrouter.PROVIDER_CLAUDE_CODE+"@"),
+			EnableThird: config.EnableThird,
+			StateDir:    config.StateDir,
 		})
 	},
 	llmrouter.PROVIDER_OPENAI: func(config Config) (llmrouter.Agent, error) {

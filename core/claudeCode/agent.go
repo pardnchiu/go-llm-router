@@ -7,16 +7,14 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
-	"regexp"
 	"slices"
 	"strings"
 	"time"
 
 	llmrouter "github.com/pardnchiu/go-llm-router/core"
+	"github.com/pardnchiu/go-llm-router/core/textTool"
 	go_pkg_utils "github.com/pardnchiu/go-pkg/utils"
 )
-
-var messagePrefixPattern = regexp.MustCompile(`\A\s*(?:sendAt|sender|channelId)\s*:[^\n]*(?:\n|\z)`)
 
 func CheckBinary() error {
 	if _, err := exec.LookPath("claude"); err != nil {
@@ -42,8 +40,8 @@ func New(config llmrouter.Config) (*Agent, error) {
 	if err := CheckBinary(); err != nil {
 		return nil, err
 	}
-	if !config.EnableClaude {
-		return nil, fmt.Errorf("claudeCode.New: EnableClaude is required")
+	if !config.EnableThird {
+		return nil, fmt.Errorf("[Denied] claudeCode: New: EnableThird is required")
 	}
 	return &Agent{model: config.Model, stateDir: config.StateDir}, nil
 }
@@ -54,7 +52,7 @@ func (a *Agent) Name() string {
 
 func (a *Agent) Send(ctx context.Context, messages []llmrouter.Message, toolDefs []llmrouter.Tool, reasoning llmrouter.Reasoning, _ llmrouter.Mode) (*llmrouter.Output, int, error) {
 	effort := effortOf(reasoning)
-	system, rest := splitSystem(messages)
+	system, rest := textTool.SplitSystem(messages)
 	sessionID := llmrouter.SessionID(ctx)
 
 	if sessionID == "" {
@@ -75,9 +73,9 @@ func (a *Agent) Send(ctx context.Context, messages []llmrouter.Message, toolDefs
 	p := acquire(sessionID + "|" + slot)
 	defer p.mu.Unlock()
 
-	spec := specOf(system, effort)
-	tools := renderTools(toolDefs)
-	list := fingerprints(rest)
+	spec := textTool.SpecOf(system, effort)
+	tools := textTool.RenderTools(toolDefs)
+	list := textTool.Fingerprints(rest)
 	cacheTTL := cacheTTLOf(ctx)
 	path := statePath(a.stateDir, sessionID, slot)
 	persist := cacheTTL == cacheTTLLong && path != ""
@@ -109,9 +107,9 @@ func (a *Agent) Send(ctx context.Context, messages []llmrouter.Message, toolDefs
 	resumed := false
 	var content []map[string]any
 	if reusable && len(list) > len(p.sent) && slices.Equal(list[:len(p.sent)], p.sent) {
-		content = renderMessages(rest[len(p.sent):], toolNames(rest))
-	} else if i := answerIndex(rest, p.lastAnswer); reusable && i >= 0 {
-		content = renderMessages(rest[i+1:], toolNames(rest))
+		content = renderMessages(rest[len(p.sent):], textTool.ToolNames(rest))
+	} else if i := textTool.AnswerIndex(rest, p.lastAnswer); reusable && i >= 0 {
+		content = renderMessages(rest[i+1:], textTool.ToolNames(rest))
 	} else {
 		reusable = false
 	}
@@ -148,36 +146,16 @@ func (a *Agent) Send(ctx context.Context, messages []llmrouter.Message, toolDefs
 		return nil, code, err
 	}
 	message := out.Choices[0].Message
-	p.sent = append(list, fingerprint(message))
+	p.sent = append(list, textTool.Fingerprint(message))
 	p.lastAnswer = ""
 	if len(message.ToolCalls) == 0 {
-		p.lastAnswer = answerText(message.Content)
+		p.lastAnswer = textTool.AnswerText(message.Content)
 	}
 	p.lastUse = time.Now()
 	if persist {
 		p.save(path)
 	}
 	return out, code, nil
-}
-
-func answerIndex(messages []llmrouter.Message, answer string) int {
-	if answer == "" {
-		return -1
-	}
-	for i, m := range slices.Backward(messages) {
-		if m.Role != "assistant" || len(m.ToolCalls) > 0 {
-			continue
-		}
-		if i == len(messages)-1 || answerText(m.Content) != answer {
-			return -1
-		}
-		return i
-	}
-	return -1
-}
-
-func answerText(content any) string {
-	return strings.TrimSpace(messagePrefixPattern.ReplaceAllString(contentText(content), ""))
 }
 
 func effortOf(reasoning llmrouter.Reasoning) string {

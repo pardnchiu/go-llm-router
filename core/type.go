@@ -61,8 +61,8 @@ type Config struct {
 	Prefix  string
 
 	// * claude code
-	EnableClaude bool
-	StateDir     string
+	EnableThird bool
+	StateDir    string
 
 	// * cloudflare
 	AccountID string
