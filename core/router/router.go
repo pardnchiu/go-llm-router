@@ -32,23 +32,23 @@ type Config struct {
 	AccountID string
 	GatewayID string
 
-	EnableThird bool
-	StateDir    string
+	EnableBinary bool
+	StateDir     string
 }
 
 var newFn = map[string]func(config Config) (llmrouter.Agent, error){
 	llmrouter.PROVIDER_CLAUDE_CODE: func(config Config) (llmrouter.Agent, error) {
 		return claudecode.New(llmrouter.Config{
-			Model:       strings.TrimPrefix(config.Name, llmrouter.PROVIDER_CLAUDE_CODE+"@"),
-			EnableThird: config.EnableThird,
-			StateDir:    config.StateDir,
+			Model:        strings.TrimPrefix(config.Name, llmrouter.PROVIDER_CLAUDE_CODE+"@"),
+			EnableBinary: config.EnableBinary,
+			StateDir:     config.StateDir,
 		})
 	},
 	llmrouter.PROVIDER_AGY: func(config Config) (llmrouter.Agent, error) {
 		return agy.New(llmrouter.Config{
-			Model:       strings.TrimPrefix(config.Name, llmrouter.PROVIDER_AGY+"@"),
-			EnableThird: config.EnableThird,
-			StateDir:    config.StateDir,
+			Model:        strings.TrimPrefix(config.Name, llmrouter.PROVIDER_AGY+"@"),
+			EnableBinary: config.EnableBinary,
+			StateDir:     config.StateDir,
 		})
 	},
 

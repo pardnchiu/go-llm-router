@@ -39,8 +39,8 @@ func New(config llmrouter.Config) (*Agent, error) {
 	if err := CheckBinary(); err != nil {
 		return nil, err
 	}
-	if !config.EnableThird {
-		return nil, fmt.Errorf("[Denied] agy: New: EnableThird is required")
+	if !config.EnableBinary {
+		return nil, fmt.Errorf("[Denied] agy: New: EnableBinary is required")
 	}
 	return &Agent{model: config.Model, stateDir: config.StateDir}, nil
 }
