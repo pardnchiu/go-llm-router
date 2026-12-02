@@ -19,9 +19,9 @@ type Agent interface {
 
 | 選用介面 | 方法 | 實作者 |
 |---|---|---|
-| `StreamAgent` | `SendStream` | `claude-code` 以外的全部供應商；`cloudflare` 一律回傳 `ErrStreamUnsupported` |
-| `ReasoningAgent` | `ReasoningLimits` | `deepseek`、`cloudflare`、`compat`、`claude-code` 以外的全部供應商 |
-| `ImageAgent` | `GenerateImage` | `openai`、`codex`、`gemini`、`grok`、`grok-oauth`、`openrouter` |
+| `StreamAgent` | `SendStream` | `claude-code`、`agy` 以外的全部供應商；`cloudflare` 一律回傳 `ErrStreamUnsupported` |
+| `ReasoningAgent` | `ReasoningLimits` | `deepseek`、`cloudflare`、`compat`、`claude-code`、`agy` 以外的全部供應商 |
+| `ImageAgent` | `GenerateImage` | `openai`、`codex`、`gemini`、`xai`、`grok`、`openrouter` |
 | `STTAgent` | `Transcribe` | `openai`、`gemini`、`openrouter` |
 | `TTSAgent` | `Speak` | `openai`、`gemini`、`openrouter` |
 | `DecisionAgent` | `Decide` | `openrouter`；`router.NewDecision` 建出的 `typesafe` agent 只實作這個介面 |

@@ -3,7 +3,7 @@ const crypto = require("crypto");
 const path = require("path");
 const { Parse } = require("@pardnchiu/nanomd");
 
-const TEMPLATE_VERSION = "9.1.0"; // wiki-generate template version; see references/templates/CHANGELOG.md
+const TEMPLATE_VERSION = "9.2.1"; // wiki-generate template version; see references/templates/CHANGELOG.md
 
 // === Site config — filled in by wiki-generate when this template is copied into a project ===
 const SITE_NAME = "go-llm-router";
@@ -180,9 +180,10 @@ const NAV = [
     { slug: "core-concepts-decisions", label: "Decisions" },
     { slug: "core-concepts-model-filters", label: "Model Filters" },
   ]},
-  { section: "Claude Code", items: [
+  { section: "Local CLI", items: [
     { slug: "core-concepts-claude-code", label: "Claude Code CLI" },
     { slug: "core-concepts-claude-code-tools", label: "Claude Code Tool Calls" },
+    { slug: "core-concepts-agy", label: "Antigravity CLI" },
   ]},
   { section: "Configuration", items: [
     { slug: "configuration", label: "Provider Credentials" },
@@ -212,7 +213,7 @@ const NAV_ZH_SECTION = {
   "Overview": "概覽",
   "Concepts": "核心概念",
   "Media and Models": "多模態與模型",
-  "Claude Code": "Claude Code",
+  "Local CLI": "本機 CLI",
   "Configuration": "設定",
   "Reference": "參考資料",
 };
@@ -237,6 +238,7 @@ const NAV_ZH_LABEL = {
   "core-concepts-model-filters": "模型篩選",
   "core-concepts-claude-code": "Claude Code CLI",
   "core-concepts-claude-code-tools": "Claude Code 工具呼叫",
+  "core-concepts-agy": "Antigravity CLI",
   "configuration": "供應商憑證",
   "configuration-oauth": "OAuth 權杖",
   "configuration-endpoints": "自訂端點",
@@ -909,6 +911,7 @@ const homeMarkdown = [["/", markdownHref("home", false)], ...(ZH_ONLY || !zhSlug
 const homeLinks = homeMarkdown.map(([p, md]) => `${p}\n  Link: <${DOMAIN}${md}>; rel="alternate"; type="text/markdown"\n\n`).join("");
 const headers = `/*\n${contentUsage ? `  Content-Usage: ${contentUsage}\n` : ""}  Link: <${DOMAIN}/llms.txt>; rel="describedby"; type="text/plain"\n\n${homeLinks}/*.md
   Content-Type: text/markdown; charset=utf-8
+  X-Robots-Tag: noindex
 
 /*.txt
   Content-Type: text/plain; charset=utf-8
@@ -977,7 +980,7 @@ if (zhSlugs.length) {
   }
 }
 if (releaseTags.length) {
-  llms += `\n## Optional\n\n- [Release Notes](${DOMAIN}/released/index.md): ${SITE_NAME} changelog by version\n`;
+  llms += `\n## Release Notes\n\n- [Release Notes](${DOMAIN}/released/index.md): ${SITE_NAME} changelog by version\n`;
 }
 fs.writeFileSync(path.join(__dirname, "public/llms.txt"), llms);
 console.log("OK: llms.txt");

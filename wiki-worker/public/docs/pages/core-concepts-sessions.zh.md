@@ -21,9 +21,10 @@ out, code, err := agent.Send(ctx, messages, nil, llmrouter.ReasoningDefault, llm
 |---|---|---|
 | `openai` | body `prompt_cache_key` | Chat Completions 與 Responses，`Send` 與 `SendStream` |
 | `codex` | header `session_id` 與 body `prompt_cache_key` | `Send` 與 `SendStream` |
-| `grok`、`grok-oauth` | body `prompt_cache_key`（由 `core/xai` 組出） | `Send` 與 `SendStream` |
+| `xai`、`grok` | body `prompt_cache_key`（由 `core/grok` 組出） | `Send` 與 `SendStream` |
 | `cloudflare` | header `x-session-affinity` | `Send`（不支援串流） |
 | `claude-code` | 不送出；用於選出該對話的常駐 CLI 程序 | `Send`（見 [Claude Code CLI](/zh/core-concepts-claude-code)） |
+| `agy` | 不送出；用於選出該對話的常駐 CLI 程序 | `Send`（見 [Antigravity CLI](/zh/core-concepts-agy)） |
 | 其他供應商 | 忽略 | — |
 
 ## 快取 TTL
@@ -32,7 +33,7 @@ out, code, err := agent.Send(ctx, messages, nil, llmrouter.ReasoningDefault, llm
 ctx = llmrouter.WithCacheTTL(ctx, "1h")
 ```
 
-`WithCacheTTL` 以相同方式附加 prompt 快取 TTL：先去除前後空白，值為空時原樣回傳 context，`CacheTTL(ctx)` 讀回原值。目前只有 `claude-code` 讀取此值：`1h` 啟用 CLI 的一小時 prompt 快取，並在設定 `StateDir` 時保存 session；其他值使用預設的五分鐘。
+`WithCacheTTL` 以相同方式附加 prompt 快取 TTL：先去除前後空白，值為空時原樣回傳 context，`CacheTTL(ctx)` 讀回原值。目前只有 `claude-code` 讀取此值：`1h` 啟用 CLI 的一小時 prompt 快取，並在設定 `StateDir` 時保存 session；其他值使用預設的五分鐘。`agy` 忽略此值，只要設定 `StateDir` 就會保存。
 
 ## 相關頁面
 

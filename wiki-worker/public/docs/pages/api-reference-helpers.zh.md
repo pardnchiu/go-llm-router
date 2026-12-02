@@ -7,10 +7,10 @@ Agent 介面之外的獨立輔助函式。
 | 符號 | 簽名 | 說明 |
 |---|---|---|
 | `NewHTTPClient` | `func() *http.Client` | 整體 timeout 為 `TimeoutHTTPLong`（15 分鐘） |
-| `NewStreamHTTPClient` | `func() *http.Client` | 整體 timeout 為 `TimeoutHTTPLong`，並在複製的 `http.DefaultTransport` 上設 `TimeoutHTTPShort`（15 秒）response header timeout；`codex`、`grok-oauth` 與 Codex／Grok OAuth 請求使用 |
+| `NewStreamHTTPClient` | `func() *http.Client` | 整體 timeout 為 `TimeoutHTTPLong`，並在複製的 `http.DefaultTransport` 上設 `TimeoutHTTPShort`（15 秒）response header timeout；`codex`、`grok` / `xai` 與 Codex／Grok OAuth 請求使用 |
 | `SupportTemperature` | `func(providerName, model string) bool` | Claude、`gpt-5` 系列、`deepseek-reasoner`、Gemini preview 不接受 |
 | `ResponsesAPI` | `func(providerName, model string) bool` | 決定走 Responses 或 Chat Completions；`copilot` 僅在模型的 `supported_endpoints` 未列 `/responses` 與 `/chat/completions` 時採用 |
-| `summary.VoiceReply`（`core/gemini/summary`） | `func(ctx context.Context, text string) (string, error)` | 超過 320 字元時以 Gemini 壓成可朗讀版本 |
+| `summary.VoiceReply`（`core/api_key/gemini/summary`） | `func(ctx context.Context, text string) (string, error)` | 超過 320 字元時以 Gemini 壓成可朗讀版本 |
 
 ## 時間常數
 

@@ -1,6 +1,6 @@
 # go-llm-router - 架構
 
-最後更新：2026-11-05
+最後更新：2026-12-02
 
 > 返回 [README](./README.zh.md)
 
@@ -30,15 +30,16 @@ graph TB
     Registry --> KeyAgents[金鑰型 Agent]
     Registry --> OAuthAgents[OAuth 型 Agent]
     Registry --> CompatAgent[compat Agent]
-    Registry --> CLIAgent[claude-code Agent]
+    Registry --> CLIAgent[claude-code / agy Agent]
 
     KeyAgents --> Core[core 契約層]
     OAuthAgents --> Core
     CompatAgent --> Core
     CLIAgent --> Core
-    CLIAgent --> ClaudeCLI[本機 claude CLI]
+    CLIAgent --> TextTool[core/oauth/binary/texttool]
+    CLIAgent --> LocalCLI[本機 claude / agy CLI]
 
-    OAuthAgents --> OAuth[core/oauth]
+    OAuthAgents --> OAuth[core/oauth/login]
     OAuth --> Keychain[go-pkg keychain]
 
     Core --> Stream[串流事件正規化]
@@ -48,7 +49,7 @@ graph TB
     Core --> HTTP[go-pkg http]
 ```
 
-`core` 只定義契約與共用行為，不認識任何具體供應商；供應商套件單向相依 `core`。共用的線路邏輯放在兩個輔助套件：`core/copilot/response`（Responses 輸入與工具轉換，供 `copilot`、`openai`、`openaiCodex` 與 `core/xai` 使用）與 `core/xai`（Responses 請求 body 與 SSE 解析，供 `grok`、`grokOauth` 使用）。供應商之間的直接引用只有兩處：`grokOauth` 共用 `grok.RequestImage`、`openaiCodex` 共用 `openai` 的圖片 helper。
+`core` 只定義契約與共用行為，不認識任何具體供應商；供應商套件單向相依 `core`。供應商套件依驗證方式分組：`core/api_key/*`（API key）、`core/oauth/{codex,copilot}`（OAuth 權杖，登入與刷新流程在 `core/oauth/login/*`）、`core/oauth/binary/*`（本機 CLI 執行檔）。`core/grok` 以同一組 xAI API 同時服務 API key（`xai`）與 OAuth 權杖（`grok`），因此獨立存放。共用的線路邏輯放在兩個輔助套件：`core/oauth/copilot/response`（Responses 輸入與工具轉換，供 `copilot`、`openai`、`codex` 與 `grok` 使用）與 `core/oauth/binary/texttool`（文字 `<tool_call>` 協定、其 prompt 與對話紀錄轉寫，供 `claudecode` 與 `agy` 使用）。供應商之間的直接引用只有一處：`codex` 共用 `openai` 的圖片 helper。
 
 ## 模組：core
 
@@ -133,13 +134,16 @@ graph TB
 
 | 群組 | 套件 | 線路格式 |
 |---|---|---|
-| OpenAI 相容 | `openai`、`deepseek`、`mistral`、`nvidia`、`openRouter`、`ollamaCloud`、`cloudflare`、`compat` | Chat Completions；OpenAI 新世代模型改走 Responses |
+| OpenAI 相容 | `openai`、`deepseek`、`mistral`、`nvidia`、`openrouter`、`ollamacloud`、`cloudflare`、`compat` | Chat Completions；OpenAI 新世代模型改走 Responses |
 | Anthropic | `claude` | Messages API，thinking 預算換算 |
 | Google | `gemini` | `:generateContent`，工具以 `parametersJsonSchema` 傳送原始 JSON Schema，並使用 `cachedContents` |
-| xAI | `grok`、`grokOauth` | Responses API（共用 `core/xai` 的 body 組裝與 SSE 解析；帶 function 工具時兩者皆附加伺服器端 `x_search` 工具）+ 圖片端點 |
+| xAI | `grok`（API key 走 `xai@`、OAuth 權杖走 `grok@`） | Responses API（兩個前綴共用同一套 body 組裝與 SSE 解析；帶 function 工具時附加伺服器端 `x_search` 工具）+ 圖片端點；兩個前綴只差 `Authorization` header |
 | TypeSafe | `typesafe` | 僅決策的 `/v1/systemone`，沒有對話路徑 |
-| OAuth 代理 | `copilot`、`openaiCodex` | 廠商內部 Responses 端點，需 session 權杖 |
-| Claude Code CLI | `claudeCode` | 不走 HTTP：以 stream-json 驅動本機 `claude -p` 行程，工具改用文字 `<tool_call>` 協定，每個 session 保留一個行程（閒置 15 分鐘回收） |
+| OAuth 代理 | `copilot`、`codex` | 廠商內部 Responses 端點，需 session 權杖 |
+| Claude Code CLI | `claudecode` | 不走 HTTP：以 stream-json 驅動本機 `claude -p` 行程，工具改用共用的 `texttool` 文字 `<tool_call>` 協定，每個 session 保留一個行程（閒置 15 分鐘回收） |
+| Antigravity CLI | `agy` | 不走 HTTP：透過只開放原生 `search_web` 的專用自訂 agent 驅動本機 `agy` stream-json 行程，工具改用共用的 `texttool` 協定，只送文字（圖片以佔位文字取代），每個 session 保留一個行程（閒置 15 分鐘回收）；設定 `StateDir` 時以 `--conversation` 接續，否則行程關閉時刪除對話與其 `brain/` 對話紀錄 |
+
+`agy` 刻意採用 CLI 的 headless stream-json 模式，而非 Agent Client Protocol（`agy acp`）。兩個 CLI provider 維持與 `claudecode` 相同的打包方式（每個 session 一個 stream-json 行程、共用 `texttool` 協定、只實作 `Send`），以同一套模式開發與維護；Claude Code 本身不支援 ACP。ACP 主要多出的是串流思考內容（`agent_thought_chunk`），在 CLI provider 沒有 `SendStream` 的情況下用不到；等這點改變時再評估是否改用 ACP。
 
 ## 模組：串流
 
@@ -161,11 +165,11 @@ graph LR
     Events --> Done[done / error]
 ```
 
-`OpenStream` 為每個 SSE body 套上 `WatchIdle`；自行解析 SSE 的 `Send` 路徑（`codex`、`grok`、`grok-oauth`）也一併套用。連續三次探測沒有資料或沒有內容，或最新輸出陷入重複循環時，串流以包裝 `context.DeadlineExceeded` 的 `[Timeout]` 錯誤結束，呼叫端可比照逾時重試。零星無法解析的 frame 會被略過，連續三個才讓串流失敗。串流不設長度上限；錯誤訊息中的 frame 截至 512 bytes，錯誤 body 截至 8 KiB。
+`OpenStream` 為每個 SSE body 套上 `WatchIdle`；自行解析 SSE 的 `Send` 路徑（`codex`、`xai`、`grok`）也一併套用。連續三次探測沒有資料或沒有內容，或最新輸出陷入重複循環時，串流以包裝 `context.DeadlineExceeded` 的 `[Timeout]` 錯誤結束，呼叫端可比照逾時重試。零星無法解析的 frame 會被略過，連續三個才讓串流失敗。串流不設長度上限；錯誤訊息中的 frame 截至 512 bytes，錯誤 body 截至 8 KiB。
 
 ## 模組：oauth
 
-三家 OAuth 供應商共用同一組流程骨架，權杖統一存放 keychain。
+三個 OAuth 登入流程（`core/oauth/login/{copilot,codex,grok}`）共用同一組骨架，權杖統一存放 keychain。
 
 ```mermaid
 graph TB
@@ -192,7 +196,7 @@ graph TB
     ImageAgent[llmrouter.ImageAgent] --> OpenAIImg[openai<br/>/v1/images/*]
     ImageAgent --> CodexImg[codex<br/>Responses image_generation]
     ImageAgent --> GeminiImg[gemini<br/>:generateContent]
-    ImageAgent --> GrokImg[grok / grok-oauth<br/>/v1/images/*]
+    ImageAgent --> GrokImg[xai / grok<br/>/v1/images/*]
     ImageAgent --> OpenRouterImg[openrouter<br/>/api/v1/images]
     STT[llmrouter.STTAgent] --> OpenAISTT[openai<br/>/v1/audio/transcriptions]
     STT --> GeminiSTT[gemini<br/>逐字轉寫]
@@ -220,7 +224,7 @@ graph TB
     Decode --> Result[llmrouter.DecisionResult]
 ```
 
-兩個上游使用相同的請求與回應格式，因此 adapter 共用 `core/decision.go` 的組裝與解析函式，只有端點與 header 不同。`core/typesafe` 實作 `DecisionAgent` 但沒有 `Send`，所以另設工廠，不放進 `router.New` 的前綴表。上游錯誤由 `HTTPErrorLabel` 標示類別，請求驗證在 `DecisionBody` 中於送出前完成。
+兩個上游使用相同的請求與回應格式，因此 adapter 共用 `core/decision.go` 的組裝與解析函式，只有端點與 header 不同。`core/api_key/typesafe` 實作 `DecisionAgent` 但沒有 `Send`，所以另設工廠，不放進 `router.New` 的前綴表。上游錯誤由 `HTTPErrorLabel` 標示類別，請求驗證在 `DecisionBody` 中於送出前完成。
 
 ## 模組：模型清單與篩選
 
@@ -229,14 +233,14 @@ graph LR
     Models[provider.Models] --> Markers[模型 ID 標記<br/>llmrouter.MatchModelFilter]
     Models --> Catalog[供應商目錄]
     Models --> TextOnlyOnly[僅 TextOnly<br/>llmrouter.IsTextModel]
-    Markers --> MarkerProviders[openai / gemini / grok / grok-oauth<br/>四旗標皆支援，ImageOnly 排除 video]
+    Markers --> MarkerProviders[openai / gemini / xai / grok<br/>四旗標皆支援，ImageOnly 排除 video]
     Catalog --> OpenRouterCat[openrouter<br/>/images/models、?output_modalities=speech / transcription / decisions]
     Catalog --> CloudflareCat[cloudflare<br/>Workers AI task 名稱]
     TextOnlyOnly --> TextProviders[claude / copilot / deepseek / mistral / nvidia / ollama-cloud / codex]
     Models --> Infos[ModelInfos<br/>thinking / efforts / endpoints]
 ```
 
-三種策略並存。`openai`、`gemini`、`grok`、`grok-oauth` 以 `MatchModelFilter` 判斷模型 ID，四個旗標皆支援。`openrouter` 讀自家目錄：`ImageOnly` 取 `/api/v1/images/models`（即 `/api/v1/images` 實際接受的目錄），`TTSOnly` / `STTOnly` / `DecisionOnly` 取 `/api/v1/models?output_modalities=speech` / `transcription` / `decisions`。`cloudflare` 以 Workers AI 的 task 名稱（`Text Generation` / `Automatic Speech Recognition` / `Text-to-Speech`）篩選，不支援 `ImageOnly`。其餘供應商只支援 `TextOnly`；`typesafe.Models` 不接受篩選，只列出決策模型。
+三種策略並存。`openai`、`gemini`、`xai`、`grok` 以 `MatchModelFilter` 判斷模型 ID，四個旗標皆支援。`openrouter` 讀自家目錄：`ImageOnly` 取 `/api/v1/images/models`（即 `/api/v1/images` 實際接受的目錄），`TTSOnly` / `STTOnly` / `DecisionOnly` 取 `/api/v1/models?output_modalities=speech` / `transcription` / `decisions`。`cloudflare` 以 Workers AI 的 task 名稱（`Text Generation` / `Automatic Speech Recognition` / `Text-to-Speech`）篩選，不支援 `ImageOnly`。其餘供應商只支援 `TextOnly`；`typesafe.Models` 不接受篩選，只列出決策模型。
 
 ## 資料流
 

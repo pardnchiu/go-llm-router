@@ -27,7 +27,7 @@ type ImageResult struct {
 | `openai` | `/v1/images/generations`, `/v1/images/edits` with a reference | PNG (`output_format`), `Revised` set |
 | `codex` | `image_generation` tool on ChatGPT Codex Responses | `output_format` of the result event, PNG when absent; `Revised` set |
 | `gemini` | `:generateContent` | `inlineData.mimeType` from the response |
-| `grok` / `grok-oauth` | `/v1/images/generations`, `/v1/images/edits` with a reference | `mime_type` from the response, JPEG when absent |
+| `xai` / `grok` | `/v1/images/generations`, `/v1/images/edits` with a reference | `mime_type` from the response, JPEG when absent |
 | `openrouter` | `/api/v1/images` | `media_type` from the response, PNG when absent |
 
 ## Helpers

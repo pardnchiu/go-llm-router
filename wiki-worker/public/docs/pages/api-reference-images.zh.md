@@ -27,7 +27,7 @@ type ImageResult struct {
 | `openai` | `/v1/images/generations`，帶參考圖時 `/v1/images/edits` | PNG（`output_format`），含 `Revised` |
 | `codex` | ChatGPT Codex Responses 的 `image_generation` 工具 | 依結果事件的 `output_format`，缺省為 PNG；含 `Revised` |
 | `gemini` | `:generateContent` | 依回應的 `inlineData.mimeType` |
-| `grok` / `grok-oauth` | `/v1/images/generations`，帶參考圖時 `/v1/images/edits` | 依回應的 `mime_type`，缺省為 JPEG |
+| `xai` / `grok` | `/v1/images/generations`，帶參考圖時 `/v1/images/edits` | 依回應的 `mime_type`，缺省為 JPEG |
 | `openrouter` | `/api/v1/images` | 依回應的 `media_type`，缺省為 PNG |
 
 ## 輔助函式

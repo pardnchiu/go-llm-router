@@ -36,17 +36,12 @@
   },
   {
     "package": "core",
-    "name": "PROVIDER_CLAUDE",
-    "kind": "const-or-var"
-  },
-  {
-    "package": "core",
     "name": "PROVIDER_CLAUDE_CODE",
     "kind": "const-or-var"
   },
   {
     "package": "core",
-    "name": "PROVIDER_CLOUDFLARE",
+    "name": "PROVIDER_AGY",
     "kind": "const-or-var"
   },
   {
@@ -56,7 +51,7 @@
   },
   {
     "package": "core",
-    "name": "PROVIDER_COMPAT",
+    "name": "PROVIDER_GROK",
     "kind": "const-or-var"
   },
   {
@@ -66,7 +61,12 @@
   },
   {
     "package": "core",
-    "name": "PROVIDER_DEEPSEEK",
+    "name": "PROVIDER_CLAUDE",
+    "kind": "const-or-var"
+  },
+  {
+    "package": "core",
+    "name": "PROVIDER_OPENAI",
     "kind": "const-or-var"
   },
   {
@@ -76,12 +76,17 @@
   },
   {
     "package": "core",
-    "name": "PROVIDER_GROK",
+    "name": "PROVIDER_XAI",
     "kind": "const-or-var"
   },
   {
     "package": "core",
-    "name": "PROVIDER_GROK_OAUTH",
+    "name": "PROVIDER_OPENROUTER",
+    "kind": "const-or-var"
+  },
+  {
+    "package": "core",
+    "name": "PROVIDER_DEEPSEEK",
     "kind": "const-or-var"
   },
   {
@@ -101,12 +106,12 @@
   },
   {
     "package": "core",
-    "name": "PROVIDER_OPENAI",
+    "name": "PROVIDER_CLOUDFLARE",
     "kind": "const-or-var"
   },
   {
     "package": "core",
-    "name": "PROVIDER_OPENROUTER",
+    "name": "PROVIDER_COMPAT",
     "kind": "const-or-var"
   },
   {
@@ -680,473 +685,658 @@
     "kind": "type"
   },
   {
-    "package": "core/claude",
+    "package": "core/api_key/claude",
     "name": "Models",
     "kind": "func"
   },
   {
-    "package": "core/claude",
+    "package": "core/api_key/claude",
     "name": "Agent",
     "kind": "type"
   },
   {
-    "package": "core/claude",
+    "package": "core/api_key/claude",
     "name": "New",
     "kind": "func"
   },
   {
-    "package": "core/claude",
+    "package": "core/api_key/claude",
     "name": "Content",
     "kind": "type"
   },
   {
-    "package": "core/claude",
+    "package": "core/api_key/claude",
     "name": "Output",
     "kind": "type"
   },
   {
-    "package": "core/claudeCode",
-    "name": "CheckBinary",
-    "kind": "func"
-  },
-  {
-    "package": "core/claudeCode",
-    "name": "Is",
-    "kind": "func"
-  },
-  {
-    "package": "core/claudeCode",
+    "package": "core/api_key/cloudflare",
     "name": "Models",
     "kind": "func"
   },
   {
-    "package": "core/claudeCode",
+    "package": "core/api_key/cloudflare",
+    "name": "Agent",
+    "kind": "type"
+  },
+  {
+    "package": "core/api_key/cloudflare",
+    "name": "New",
+    "kind": "func"
+  },
+  {
+    "package": "core/api_key/compat",
+    "name": "Agent",
+    "kind": "type"
+  },
+  {
+    "package": "core/api_key/compat",
+    "name": "New",
+    "kind": "func"
+  },
+  {
+    "package": "core/api_key/deepseek",
+    "name": "Models",
+    "kind": "func"
+  },
+  {
+    "package": "core/api_key/deepseek",
     "name": "Usage",
     "kind": "func"
   },
   {
-    "package": "core/claudeCode",
+    "package": "core/api_key/deepseek",
     "name": "Agent",
     "kind": "type"
   },
   {
-    "package": "core/claudeCode",
+    "package": "core/api_key/deepseek",
     "name": "New",
     "kind": "func"
   },
   {
-    "package": "core/cloudflare",
-    "name": "Models",
-    "kind": "func"
-  },
-  {
-    "package": "core/cloudflare",
-    "name": "Agent",
-    "kind": "type"
-  },
-  {
-    "package": "core/cloudflare",
-    "name": "New",
-    "kind": "func"
-  },
-  {
-    "package": "core/compat",
-    "name": "Agent",
-    "kind": "type"
-  },
-  {
-    "package": "core/compat",
-    "name": "New",
-    "kind": "func"
-  },
-  {
-    "package": "core/copilot",
+    "package": "core/api_key/gemini",
     "name": "ModelInfos",
     "kind": "func"
   },
   {
-    "package": "core/copilot",
+    "package": "core/api_key/gemini",
     "name": "Models",
     "kind": "func"
   },
   {
-    "package": "core/copilot",
-    "name": "Usage",
-    "kind": "func"
-  },
-  {
-    "package": "core/copilot",
+    "package": "core/api_key/gemini",
     "name": "Agent",
     "kind": "type"
   },
   {
-    "package": "core/copilot",
+    "package": "core/api_key/gemini",
     "name": "New",
     "kind": "func"
   },
   {
-    "package": "core/copilot/response",
-    "name": "ConvertInput",
-    "kind": "func"
-  },
-  {
-    "package": "core/copilot/response",
-    "name": "ConvertOutput",
-    "kind": "func"
-  },
-  {
-    "package": "core/copilot/response",
-    "name": "Output",
-    "kind": "type"
-  },
-  {
-    "package": "core/copilot/response",
-    "name": "ToolCall",
-    "kind": "type"
-  },
-  {
-    "package": "core/copilot/response",
-    "name": "ConvertTools",
-    "kind": "func"
-  },
-  {
-    "package": "core/deepseek",
-    "name": "Models",
-    "kind": "func"
-  },
-  {
-    "package": "core/deepseek",
-    "name": "Usage",
-    "kind": "func"
-  },
-  {
-    "package": "core/deepseek",
-    "name": "Agent",
-    "kind": "type"
-  },
-  {
-    "package": "core/deepseek",
-    "name": "New",
-    "kind": "func"
-  },
-  {
-    "package": "core/gemini",
-    "name": "ModelInfos",
-    "kind": "func"
-  },
-  {
-    "package": "core/gemini",
-    "name": "Models",
-    "kind": "func"
-  },
-  {
-    "package": "core/gemini",
-    "name": "Agent",
-    "kind": "type"
-  },
-  {
-    "package": "core/gemini",
-    "name": "New",
-    "kind": "func"
-  },
-  {
-    "package": "core/gemini",
+    "package": "core/api_key/gemini",
     "name": "Content",
     "kind": "type"
   },
   {
-    "package": "core/gemini",
+    "package": "core/api_key/gemini",
     "name": "FunctionCall",
     "kind": "type"
   },
   {
-    "package": "core/gemini",
+    "package": "core/api_key/gemini",
     "name": "FunctionResponse",
     "kind": "type"
   },
   {
-    "package": "core/gemini",
+    "package": "core/api_key/gemini",
     "name": "InlineData",
     "kind": "type"
   },
   {
-    "package": "core/gemini",
+    "package": "core/api_key/gemini",
     "name": "Output",
     "kind": "type"
   },
   {
-    "package": "core/gemini",
+    "package": "core/api_key/gemini",
     "name": "Part",
     "kind": "type"
   },
   {
-    "package": "core/gemini/summary",
+    "package": "core/api_key/gemini/summary",
     "name": "VoiceReply",
     "kind": "func"
   },
   {
-    "package": "core/grok",
-    "name": "Models",
-    "kind": "func"
-  },
-  {
-    "package": "core/grok",
-    "name": "RequestImage",
-    "kind": "func"
-  },
-  {
-    "package": "core/grok",
-    "name": "Agent",
-    "kind": "type"
-  },
-  {
-    "package": "core/grok",
-    "name": "New",
-    "kind": "func"
-  },
-  {
-    "package": "core/grokOauth",
-    "name": "Models",
-    "kind": "func"
-  },
-  {
-    "package": "core/grokOauth",
-    "name": "Usage",
-    "kind": "func"
-  },
-  {
-    "package": "core/grokOauth",
-    "name": "Agent",
-    "kind": "type"
-  },
-  {
-    "package": "core/grokOauth",
-    "name": "New",
-    "kind": "func"
-  },
-  {
-    "package": "core/mistral",
+    "package": "core/api_key/mistral",
     "name": "ModelInfos",
     "kind": "func"
   },
   {
-    "package": "core/mistral",
+    "package": "core/api_key/mistral",
     "name": "Models",
     "kind": "func"
   },
   {
-    "package": "core/mistral",
+    "package": "core/api_key/mistral",
     "name": "Agent",
     "kind": "type"
   },
   {
-    "package": "core/mistral",
+    "package": "core/api_key/mistral",
     "name": "New",
     "kind": "func"
   },
   {
-    "package": "core/nvidia",
+    "package": "core/api_key/nvidia",
     "name": "Models",
     "kind": "func"
   },
   {
-    "package": "core/nvidia",
+    "package": "core/api_key/nvidia",
     "name": "Agent",
     "kind": "type"
   },
   {
-    "package": "core/nvidia",
+    "package": "core/api_key/nvidia",
     "name": "New",
     "kind": "func"
   },
   {
-    "package": "core/oauth/codex",
-    "name": "ClearToken",
-    "kind": "func"
-  },
-  {
-    "package": "core/oauth/codex",
-    "name": "EnsureFresh",
-    "kind": "func"
-  },
-  {
-    "package": "core/oauth/codex",
-    "name": "HasToken",
-    "kind": "func"
-  },
-  {
-    "package": "core/oauth/codex",
-    "name": "Load",
-    "kind": "func"
-  },
-  {
-    "package": "core/oauth/codex",
-    "name": "Login",
-    "kind": "func"
-  },
-  {
-    "package": "core/oauth/codex",
-    "name": "LoginWithCallback",
-    "kind": "func"
-  },
-  {
-    "package": "core/oauth/codex",
-    "name": "LoginWithDeviceCode",
-    "kind": "func"
-  },
-  {
-    "package": "core/oauth/codex",
-    "name": "DeviceCode",
-    "kind": "type"
-  },
-  {
-    "package": "core/oauth/copilot",
-    "name": "ClearToken",
-    "kind": "func"
-  },
-  {
-    "package": "core/oauth/copilot",
-    "name": "EnsureFreshSession",
-    "kind": "func"
-  },
-  {
-    "package": "core/oauth/copilot",
-    "name": "HasToken",
-    "kind": "func"
-  },
-  {
-    "package": "core/oauth/copilot",
-    "name": "Load",
-    "kind": "func"
-  },
-  {
-    "package": "core/oauth/copilot",
-    "name": "LoginWithCallback",
-    "kind": "func"
-  },
-  {
-    "package": "core/oauth/copilot",
-    "name": "DeviceCode",
-    "kind": "type"
-  },
-  {
-    "package": "core/oauth/copilot",
-    "name": "GopilotAccessToken",
-    "kind": "type"
-  },
-  {
-    "package": "core/oauth/grok",
-    "name": "ClearToken",
-    "kind": "func"
-  },
-  {
-    "package": "core/oauth/grok",
-    "name": "EnsureFresh",
-    "kind": "func"
-  },
-  {
-    "package": "core/oauth/grok",
-    "name": "HasToken",
-    "kind": "func"
-  },
-  {
-    "package": "core/oauth/grok",
-    "name": "Load",
-    "kind": "func"
-  },
-  {
-    "package": "core/oauth/grok",
-    "name": "LoginWithCallback",
-    "kind": "func"
-  },
-  {
-    "package": "core/oauth/grok",
-    "name": "Submit",
-    "kind": "func"
-  },
-  {
-    "package": "core/ollamaCloud",
+    "package": "core/api_key/ollamacloud",
     "name": "Models",
     "kind": "func"
   },
   {
-    "package": "core/ollamaCloud",
+    "package": "core/api_key/ollamacloud",
     "name": "Agent",
     "kind": "type"
   },
   {
-    "package": "core/ollamaCloud",
+    "package": "core/api_key/ollamacloud",
     "name": "New",
     "kind": "func"
   },
   {
-    "package": "core/openRouter",
-    "name": "Models",
-    "kind": "func"
-  },
-  {
-    "package": "core/openRouter",
-    "name": "Usage",
-    "kind": "func"
-  },
-  {
-    "package": "core/openRouter",
-    "name": "Agent",
-    "kind": "type"
-  },
-  {
-    "package": "core/openRouter",
-    "name": "New",
-    "kind": "func"
-  },
-  {
-    "package": "core/openai",
+    "package": "core/api_key/openai",
     "name": "ImageInstructions",
     "kind": "const-or-var"
   },
   {
-    "package": "core/openai",
+    "package": "core/api_key/openai",
     "name": "ImageInput",
     "kind": "func"
   },
   {
-    "package": "core/openai",
+    "package": "core/api_key/openai",
     "name": "Models",
     "kind": "func"
   },
   {
-    "package": "core/openai",
+    "package": "core/api_key/openai",
     "name": "ReadImageStream",
     "kind": "func"
   },
   {
-    "package": "core/openai",
+    "package": "core/api_key/openai",
     "name": "Agent",
     "kind": "type"
   },
   {
-    "package": "core/openai",
+    "package": "core/api_key/openai",
     "name": "New",
     "kind": "func"
   },
   {
-    "package": "core/openaiCodex",
+    "package": "core/api_key/openrouter",
     "name": "Models",
     "kind": "func"
   },
   {
-    "package": "core/openaiCodex",
+    "package": "core/api_key/openrouter",
     "name": "Usage",
     "kind": "func"
   },
   {
-    "package": "core/openaiCodex",
+    "package": "core/api_key/openrouter",
     "name": "Agent",
     "kind": "type"
   },
   {
-    "package": "core/openaiCodex",
+    "package": "core/api_key/openrouter",
     "name": "New",
+    "kind": "func"
+  },
+  {
+    "package": "core/api_key/typesafe",
+    "name": "Models",
+    "kind": "func"
+  },
+  {
+    "package": "core/api_key/typesafe",
+    "name": "Agent",
+    "kind": "type"
+  },
+  {
+    "package": "core/api_key/typesafe",
+    "name": "New",
+    "kind": "func"
+  },
+  {
+    "package": "core/grok",
+    "name": "Models",
+    "kind": "func"
+  },
+  {
+    "package": "core/grok",
+    "name": "SupportsXSearch",
+    "kind": "func"
+  },
+  {
+    "package": "core/grok",
+    "name": "Usage",
+    "kind": "func"
+  },
+  {
+    "package": "core/grok",
+    "name": "Agent",
+    "kind": "type"
+  },
+  {
+    "package": "core/grok",
+    "name": "New",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/binary/agy",
+    "name": "AGENT_PLAIN",
+    "kind": "const-or-var"
+  },
+  {
+    "package": "core/oauth/binary/agy",
+    "name": "AGENT_TOOL",
+    "kind": "const-or-var"
+  },
+  {
+    "package": "core/oauth/binary/agy",
+    "name": "IDLE_TIMEOUT",
+    "kind": "const-or-var"
+  },
+  {
+    "package": "core/oauth/binary/agy",
+    "name": "REAP_INTERVAL",
+    "kind": "const-or-var"
+  },
+  {
+    "package": "core/oauth/binary/agy",
+    "name": "STDERR_LIMIT",
+    "kind": "const-or-var"
+  },
+  {
+    "package": "core/oauth/binary/agy",
+    "name": "MAX_OUTPUT_LINE",
+    "kind": "const-or-var"
+  },
+  {
+    "package": "core/oauth/binary/agy",
+    "name": "STATUS_SUCCESS",
+    "kind": "const-or-var"
+  },
+  {
+    "package": "core/oauth/binary/agy",
+    "name": "STEP_STATE_DONE",
+    "kind": "const-or-var"
+  },
+  {
+    "package": "core/oauth/binary/agy",
+    "name": "EVENT_STEP_UPDATE",
+    "kind": "const-or-var"
+  },
+  {
+    "package": "core/oauth/binary/agy",
+    "name": "EVENT_RESULT",
+    "kind": "const-or-var"
+  },
+  {
+    "package": "core/oauth/binary/agy",
+    "name": "QUOTA_GROUP_GEMINI",
+    "kind": "const-or-var"
+  },
+  {
+    "package": "core/oauth/binary/agy",
+    "name": "QUOTA_GROUP_OTHER",
+    "kind": "const-or-var"
+  },
+  {
+    "package": "core/oauth/binary/agy",
+    "name": "QUOTA_FIVE_HOUR",
+    "kind": "const-or-var"
+  },
+  {
+    "package": "core/oauth/binary/agy",
+    "name": "QUOTA_WEEK",
+    "kind": "const-or-var"
+  },
+  {
+    "package": "core/oauth/binary/agy",
+    "name": "CheckBinary",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/binary/agy",
+    "name": "Is",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/binary/agy",
+    "name": "Models",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/binary/agy",
+    "name": "Usage",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/binary/agy",
+    "name": "Agent",
+    "kind": "type"
+  },
+  {
+    "package": "core/oauth/binary/agy",
+    "name": "New",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/binary/claudecode",
+    "name": "CheckBinary",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/binary/claudecode",
+    "name": "Is",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/binary/claudecode",
+    "name": "Models",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/binary/claudecode",
+    "name": "Usage",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/binary/claudecode",
+    "name": "Agent",
+    "kind": "type"
+  },
+  {
+    "package": "core/oauth/binary/claudecode",
+    "name": "New",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/binary/texttool",
+    "name": "DEFAULT_TOOL",
+    "kind": "const"
+  },
+  {
+    "package": "core/oauth/binary/texttool",
+    "name": "BasePrompt",
+    "kind": "const-or-var"
+  },
+  {
+    "package": "core/oauth/binary/texttool",
+    "name": "ProtocolPrompt",
+    "kind": "const-or-var"
+  },
+  {
+    "package": "core/oauth/binary/texttool",
+    "name": "ErrEmptyReply",
+    "kind": "var"
+  },
+  {
+    "package": "core/oauth/binary/texttool",
+    "name": "AnswerIndex",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/binary/texttool",
+    "name": "AnswerText",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/binary/texttool",
+    "name": "ContentText",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/binary/texttool",
+    "name": "Fingerprint",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/binary/texttool",
+    "name": "Fingerprints",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/binary/texttool",
+    "name": "ParseReply",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/binary/texttool",
+    "name": "RenderTools",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/binary/texttool",
+    "name": "SpecOf",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/binary/texttool",
+    "name": "SplitSystem",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/binary/texttool",
+    "name": "ToolNames",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/binary/texttool",
+    "name": "WriteInitial",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/binary/texttool",
+    "name": "WriteMessages",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/binary/texttool",
+    "name": "Writer",
+    "kind": "type"
+  },
+  {
+    "package": "core/oauth/codex",
+    "name": "Models",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/codex",
+    "name": "Usage",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/codex",
+    "name": "Agent",
+    "kind": "type"
+  },
+  {
+    "package": "core/oauth/codex",
+    "name": "New",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/copilot",
+    "name": "ModelInfos",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/copilot",
+    "name": "Models",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/copilot",
+    "name": "Usage",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/copilot",
+    "name": "Agent",
+    "kind": "type"
+  },
+  {
+    "package": "core/oauth/copilot",
+    "name": "New",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/copilot/response",
+    "name": "ConvertInput",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/copilot/response",
+    "name": "ConvertOutput",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/copilot/response",
+    "name": "Output",
+    "kind": "type"
+  },
+  {
+    "package": "core/oauth/copilot/response",
+    "name": "ToolCall",
+    "kind": "type"
+  },
+  {
+    "package": "core/oauth/copilot/response",
+    "name": "ConvertTools",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/login/codex",
+    "name": "ClearToken",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/login/codex",
+    "name": "EnsureFresh",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/login/codex",
+    "name": "HasToken",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/login/codex",
+    "name": "Load",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/login/codex",
+    "name": "Login",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/login/codex",
+    "name": "LoginWithCallback",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/login/codex",
+    "name": "LoginWithDeviceCode",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/login/codex",
+    "name": "DeviceCode",
+    "kind": "type"
+  },
+  {
+    "package": "core/oauth/login/copilot",
+    "name": "ClearToken",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/login/copilot",
+    "name": "EnsureFreshSession",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/login/copilot",
+    "name": "HasToken",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/login/copilot",
+    "name": "Load",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/login/copilot",
+    "name": "LoginWithCallback",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/login/copilot",
+    "name": "DeviceCode",
+    "kind": "type"
+  },
+  {
+    "package": "core/oauth/login/copilot",
+    "name": "GopilotAccessToken",
+    "kind": "type"
+  },
+  {
+    "package": "core/oauth/login/grok",
+    "name": "ClearToken",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/login/grok",
+    "name": "EnsureFresh",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/login/grok",
+    "name": "HasToken",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/login/grok",
+    "name": "Load",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/login/grok",
+    "name": "LoginWithCallback",
+    "kind": "func"
+  },
+  {
+    "package": "core/oauth/login/grok",
+    "name": "Submit",
     "kind": "func"
   },
   {
@@ -1163,40 +1353,5 @@
     "package": "core/router",
     "name": "Config",
     "kind": "type"
-  },
-  {
-    "package": "core/typesafe",
-    "name": "Models",
-    "kind": "func"
-  },
-  {
-    "package": "core/typesafe",
-    "name": "Agent",
-    "kind": "type"
-  },
-  {
-    "package": "core/typesafe",
-    "name": "New",
-    "kind": "func"
-  },
-  {
-    "package": "core/xai",
-    "name": "ResponsesAPI",
-    "kind": "const"
-  },
-  {
-    "package": "core/xai",
-    "name": "BuildBody",
-    "kind": "func"
-  },
-  {
-    "package": "core/xai",
-    "name": "ParseSSEStream",
-    "kind": "func"
-  },
-  {
-    "package": "core/xai",
-    "name": "SupportsXSearch",
-    "kind": "func"
   }
 ]

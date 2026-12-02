@@ -28,14 +28,14 @@ Codex and Copilot device code polling share the same timing: the server's `inter
 ## Using a stored token
 
 ```go
-token, err := oauthCodex.Load()
+token, err := oauthlogincodex.Load()
 if err != nil {
 	return err
 }
 agent, err := router.New(router.Config{Name: "codex@gpt-5.1-codex", Token: token})
 ```
 
-The packages under `core/oauth/copilot`, `core/oauth/codex`, and `core/oauth/grok` are named `oauthCopilot`, `oauthCodex`, and `oauthGrok`. `Load` returns `nil, nil` when nothing is stored, and `router.New` then fails with `Token is required`.
+The login packages under `core/oauth/login/copilot`, `core/oauth/login/codex`, and `core/oauth/login/grok` are named `copilot`, `codex`, and `grok`, the same as the provider packages; import them as `oauthlogincopilot`, `oauthlogincodex`, and `oauthlogingrok` (`oauthlogincodex "github.com/pardnchiu/go-llm-router/core/oauth/login/codex"`). A Grok token goes to `router.New` with `Name: "grok@<model>"`; `xai@` takes an API key instead. `Load` returns `nil, nil` when nothing is stored, and `router.New` then fails with `Token is required` (Grok: `[Invalid] grok: New: APIKey or Token is required`).
 
 ## Refresh
 

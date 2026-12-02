@@ -6,7 +6,7 @@
 
 - Go 1.25 以上
 - `github.com/pardnchiu/go-pkg` v0.13.14（唯一直接相依，`go get` 時自動取得）
-- 目標供應商的憑證：API 金鑰、Copilot／Codex／Grok 的 OAuth 權杖，或 `claude-code` 所需、位於 `PATH` 且已登入的 `claude` CLI
+- 目標供應商的憑證：API 金鑰、Copilot／Codex／Grok 的 OAuth 權杖，或 CLI 供應商所需、位於 `PATH` 且已登入的 CLI（`claude-code` 用 `claude`、`agy` 用 `agy`，兩者皆需 `EnableBinary: true`）
 - `core/oauth` 透過 go-pkg keychain 保存權杖：darwin 用 macOS Keychain，其他平台用 `secret-tool`，失敗時退回 `.secrets` 檔
 
 ## 安裝

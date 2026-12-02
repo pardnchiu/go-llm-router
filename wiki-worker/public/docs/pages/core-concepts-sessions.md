@@ -21,9 +21,10 @@ Adapters never send the raw ID. `SessionUUID(ctx)` hashes it with SHA-256 and fo
 |---|---|---|
 | `openai` | body `prompt_cache_key` | Chat Completions and Responses, `Send` and `SendStream` |
 | `codex` | header `session_id` and body `prompt_cache_key` | `Send` and `SendStream` |
-| `grok`, `grok-oauth` | body `prompt_cache_key` (built by `core/xai`) | `Send` and `SendStream` |
+| `xai`, `grok` | body `prompt_cache_key` (built by `core/grok`) | `Send` and `SendStream` |
 | `cloudflare` | header `x-session-affinity` | `Send` (streaming is unsupported) |
 | `claude-code` | not sent; selects the long-lived CLI process for the conversation | `Send` (see [Claude Code CLI](/core-concepts-claude-code)) |
+| `agy` | not sent; selects the long-lived CLI process for the conversation | `Send` (see [Antigravity CLI](/core-concepts-agy)) |
 | every other provider | ignored | — |
 
 ## Cache TTL
@@ -32,7 +33,7 @@ Adapters never send the raw ID. `SessionUUID(ctx)` hashes it with SHA-256 and fo
 ctx = llmrouter.WithCacheTTL(ctx, "1h")
 ```
 
-`WithCacheTTL` attaches a prompt-cache TTL the same way: it trims the value and returns the context unchanged when it is empty, and `CacheTTL(ctx)` reads it back. Only `claude-code` reads it: `1h` sets the CLI's one-hour prompt cache and, with a `StateDir`, persists the session; any other value uses the five-minute default.
+`WithCacheTTL` attaches a prompt-cache TTL the same way: it trims the value and returns the context unchanged when it is empty, and `CacheTTL(ctx)` reads it back. Only `claude-code` reads it: `1h` sets the CLI's one-hour prompt cache and, with a `StateDir`, persists the session; any other value uses the five-minute default. `agy` ignores it and persists whenever `StateDir` is set.
 
 ## Related
 

@@ -26,7 +26,7 @@ if limited, ok := agent.(llmrouter.ReasoningAgent); ok {
 }
 ```
 
-`deepseek`, `cloudflare`, and `compat` ignore the level; `claude-code` passes it to the CLI as an effort and sends `none` as `low`.
+`deepseek`, `cloudflare`, and `compat` ignore the level; `claude-code` passes it to the CLI as an effort and sends `none` as `low`; `agy` maps it the same way, then sends the nearest effort the model publishes, or no effort for a model without variants (see [Antigravity CLI](/core-concepts-agy#reasoning-and-output-mapping)).
 
 Clamping beats failing because the caller usually holds one setting shared across models; letting a lower-ceiling model run at its ceiling is closer to what the caller meant than failing the whole request.
 

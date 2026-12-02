@@ -4,12 +4,12 @@ How the `claude-code@` provider drives the locally installed Claude Code CLI as 
 
 ## Requirements
 
-The `claude` binary must be on `PATH` and already logged in (run `claude` once). The provider is opt-in: `router.New` fails unless `EnableClaude` is `true`.
+The `claude` binary must be on `PATH` and already logged in (run `claude` once). The provider is opt-in: `router.New` fails unless `EnableBinary` is `true`, the same switch [`agy`](/core-concepts-agy) uses.
 
 ```go
 agent, err := router.New(router.Config{
 	Name:         "claude-code@sonnet",
-	EnableClaude: true,
+	EnableBinary: true,
 	StateDir:     filepath.Join(home, ".myapp", "sessions"),
 })
 ```
@@ -17,14 +17,14 @@ agent, err := router.New(router.Config{
 | Field | Effect |
 |---|---|
 | `Name` | `claude-code@<model>`; the model is passed to `claude --model` unchanged |
-| `EnableClaude` | required; `false` returns `claudeCode.New: EnableClaude is required` |
+| `EnableBinary` | required; `false` returns `[Denied] claudecode: New: EnableBinary is required` |
 | `StateDir` | optional; enables resuming a conversation after the process restarts (see below) |
 
-`claudeCode.CheckBinary()` reports a missing CLI before anything runs, and `claudeCode.Is(name)` tells whether a `provider@model` name belongs to this provider. The agent implements only `Send`: there is no `SendStream`, `ReasoningLimits`, image, or audio support, and the `Mode` argument is ignored.
+`claudecode.CheckBinary()` reports a missing CLI before anything runs, and `claudecode.Is(name)` tells whether a `provider@model` name belongs to this provider. The agent implements only `Send`: there is no `SendStream`, `ReasoningLimits`, image, or audio support, and the `Mode` argument is ignored.
 
 ## Process per conversation
 
-Every request runs `claude -p` in stream-JSON mode with built-in tools, MCP servers, and project settings disabled (`--tools ""`, `--strict-mcp-config`, `--safe-mode`), from the OS temp directory. Leading `system` messages are joined and sent as a `<system_prompt>` block in the first user turn.
+Every request runs `claude -p` in stream-JSON mode with built-in tools, MCP servers, and project settings disabled (`--tools ""`, `--strict-mcp-config`, `--safe-mode`), from the OS temp directory. Leading `system` messages are joined and sent as a `<system_prompt>` block in the first user turn. The CLI's own `--system-prompt` is the shared `texttool` base prompt: follow the `<system_prompt>` block, reply in plain text, and "You have no native tools."; with `toolDefs`, the tool protocol is appended (see [Claude Code Tool Calls](/core-concepts-claude-code-tools)).
 
 | Context | Behavior |
 |---|---|
@@ -55,4 +55,5 @@ The CLI's `result` line becomes one `Output` choice: `input_tokens`, `output_tok
 
 - [Claude Code Tool Calls](/core-concepts-claude-code-tools): how tools work without native tool support
 - [Session Cache Keys](/core-concepts-sessions): `WithSessionID` and `WithCacheTTL`
-- [Balance and Quota](/configuration-quota): `claudeCode.Usage` subscription limits
+- [Antigravity CLI](/core-concepts-agy): the other CLI-backed provider
+- [Balance and Quota](/configuration-quota): `claudecode.Usage` subscription limits

@@ -4,20 +4,20 @@
 
 ## 由來
 
-go-llm-router 自 Agenvoy commit [2741d4a](https://github.com/agenvoy/Agenvoy/commit/2741d4a3be70c5bfac1bba9e1d5d54a65db15acd) 抽離為獨立套件；自 Agenvoy v0.28.17 起，Agenvoy 的 LLM 供應商全面改由本套件提供。Agenvoy 目前依賴 `github.com/pardnchiu/go-llm-router v0.10.5`，原始碼中有 79 個檔案引用本套件。
+go-llm-router 自 Agenvoy commit [2741d4a](https://github.com/agenvoy/Agenvoy/commit/2741d4a3be70c5bfac1bba9e1d5d54a65db15acd) 抽離為獨立套件；自 Agenvoy v0.28.17 起，Agenvoy 的 LLM 供應商全面改由本套件提供。Agenvoy 目前依賴 `github.com/pardnchiu/go-llm-router v1.0.0`，原始碼中有 76 個檔案引用本套件。
 
 ## 子系統對照
 
 | Agenvoy 子系統 | 原始碼位置 | 使用的 go-llm-router API | Agenvoy 文件 |
 | --- | --- | --- | --- |
 | 模型註冊與對話 | `internal/app/agentRegistry.go` | `router.New`、`router.Config`、`Agent.Send`、`StreamAgent.SendStream`、`ErrStreamUnsupported` | [供應商](https://agenvoy.com/zh/providers) |
-| Claude Code 訂閱 | `internal/app/agentRegistry.go`、`internal/agents/keychain` | `EnableClaude`、`StateDir`、`claudeCode.Is`、`claudeCode.CheckBinary`、`WithSessionID`、`WithCacheTTL` | [Claude Code](https://agenvoy.com/zh/providers-claude-code) |
-| 訂閱登入與權杖刷新 | `internal/runtime/tui/commandModelAdd.go`、`internal/runtime/routes/handler/providers.go`、`internal/agents/keychain` | `oauth/copilot.LoginWithCallback`、`oauth/codex.Login`、`oauth/grok.LoginWithCallback`、`EnsureFresh`、`EnsureFreshSession` | [供應商 API](https://agenvoy.com/zh/rest-api-providers) |
-| 模型清單 | `internal/agents/probe` | 各供應商套件的 `Models` 搭配 `ModelFilter{TextOnly: true}`、`claudeCode.Models` | [模型路由](https://agenvoy.com/zh/providers-routing) |
+| Claude Code 與 Antigravity 訂閱 | `internal/app/agentRegistry.go`、`internal/agents/keychain` | `EnableBinary`、`StateDir`、`claudecode.Is`、`claudecode.CheckBinary`、`agy.Is`、`agy.CheckBinary`、`WithSessionID`、`WithCacheTTL` | [Claude Code](https://agenvoy.com/zh/providers-claude-code) |
+| 訂閱登入與權杖刷新 | `internal/runtime/tui/commandModelAdd.go`、`internal/runtime/routes/handler/providers.go`、`internal/agents/keychain` | `oauth/login/copilot.LoginWithCallback`、`oauth/login/codex.Login`、`oauth/login/grok.LoginWithCallback`、`EnsureFresh`、`EnsureFreshSession` | [供應商 API](https://agenvoy.com/zh/rest-api-providers) |
+| 模型清單 | `internal/agents/probe` | 各供應商套件的 `Models` 搭配 `ModelFilter{TextOnly: true}`、`claudecode.Models`、`agy.Models` | [模型路由](https://agenvoy.com/zh/providers-routing) |
 | 決策模型 | `internal/agents/decision` | `router.NewDecision`、`DecisionAgent.Decide`、`DecisionQuestion`、`typesafe.Models`、`ModelFilter{DecisionOnly: true}` | [TypeSafe](https://agenvoy.com/zh/providers-typesafe) |
 | 圖片生成 | `internal/agents/image` | `router.New`、`ImageAgent.GenerateImage`、`ImageOptions` | [供應商](https://agenvoy.com/zh/providers) |
 | 語音轉文字／文字轉語音 | `internal/agents/audio` | `router.New`、`Transcribe` + `STTOptions`、`Speak` | [供應商](https://agenvoy.com/zh/providers) |
-| 額度顯示 | `internal/utils/event.go`、`internal/runtime/tui/commandProviderUsage.go` | `Usage` 與 `UsageRemaining`（`codex`、`grok-oauth`、`copilot`、`openrouter`、`deepseek`、`claude-code`） | [供應商 API](https://agenvoy.com/zh/rest-api-providers) |
+| 額度顯示 | `internal/utils/event.go`、`internal/runtime/tui/commandProviderUsage.go` | `Usage` 與 `UsageRemaining`（`codex`、`grok`、`copilot`、`openrouter`、`deepseek`、`claude-code`、`agy`） | [供應商 API](https://agenvoy.com/zh/rest-api-providers) |
 | OpenAI 相容 API | `internal/runtime/routes/handler/chatCompletions` | `Message`、`ContentPart`、`ImageURL`、`Tool`、`ToolCall`、`Usage`、`ParseReasoning` | [REST API](https://agenvoy.com/zh/rest-api) |
 
 ## 模型註冊與對話
@@ -25,15 +25,17 @@ go-llm-router 自 Agenvoy commit [2741d4a](https://github.com/agenvoy/Agenvoy/co
 Agenvoy 的每個模型都是一個 `resolvedAgent`：每次呼叫時從 keychain 讀出該 `provider@model` 的金鑰、OAuth 權杖、Cloudflare `AccountID`／`GatewayID` 或 `BaseURL`，組成 `router.Config` 後交給 `router.New`。因此在 Agenvoy 新增或切換模型只是換一個名稱，路由規則與 [模型路由](/zh/core-concepts-routing) 相同。
 
 - 一般回覆走 `Agent.Send`；需要逐字輸出時先斷言 `StreamAgent`，失敗時回傳 `ErrStreamUnsupported`，由 Agenvoy 改走非串流路徑
-- `router.Config` 一律帶 `EnableClaude: true` 與 Agenvoy 的 sessions 目錄作為 `StateDir`
+- `router.Config` 一律帶 `EnableBinary: true` 與 Agenvoy 的 sessions 目錄作為 `StateDir`
 - 啟動時對每個模型先 `router.New` 一次，初始化失敗的模型不會進入註冊表
 
 ## Claude Code 訂閱
 
 `claude-code@<model>` 讓 Agenvoy 以 Claude 訂閱執行，不需要 API 金鑰（見 [Claude Code](/zh/core-concepts-claude-code)）。Agenvoy 對它額外做兩件事：
 
-- 以 `claudeCode.CheckBinary` 確認本機有 `claude` CLI，沒有時從模型清單隱藏
+- 以 `claudecode.CheckBinary` 確認本機有 `claude` CLI，沒有時從模型清單隱藏
 - 以 `WithSessionID` 把 Agenvoy 的 session ID 傳入，讓同一個對話沿用同一個 Claude Code 程序；session 已固定模型與推理等級時再加上 `WithCacheTTL(ctx, "1h")`（見 [Session 與快取](/zh/core-concepts-sessions)）
+
+`agy@<model>` 以 Antigravity 訂閱走相同路徑（見 [Antigravity CLI](/zh/core-concepts-agy)）：本機沒有 `agy` CLI 時以 `agy.CheckBinary` 隱藏其模型，相同的 session context 讓同一個對話沿用同一個 Antigravity CLI 程序；`agy` 不讀取快取 TTL。
 
 ## 訂閱登入與權杖刷新
 
@@ -43,7 +45,7 @@ TUI 的 `/model add` 與 REST `providers` handler 共用同一組登入函式：
 
 Agenvoy 把「這段搜尋結果與目標相不相關」「背景指令的輸出是否值得回報」這類是非題交給決策模型，而不是主對話模型：
 
-- 可選模型來自 `typesafe.Models` 與 `openRouter.Models(..., ModelFilter{DecisionOnly: true})`
+- 可選模型來自 `typesafe.Models` 與 `openrouter.Models(..., ModelFilter{DecisionOnly: true})`
 - 由 `router.NewDecision` 建立 `DecisionAgent`，以 `Decide` 一次送出多題，只採用 `Confidence` 達門檻的答案
 - 用於 `search_web`、`fetch_page` 的內容過濾、檔案與歷史紀錄的相關性判斷，以及背景指令輸出的監看
 
@@ -51,7 +53,7 @@ Agenvoy 把「這段搜尋結果與目標相不相關」「背景指令的輸出
 
 ## 圖片與語音
 
-- 圖片：`openai`、`codex`、`grok`、`grok-oauth`、`gemini`、`openrouter` 的圖片模型，以 `router.New` 建立後呼叫 `GenerateImage`（見 [圖片生成](/zh/core-concepts-images)）
+- 圖片：`openai`、`codex`、`xai`、`grok`、`gemini`、`openrouter` 的圖片模型，以 `router.New` 建立後呼叫 `GenerateImage`（見 [圖片生成](/zh/core-concepts-images)）
 - 語音：`openai`、`gemini`、`openrouter` 的 STT／TTS 模型，分別呼叫 `Transcribe` 與 `Speak`（見 [語音](/zh/core-concepts-speech)）
 
 ## 額度顯示

@@ -1,6 +1,6 @@
 # go-llm-router - Documentation
 
-Last updated: 2026-11-05
+Last updated: 2026-12-02
 
 > Back to [README](../README.md)
 
@@ -21,6 +21,7 @@ Last updated: 2026-11-05
   - OAuth-based: a GitHub Copilot subscription, a ChatGPT (Codex) account, a Grok account
   - Any self-hosted or third-party OpenAI-compatible endpoint (`compat`)
   - A Claude Code subscription with the `claude` CLI installed and logged in (`claude-code`)
+  - An Antigravity subscription with the `agy` CLI installed and logged in (`agy`)
 - macOS Keychain or Linux `secret-tool` (OAuth providers only; tokens are stored through `go-pkg/filesystem/keychain`)
 
 ## Installation
@@ -39,6 +40,16 @@ cd go-llm-router
 go build ./...
 ```
 
+### Upgrading from v0.10.x
+
+v1.0.0 moves packages by how they authenticate and renames a few identifiers; update imports and stored provider names:
+
+- API-key providers: `core/<name>` → `core/api_key/<name>` (`ollamaCloud` / `openRouter` directories are now `ollamacloud` / `openrouter`)
+- `core/claudeCode` → `core/oauth/binary/claudecode`; `core/copilot` → `core/oauth/copilot` (`copilot/response` is now package `response`); `core/openaiCodex` → `core/oauth/codex` (package `codex`)
+- OAuth login flows: `core/oauth/{codex,copilot,grok}` → `core/oauth/login/{codex,copilot,grok}`, packages renamed to `codex` / `copilot` / `grok`
+- `core/grokOauth` and `core/xai` merged into `core/grok`; provider names `grok` (API key) → `xai` and `grok-oauth` → `grok`, `PROVIDER_GROK_OAUTH` removed; an old `grok-oauth@` name now falls through to `compat`
+- `Config.EnableClaude` → `Config.EnableBinary`
+
 ## Configuration
 
 ### The library itself
@@ -47,13 +58,15 @@ The library reads no environment variables; callers pass every credential throug
 
 | Provider | Keychain key | How to obtain |
 |---|---|---|
-| Copilot | `COPILOT_OAUTH_TOKEN` | `core/oauth/copilot.LoginWithCallback` (device flow) |
-| Codex | `CODEX_OAUTH_TOKEN` | `core/oauth/codex.LoginWithCallback` (PKCE browser authorization) |
-| Grok | `GROK_OAUTH_TOKEN` | `core/oauth/grok.LoginWithCallback` (PKCE browser authorization) |
+| Copilot | `COPILOT_OAUTH_TOKEN` | `core/oauth/login/copilot.LoginWithCallback` (device flow) |
+| Codex | `CODEX_OAUTH_TOKEN` | `core/oauth/login/codex.LoginWithCallback` (PKCE browser authorization) |
+| Grok | `GROK_OAUTH_TOKEN` | `core/oauth/login/grok.LoginWithCallback` (PKCE browser authorization) |
 
 All three fall back to the legacy key `agenvoy.<provider>.token` on read.
 
-`claude-code` stores no credential of its own: it drives the locally logged-in `claude` CLI and refuses to build unless `router.Config.EnableClaude` is `true`.
+`claude-code` and `agy` store no credential of their own: they drive the locally logged-in `claude` / `agy` CLI and refuse to build unless `router.Config.EnableBinary` is `true` (`New` returns `[Denied] claudecode: New: EnableBinary is required` / `[Denied] agy: New: EnableBinary is required`).
+
+`agy` drives the CLI through its headless stream-json mode rather than ACP (`agy acp`), keeping the same packaging as `claude-code` so both CLI providers share one implementation pattern; ACP's streamed thought text has no consumer while these providers implement `Send` only.
 
 ## Usage
 
@@ -186,7 +199,7 @@ for _, call := range out.Choices[0].Message.ToolCalls {
 
 Return tool results with `Role: "tool"` plus `ToolCallID`. Gemini's `ThoughtSignature` must be echoed back verbatim or the next turn is rejected.
 
-Both `grok` and `grok-oauth` append xAI's server-side `x_search` tool whenever the request already declares function tools and the model is a `grok-*` chat model (`xai.SupportsXSearch`; `imagine` models excluded); requests without tools send none. `x_search` runs on xAI's side: Grok searches X posts, users, and threads within the same request and answers from the results; search steps are dropped from `Output`, and xAI bills each search separately (one question can trigger many). There is no option to turn it off other than sending no tools.
+Both `xai` and `grok` append xAI's server-side `x_search` tool whenever the request already declares function tools and the model is a `grok-*` chat model (`grok.SupportsXSearch`; `imagine` models excluded); requests without tools send none. `x_search` runs on xAI's side: Grok searches X posts, users, and threads within the same request and answers from the results; search steps are dropped from `Output`, and xAI bills each search separately (one question can trigger many). There is no option to turn it off other than sending no tools.
 
 ### Multimodal input
 
@@ -324,9 +337,10 @@ The ID is hashed into a stable UUID by `SessionUUID`, so raw conversation IDs ne
 |---|---|
 | `openai` | `prompt_cache_key` (Chat Completions and Responses) |
 | `codex` | `session_id` header + `prompt_cache_key` |
-| `grok` / `grok-oauth` | `prompt_cache_key` |
+| `xai` / `grok` | `prompt_cache_key` |
 | `cloudflare` | `x-session-affinity` header |
 | `claude-code` | Reuses one `claude` CLI process per session, model, and system prompt (raw session ID) |
+| `agy` | Reuses one `agy` CLI process per session, model, and system prompt (raw session ID); with `router.Config.StateDir` set, resumes the conversation via `--conversation` after a restart |
 
 `llmrouter.WithCacheTTL(ctx, "1h")` switches `claude-code` to the one-hour prompt cache and persists the session under `router.Config.StateDir`, so it resumes after a restart; any other value keeps the 5-minute cache.
 
@@ -393,7 +407,7 @@ The import path is `github.com/pardnchiu/go-llm-router/core`; the package it dec
 
 | Symbol | Signature | Description |
 |---|---|---|
-| `router.Config` | `struct{ Name, APIKey string; Token any; BaseURL, AccountID, GatewayID string; EnableClaude bool; StateDir string }` | `Name` is `provider@model`; `Token` carries `*llmrouter.CopilotToken` / `*llmrouter.CodexToken` / `*llmrouter.GrokToken` for OAuth providers; `EnableClaude` and `StateDir` apply to `claude-code` only |
+| `router.Config` | `struct{ Name, APIKey string; Token any; BaseURL, AccountID, GatewayID string; EnableBinary bool; StateDir string }` | `Name` is `provider@model`; `Token` carries `*llmrouter.CopilotToken` / `*llmrouter.CodexToken` / `*llmrouter.GrokToken` for OAuth providers; `EnableBinary` and `StateDir` apply to `claude-code` and `agy` only |
 | `router.New` | `func(config Config) (llmrouter.Agent, error)` | Builds the Agent for the prefix; an unknown prefix containing `@` becomes `compat[<prefix>]@<model>` |
 | `router.NewDecision` | `func(config Config) (llmrouter.DecisionAgent, error)` | Builds a decision agent for `typesafe@` or `openrouter@`; any other prefix returns `[Invalid] router.NewDecision: ...` |
 
@@ -401,26 +415,27 @@ The import path is `github.com/pardnchiu/go-llm-router/core`; the package it dec
 
 | Prefix | Package | Credential | Streaming | Extras |
 |---|---|---|---|---|
-| `claude@` | `core/claude` | `APIKey` | ✓ | — |
-| `openai@` | `core/openai` | `APIKey` | ✓ | Image, STT, TTS |
-| `gemini@` | `core/gemini` | `APIKey` | ✓ | Image, STT, TTS, `ModelInfos`, `cachedContents` prefix cache |
-| `grok@` | `core/grok` | `APIKey` | ✓ | Image |
-| `deepseek@` | `core/deepseek` | `APIKey` | ✓ | `Usage` |
-| `mistral@` | `core/mistral` | `APIKey` | ✓ | `ModelInfos` |
-| `nvidia@` | `core/nvidia` | `APIKey` | ✓ | — |
-| `ollama-cloud@` | `core/ollamaCloud` | `APIKey` | ✓ | — |
-| `openrouter@` | `core/openRouter` | `APIKey` | ✓ | Image, STT, TTS, Decisions, `Usage` |
-| `cloudflare@` | `core/cloudflare` | `APIKey` + `AccountID` + `GatewayID` | ✓ | — |
-| `compat@` / `compat[name]@` | `core/compat` | `APIKey` + `BaseURL` | ✓ | — |
-| `copilot@` | `core/copilot` | `*llmrouter.CopilotToken` | ✓ | `Usage`, `ModelInfos` |
-| `codex@` | `core/openaiCodex` | `*llmrouter.CodexToken` | ✓ | Image, `Usage` |
-| `grok-oauth@` | `core/grokOauth` | `*llmrouter.GrokToken` | ✓ | Image, `Usage` |
-| `claude-code@` | `core/claudeCode` | Local `claude` CLI + `EnableClaude` | — | `Usage` |
-| `typesafe@` | `core/typesafe` | `APIKey` | — | Decisions only, built with `router.NewDecision` |
+| `claude@` | `core/api_key/claude` | `APIKey` | ✓ | — |
+| `openai@` | `core/api_key/openai` | `APIKey` | ✓ | Image, STT, TTS |
+| `gemini@` | `core/api_key/gemini` | `APIKey` | ✓ | Image, STT, TTS, `ModelInfos`, `cachedContents` prefix cache |
+| `xai@` | `core/grok` | `APIKey` | ✓ | Image |
+| `deepseek@` | `core/api_key/deepseek` | `APIKey` | ✓ | `Usage` |
+| `mistral@` | `core/api_key/mistral` | `APIKey` | ✓ | `ModelInfos` |
+| `nvidia@` | `core/api_key/nvidia` | `APIKey` | ✓ | — |
+| `ollama-cloud@` | `core/api_key/ollamacloud` | `APIKey` | ✓ | — |
+| `openrouter@` | `core/api_key/openrouter` | `APIKey` | ✓ | Image, STT, TTS, Decisions, `Usage` |
+| `cloudflare@` | `core/api_key/cloudflare` | `APIKey` + `AccountID` + `GatewayID` | ✓ | — |
+| `compat@` / `compat[name]@` | `core/api_key/compat` | `APIKey` + `BaseURL` | ✓ | — |
+| `copilot@` | `core/oauth/copilot` | `*llmrouter.CopilotToken` | ✓ | `Usage`, `ModelInfos` |
+| `codex@` | `core/oauth/codex` | `*llmrouter.CodexToken` | ✓ | Image, `Usage` |
+| `grok@` | `core/grok` | `*llmrouter.GrokToken` | ✓ | Image, `Usage` |
+| `claude-code@` | `core/oauth/binary/claudecode` | Local `claude` CLI + `EnableBinary` | — | `Usage` |
+| `agy@` | `core/oauth/binary/agy` | Local `agy` CLI + `EnableBinary` | — | `Usage` |
+| `typesafe@` | `core/api_key/typesafe` | `APIKey` | — | Decisions only, built with `router.NewDecision` |
 
-Every provider package exposes `New(llmrouter.Config) (*Agent, error)`. All but `compat` expose `Models(ctx, llmrouter.Config, llmrouter.ModelFilter) ([]string, error)`; `claude-code` takes no filter (`Models(ctx, llmrouter.Config)`) and returns the models the CLI resolves; `typesafe.Models(ctx, llmrouter.Config)` also takes no filter.
+Every provider package exposes `New(llmrouter.Config) (*Agent, error)`. `grok.New` builds `grok@<model>` when `Token` holds a `*llmrouter.GrokToken` and `xai@<model>` from `APIKey` otherwise; with neither it returns `[Invalid] grok: New: APIKey or Token is required`. All but `compat` expose `Models(ctx, llmrouter.Config, llmrouter.ModelFilter) ([]string, error)`; `claude-code` takes no filter (`Models(ctx, llmrouter.Config)`) and returns the models the CLI resolves; `agy` takes no filter either and returns the base model names from `agy models`, mapping reasoning to the nearest effort the model publishes (`--effort`); `typesafe.Models(ctx, llmrouter.Config)` also takes no filter.
 
-Prefix strings are exported as `llmrouter.PROVIDER_*` constants, and `llmrouter.Providers()` lists every built-in chat prefix (`typesafe` is excluded).
+Prefix strings are exported as `llmrouter.PROVIDER_*` constants, and `llmrouter.Providers()` lists every built-in chat prefix grouped as CLI (`claude-code`, `agy`), OAuth (`codex`, `grok`, `copilot`), then API key (`claude`, `openai`, `gemini`, `xai`, `openrouter`, `deepseek`, `mistral`, `nvidia`, `ollama-cloud`, `cloudflare`); `compat` and `typesafe` are excluded.
 
 ### Reasoning levels
 
@@ -456,14 +471,14 @@ Prefix strings are exported as `llmrouter.PROVIDER_*` constants, and `llmrouter.
 |---|---|---|
 | `ModelFilter` | `struct{ TextOnly, STTOnly, TTSOnly, ImageOnly, DecisionOnly bool }` | Multiple flags intersect; `DecisionOnly` is honored by `openrouter` only |
 | `IsTextModel` / `IsSTTModel` / `IsTTSModel` / `IsImageModel` | `func(id string) bool` | Marker-based classification; `IsImageModel` excludes video models |
-| `MatchModelFilter` | `func(id string, filter ModelFilter) bool` | Used by the `openai`, `gemini`, `grok`, and `grok-oauth` listings; ignores `DecisionOnly` |
+| `MatchModelFilter` | `func(id string, filter ModelFilter) bool` | Used by the `openai`, `gemini`, `xai`, and `grok` listings; ignores `DecisionOnly` |
 | `ModelInfo` | `struct{ ID string; Thinking bool; Efforts, Endpoints []string }` | Element type returned by `ModelInfos` |
 
 Flag support differs per provider; an unsupported flag is ignored rather than rejected:
 
 | Provider | `TextOnly` | `STTOnly` | `TTSOnly` | `ImageOnly` | Source |
 |---|---|---|---|---|---|
-| `openai`, `gemini`, `grok`, `grok-oauth` | ✓ | ✓ | ✓ | ✓ | model-ID markers |
+| `openai`, `gemini`, `xai`, `grok` | ✓ | ✓ | ✓ | ✓ | model-ID markers |
 | `openrouter` | ✓ | ✓ | ✓ | ✓ | `/api/v1/images/models`, `/api/v1/models?output_modalities=speech` / `transcription` / `decisions` (`DecisionOnly`) |
 | `cloudflare` | ✓ | ✓ | ✓ | — | Workers AI task name |
 | `claude`, `copilot`, `deepseek`, `mistral`, `nvidia`, `ollama-cloud`, `codex` | ✓ | — | — | — | model-ID markers |
@@ -523,10 +538,10 @@ type ImageResult struct {
 | `openai` | agent model, e.g. `openai@gpt-image-2` | `/v1/images/generations`, `/v1/images/edits` with a reference | PNG (`output_format`), `Revised` set |
 | `codex` | backend default | ChatGPT Codex Responses, `image_generation` tool | PNG, `Revised` set |
 | `gemini` | agent model, e.g. `gemini@gemini-3.1-flash-image` | `:generateContent` | JPEG |
-| `grok` / `grok-oauth` | agent model, e.g. `grok@grok-imagine-image-2.0` | `/v1/images/generations` and `/v1/images/edits` | JPEG |
+| `xai` / `grok` | agent model, e.g. `xai@grok-imagine-image-2.0` | `/v1/images/generations` and `/v1/images/edits` | JPEG |
 | `openrouter` | agent model, e.g. `openrouter@google/gemini-2.5-flash-image` | `/api/v1/images` | `media_type` from the response |
 
-| Option | `openai` | `codex` | `gemini` | `grok` / `grok-oauth` | `openrouter` |
+| Option | `openai` | `codex` | `gemini` | `xai` / `grok` | `openrouter` |
 |---|---|---|---|---|---|
 | `AspectRatio` + `Size` | `size` as `WIDTHxHEIGHT` | ignored by the endpoint | `imageConfig.aspectRatio` / `.imageSize` | `aspect_ratio` / `resolution`, `4k` clamped to `2k` | `aspect_ratio` / `resolution` |
 | `Quality` | `quality` | ignored by the endpoint | no counterpart | `quality` | `quality` |
@@ -591,8 +606,8 @@ type DecisionResult struct {
 
 | Provider | Package | Endpoint | `Models` |
 |---|---|---|---|
-| `typesafe@` | `core/typesafe` | `POST https://api.typesafe.ai/v1/systemone` | `typesafe.Models(ctx, llmrouter.Config)`, no filter |
-| `openrouter@` | `core/openRouter` | `POST https://openrouter.ai/api/alpha/decisions` | `openrouter.Models` with `ModelFilter{DecisionOnly: true}` |
+| `typesafe@` | `core/api_key/typesafe` | `POST https://api.typesafe.ai/v1/systemone` | `typesafe.Models(ctx, llmrouter.Config)`, no filter |
+| `openrouter@` | `core/api_key/openrouter` | `POST https://openrouter.ai/api/alpha/decisions` | `openrouter.Models` with `ModelFilter{DecisionOnly: true}` |
 
 | Symbol | Signature | Description |
 |---|---|---|
@@ -604,7 +619,7 @@ type DecisionResult struct {
 
 ### OAuth
 
-`core/oauth/copilot`, `core/oauth/codex`, and `core/oauth/grok` expose the same shape:
+`core/oauth/login/copilot`, `core/oauth/login/codex`, and `core/oauth/login/grok` (packages `copilot` / `codex` / `grok`, imported as `oauthlogincopilot` / `oauthlogincodex` / `oauthlogingrok` to avoid clashing with the provider packages) expose the same shape:
 
 | Function | Signature | Description |
 |---|---|---|
@@ -632,19 +647,20 @@ Every package exposes `Usage(ctx context.Context, config llmrouter.Config) (llmr
 
 | Package | Credentials | Fields set |
 |---|---|---|
-| `core/openRouter` | `APIKey` | `Balance` (`total_credits - total_usage`) |
-| `core/deepseek` | `APIKey` | `Balance` |
-| `core/copilot` | `Token` | `Total` (chat or premium interactions) |
-| `core/openaiCodex` | `APIKey`, optional `AccountID` | `FiveHour`, `Week` |
-| `core/grokOauth` | `APIKey` | `Total` (credits) |
-| `core/claudeCode` | None (runs `claude -p /usage`) | `FiveHour`, `Week` |
+| `core/api_key/openrouter` | `APIKey` | `Balance` (`total_credits - total_usage`) |
+| `core/api_key/deepseek` | `APIKey` | `Balance` |
+| `core/oauth/copilot` | `Token` | `Total` (chat or premium interactions) |
+| `core/oauth/codex` | `APIKey`, optional `AccountID` | `FiveHour`, `Week` |
+| `core/grok` | `APIKey` (OAuth access token only) | `Total` (credits) |
+| `core/oauth/binary/claudecode` | None (runs `claude -p /usage`) | `FiveHour`, `Week` |
+| `core/oauth/binary/agy` | `Model` (runs `agy -p /usage`; `gemini*` models read the `Gemini Models` quota group, others `Claude and GPT models`) | `FiveHour`, `Week` |
 
 ### Miscellaneous
 
 | Symbol | Signature | Description |
 |---|---|---|
 | `NewHTTPClient` | `func() *http.Client` | `TimeoutHTTPLong` (15-minute) timeout |
-| `NewStreamHTTPClient` | `func() *http.Client` | Adds a `TimeoutHTTPShort` (15-second) response-header timeout; used by `codex`, `grok-oauth`, and the Codex / Grok OAuth requests |
+| `NewStreamHTTPClient` | `func() *http.Client` | Adds a `TimeoutHTTPShort` (15-second) response-header timeout; used by `codex`, `xai` / `grok`, and the Codex / Grok OAuth requests |
 | `TimeoutHTTPShort` / `TimeoutHTTPLong` / `TimeoutWait` | `time.Duration` | 15 s listing, usage, and header timeout / 15 min request timeout / 10 min device code wait and Gemini idle window |
 | `IntervalBackoff` / `ExpiryToken` / `ExpirySafety` | `time.Duration` | 5 s device code poll step / 1 h default token lifetime and Gemini cache TTL / 60 s refresh margin |
 | `SupportTemperature` | `func(providerName, model string) bool` | Claude, the `gpt-5` family, `deepseek-reasoner`, and Gemini previews reject `temperature` |
@@ -653,7 +669,9 @@ Every package exposes `Usage(ctx context.Context, config llmrouter.Config) (llmr
 | `SessionID` / `SessionUUID` | `func(ctx context.Context) string` | Raw ID, or its SHA-256-derived UUID; empty when unset |
 | `WithCacheTTL` / `CacheTTL` | `func(ctx, ttl string) context.Context` / `func(ctx) string` | Requests a prompt-cache TTL; only `claude-code` reads it (`"1h"`, otherwise 5 minutes) |
 | `PROVIDER_*` / `Providers` | `const string` / `func() []string` | Built-in provider prefixes |
-| `claudeCode.CheckBinary` / `claudeCode.Is` | `func() error` / `func(name string) bool` | Checks the `claude` CLI is on `PATH`; reports whether a name uses the `claude-code` prefix |
+| `claudecode.CheckBinary` / `claudecode.Is` | `func() error` / `func(name string) bool` | Checks the `claude` CLI is on `PATH`; reports whether a name uses the `claude-code` prefix |
+| `agy.CheckBinary` / `agy.Is` | `func() error` / `func(name string) bool` | Checks the `agy` CLI is on `PATH`; reports whether a name uses the `agy` prefix |
+| `texttool.ErrEmptyReply` | `error` | `[Upstream] reply: neither an answer nor tool calls`; returned (wrapped as `claude: ...` / `agy: ...`) when a CLI reply holds neither text nor tool calls |
 | `HTTPErrorLabel` | `func(code int, err error) string` | Error label for an HTTP failure: `Canceled` / `Timeout` from the context error, `Unavailable` with no response, then by status (`Invalid`, `Denied`, `Limit`, `Not found`, `Conflict`, `Timeout`, `Unavailable`), `Upstream` otherwise |
 | `TruncateFrame` | `func(data string) string` | Caps an SSE frame in error messages at 512 bytes |
 | `summary.VoiceReply` | `func(ctx, text string) (string, error)` | Compresses text over 320 characters into a speakable reply via Gemini, using `GEMINI_API_KEY` from the keychain |

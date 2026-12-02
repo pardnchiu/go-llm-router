@@ -94,10 +94,10 @@ The adapters prefix every upstream error with this label, so a caller can branch
 
 | Provider | Package | Endpoint | Headers |
 |---|---|---|---|
-| `typesafe` | `core/typesafe` | `POST https://api.typesafe.ai/v1/systemone` | `Authorization: Bearer <APIKey>` |
-| `openrouter` | `core/openRouter` | `POST https://openrouter.ai/api/alpha/decisions` | the same headers as OpenRouter chat |
+| `typesafe` | `core/api_key/typesafe` | `POST https://api.typesafe.ai/v1/systemone` | `Authorization: Bearer <APIKey>` |
+| `openrouter` | `core/api_key/openrouter` | `POST https://openrouter.ai/api/alpha/decisions` | the same headers as OpenRouter chat |
 
-## core/typesafe
+## core/api_key/typesafe
 
 | Symbol | Signature | Description |
 |---|---|---|
