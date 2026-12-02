@@ -6,7 +6,7 @@ Install `go-llm-router`, resolve an Agent from a `provider@model` name, and send
 
 - Go 1.25 or newer
 - `github.com/pardnchiu/go-pkg` v0.13.14, the only direct dependency, pulled in by `go get`
-- A credential for the provider you target: an API key, an OAuth token for Copilot, Codex, or Grok, or a logged-in `claude` CLI on `PATH` for `claude-code`
+- A credential for the provider you target: an API key, an OAuth token for Copilot, Codex, or Grok, or a logged-in CLI on `PATH` for the CLI providers (`claude` for `claude-code`, `agy` for `agy`, both with `EnableBinary: true`)
 - Token storage through `core/oauth` uses the go-pkg keychain: macOS Keychain on darwin, `secret-tool` elsewhere with a `.secrets` file fallback
 
 ## Install

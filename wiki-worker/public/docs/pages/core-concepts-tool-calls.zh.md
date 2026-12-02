@@ -27,8 +27,8 @@ tools := []llmrouter.Tool{{
 
 | 項目 | 行為 |
 |---|---|
-| 供應商 | `grok`（API key）與 `grok-oauth` |
-| 模型 | 所有 `grok-*` 對話模型；`imagine` 圖片與影片模型除外（`xai.SupportsXSearch`） |
+| 供應商 | `xai`（API key）與 `grok`（OAuth） |
+| 模型 | 所有 `grok-*` 對話模型；`imagine` 圖片與影片模型除外（`grok.SupportsXSearch`） |
 | 何時附加 | 請求已宣告至少一個 function 工具時才附加；沒帶工具的請求不會附加 |
 | 收到什麼 | 最終回答文字與你自己的 function 呼叫；搜尋步驟以 `custom_tool_call` 項目回傳，`Send` 與 `SendStream` 都會略過 |
 | 費用 | xAI 對每次搜尋另外計費，與 token 分開；一個問題可能觸發多次，實測同一題依模型搜尋 3 到 27 次 |
@@ -36,8 +36,8 @@ tools := []llmrouter.Tool{{
 
 ```go
 agent, _ := router.New(router.Config{
-	Name:   "grok@grok-4.3",
-	APIKey: os.Getenv("GROK_API_KEY"),
+	Name:   "xai@grok-4.3",
+	APIKey: os.Getenv("XAI_API_KEY"),
 })
 out, _, _ := agent.Send(ctx, []llmrouter.Message{
 	{Role: "user", Content: "What did @xai post this week?"},
@@ -45,6 +45,10 @@ out, _, _ := agent.Send(ctx, []llmrouter.Message{
 ```
 
 `tools` 為任意非空的 function 工具清單，例如上方的 `get_weather`；有帶工具才會附加 `x_search`。
+
+## CLI 供應商
+
+`claude-code` 與 `agy` 使用相同的 `Tool` 定義、回傳相同形狀的 `ToolCall`，但 CLI 不會把它們當成原生工具：工具會轉成文字協定，再從回覆中解析出來。見 [Claude Code 工具呼叫](/zh/core-concepts-claude-code-tools)。
 
 ## 相關頁面
 

@@ -4,12 +4,12 @@
 
 ## 前置需求
 
-`claude` 執行檔必須在 `PATH` 中且已登入（先執行一次 `claude`）。此供應商須明確啟用：`EnableClaude` 不為 `true` 時 `router.New` 直接失敗。
+`claude` 執行檔必須在 `PATH` 中且已登入（先執行一次 `claude`）。此供應商須明確啟用：`EnableBinary` 不為 `true` 時 `router.New` 直接失敗，與 [`agy`](/zh/core-concepts-agy) 共用同一個開關。
 
 ```go
 agent, err := router.New(router.Config{
 	Name:         "claude-code@sonnet",
-	EnableClaude: true,
+	EnableBinary: true,
 	StateDir:     filepath.Join(home, ".myapp", "sessions"),
 })
 ```
@@ -17,14 +17,14 @@ agent, err := router.New(router.Config{
 | 欄位 | 作用 |
 |---|---|
 | `Name` | `claude-code@<model>`；model 原樣傳給 `claude --model` |
-| `EnableClaude` | 必填；`false` 時回傳 `claudeCode.New: EnableClaude is required` |
+| `EnableBinary` | 必填；`false` 時回傳 `[Denied] claudecode: New: EnableBinary is required` |
 | `StateDir` | 選填；啟用程序重啟後接續對話（見下文） |
 
-`claudeCode.CheckBinary()` 會在執行前回報 CLI 不存在，`claudeCode.Is(name)` 判斷 `provider@model` 名稱是否屬於此供應商。此 Agent 只實作 `Send`：沒有 `SendStream`、`ReasoningLimits`、圖片與語音能力，`Mode` 參數也會被忽略。
+`claudecode.CheckBinary()` 會在執行前回報 CLI 不存在，`claudecode.Is(name)` 判斷 `provider@model` 名稱是否屬於此供應商。此 Agent 只實作 `Send`：沒有 `SendStream`、`ReasoningLimits`、圖片與語音能力，`Mode` 參數也會被忽略。
 
 ## 每段對話一個程序
 
-每次請求都以 stream-JSON 模式執行 `claude -p`，關閉內建工具、MCP server 與專案設定（`--tools ""`、`--strict-mcp-config`、`--safe-mode`），工作目錄為系統暫存目錄。開頭的 `system` 訊息合併後，以 `<system_prompt>` 區塊放在第一輪 user 訊息中送出。
+每次請求都以 stream-JSON 模式執行 `claude -p`，關閉內建工具、MCP server 與專案設定（`--tools ""`、`--strict-mcp-config`、`--safe-mode`），工作目錄為系統暫存目錄。開頭的 `system` 訊息合併後，以 `<system_prompt>` 區塊放在第一輪 user 訊息中送出。CLI 本身的 `--system-prompt` 是共用的 `texttool` 基礎 prompt：依循 `<system_prompt>` 區塊、以純文字回覆，以及「You have no native tools.」；有 `toolDefs` 時再附上工具協定（見 [Claude Code 工具呼叫](/zh/core-concepts-claude-code-tools)）。
 
 | context | 行為 |
 |---|---|
@@ -55,4 +55,5 @@ CLI 的 `result` 行轉成單一 `Output` choice：`input_tokens`、`output_toke
 
 - [Claude Code 工具呼叫](/zh/core-concepts-claude-code-tools)：沒有原生工具支援時工具如何運作
 - [對話快取鍵](/zh/core-concepts-sessions)：`WithSessionID` 與 `WithCacheTTL`
-- [餘額與配額](/zh/configuration-quota)：`claudeCode.Usage` 訂閱額度
+- [Antigravity CLI](/zh/core-concepts-agy)：另一個以 CLI 運作的供應商
+- [餘額與配額](/zh/configuration-quota)：`claudecode.Usage` 訂閱額度

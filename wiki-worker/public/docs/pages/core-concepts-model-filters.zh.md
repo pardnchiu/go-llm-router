@@ -31,11 +31,12 @@ ids, err := openai.Models(ctx, llmrouter.Config{APIKey: key}, llmrouter.ModelFil
 
 | 供應商 | `TextOnly` | `STTOnly` | `TTSOnly` | `ImageOnly` | `DecisionOnly` | 來源 |
 |---|---|---|---|---|---|---|
-| `openai`、`gemini`、`grok`、`grok-oauth` | ✓ | ✓ | ✓ | ✓ | — | 上述模型 ID 標記 |
+| `openai`、`gemini`、`xai`、`grok` | ✓ | ✓ | ✓ | ✓ | — | 上述模型 ID 標記 |
 | `openrouter` | ✓ | ✓ | ✓ | ✓ | ✓ | 供應商目錄，每次只取一個（`ImageOnly` > `TTSOnly` > `STTOnly` > `DecisionOnly`）：`/api/v1/images/models`、`/api/v1/models?output_modalities=speech` / `transcription` / `decisions`；`TextOnly` 再套上述標記 |
 | `cloudflare` | ✓ | ✓ | ✓ | — | — | Workers AI task 名稱（`STTOnly` > `TTSOnly`；預設 `Text Generation`） |
 | `claude`、`copilot`、`deepseek`、`mistral`、`nvidia`、`ollama-cloud`、`codex` | ✓ | — | — | — | — | 上述模型 ID 標記 |
-| `claude-code` | — | — | — | — | — | `claudeCode.Models(ctx, config)` 不接受篩選條件，回傳 CLI `initialize` 回應中解析後的模型 ID |
+| `claude-code` | — | — | — | — | — | `claudecode.Models(ctx, config)` 不接受篩選條件，回傳 CLI `initialize` 回應中解析後的模型 ID |
+| `agy` | — | — | — | — | — | `agy.Models(ctx, config)` 不接受篩選條件，回傳 `agy models` 中去掉 effort 後綴的基礎模型 ID |
 | `typesafe` | — | — | — | — | — | `typesafe.Models(ctx, config)` 不接受篩選條件；列出的全部都是決策模型 |
 
 ## 相關頁面

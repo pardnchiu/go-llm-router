@@ -1,6 +1,6 @@
 # go-llm-router - Architecture
 
-Last updated: 2026-11-05
+Last updated: 2026-12-02
 
 > Back to [README](../README.md)
 
@@ -30,15 +30,16 @@ graph TB
     Registry --> KeyAgents[Key-based agents]
     Registry --> OAuthAgents[OAuth agents]
     Registry --> CompatAgent[compat agent]
-    Registry --> CLIAgent[claude-code agent]
+    Registry --> CLIAgent[claude-code / agy agents]
 
     KeyAgents --> Core[core contracts]
     OAuthAgents --> Core
     CompatAgent --> Core
     CLIAgent --> Core
-    CLIAgent --> ClaudeCLI[local claude CLI]
+    CLIAgent --> TextTool[core/oauth/binary/texttool]
+    CLIAgent --> LocalCLI[local claude / agy CLI]
 
-    OAuthAgents --> OAuth[core/oauth]
+    OAuthAgents --> OAuth[core/oauth/login]
     OAuth --> Keychain[go-pkg keychain]
 
     Core --> Stream[Stream event normalization]
@@ -48,7 +49,7 @@ graph TB
     Core --> HTTP[go-pkg http]
 ```
 
-`core` defines contracts and shared behavior and knows no concrete provider; provider packages depend on `core` one-way. Shared wire logic lives in two helper packages: `core/copilot/response` (Responses input/tool conversion, used by `copilot`, `openai`, `openaiCodex`, and `core/xai`) and `core/xai` (Responses body and SSE parsing, used by `grok` and `grokOauth`). Only two direct provider-to-provider imports exist: `grokOauth` reuses `grok.RequestImage`, and `openaiCodex` reuses the `openai` image helpers.
+`core` defines contracts and shared behavior and knows no concrete provider; provider packages depend on `core` one-way. Provider packages are grouped by how they authenticate: `core/api_key/*` (API key), `core/oauth/{codex,copilot}` (OAuth tokens, with the login and refresh flows in `core/oauth/login/*`), and `core/oauth/binary/*` (local CLI binaries). `core/grok` serves both an API key (`xai`) and an OAuth token (`grok`) against the same xAI API, so it sits on its own. Shared wire logic lives in two helper packages: `core/oauth/copilot/response` (Responses input/tool conversion, used by `copilot`, `openai`, `codex`, and `grok`) and `core/oauth/binary/texttool` (the text `<tool_call>` protocol, its prompts, and transcript rendering, used by `claudecode` and `agy`). Only one direct provider-to-provider import exists: `codex` reuses the `openai` image helpers.
 
 ## Module: core
 
@@ -133,13 +134,16 @@ graph TB
 
 | Group | Packages | Wire format |
 |---|---|---|
-| OpenAI-compatible | `openai`, `deepseek`, `mistral`, `nvidia`, `openRouter`, `ollamaCloud`, `cloudflare`, `compat` | Chat Completions; newer OpenAI generations switch to Responses |
+| OpenAI-compatible | `openai`, `deepseek`, `mistral`, `nvidia`, `openrouter`, `ollamacloud`, `cloudflare`, `compat` | Chat Completions; newer OpenAI generations switch to Responses |
 | Anthropic | `claude` | Messages API with thinking-budget conversion |
 | Google | `gemini` | `:generateContent` with raw JSON Schema tools (`parametersJsonSchema`) and `cachedContents` |
-| xAI | `grok`, `grokOauth` | Responses API via the shared `core/xai` body builder and SSE parser (both add the server-side `x_search` tool when function tools are present), plus the image endpoints |
+| xAI | `grok` (`xai@` with an API key, `grok@` with an OAuth token) | Responses API with one body builder and SSE parser for both prefixes (the server-side `x_search` tool is added when function tools are present), plus the image endpoints; the prefixes differ only in the `Authorization` header |
 | TypeSafe | `typesafe` | Decision-only `/v1/systemone`; no chat path |
-| OAuth proxies | `copilot`, `openaiCodex` | Vendor-internal Responses endpoints requiring a session token |
-| Claude Code CLI | `claudeCode` | No HTTP: drives a local `claude -p` process over stream-json, renders tools as a text `<tool_call>` protocol, and keeps one process per session (idle ones reaped after 15 minutes) |
+| OAuth proxies | `copilot`, `codex` | Vendor-internal Responses endpoints requiring a session token |
+| Claude Code CLI | `claudecode` | No HTTP: drives a local `claude -p` process over stream-json, renders tools through the shared `texttool` `<tool_call>` protocol, and keeps one process per session (idle ones reaped after 15 minutes) |
+| Antigravity CLI | `agy` | No HTTP: drives a local `agy` stream-json process through a dedicated custom agent that exposes only native `search_web`, renders tools through the shared `texttool` protocol, sends text only (images are replaced by a placeholder), and keeps one process per session (idle ones reaped after 15 minutes); with `StateDir` it resumes via `--conversation`, otherwise the conversation and its `brain/` transcript are deleted when the process closes |
+
+`agy` deliberately uses the CLI's headless stream-json mode instead of the Agent Client Protocol (`agy acp`). Both CLI providers stay on the same packaging as `claudecode` — one stream-json process per session, the shared `texttool` protocol, and `Send` only — so the two can be developed and maintained as one pattern; Claude Code has no native ACP. ACP's main extra is streaming thought text (`agent_thought_chunk`), which brings nothing while the CLI providers expose no `SendStream`; switching `agy` to ACP is worth revisiting only when that changes.
 
 ## Module: streaming
 
@@ -161,11 +165,11 @@ graph LR
     Events --> Done[done / error]
 ```
 
-`OpenStream` wraps every SSE body in `WatchIdle`; the `Send` paths that parse SSE themselves (`codex`, `grok`, `grok-oauth`) wrap theirs too. Three consecutive probes without data or without content, or degenerate repetition in the latest output, end the stream with a `[Timeout]` error wrapping `context.DeadlineExceeded`, so callers can retry it like any timeout. Isolated undecodable frames are skipped and only three in a row fail the stream. Streams are not length-capped; frames quoted in errors are cut at 512 bytes and error bodies at 8 KiB.
+`OpenStream` wraps every SSE body in `WatchIdle`; the `Send` paths that parse SSE themselves (`codex`, `xai`, `grok`) wrap theirs too. Three consecutive probes without data or without content, or degenerate repetition in the latest output, end the stream with a `[Timeout]` error wrapping `context.DeadlineExceeded`, so callers can retry it like any timeout. Isolated undecodable frames are skipped and only three in a row fail the stream. Streams are not length-capped; frames quoted in errors are cut at 512 bytes and error bodies at 8 KiB.
 
 ## Module: oauth
 
-All three OAuth providers share one flow skeleton and store tokens in the keychain.
+All three OAuth login flows (`core/oauth/login/{copilot,codex,grok}`) share one skeleton and store tokens in the keychain.
 
 ```mermaid
 graph TB
@@ -192,7 +196,7 @@ graph TB
     ImageAgent[llmrouter.ImageAgent] --> OpenAIImg[openai<br/>/v1/images/*]
     ImageAgent --> CodexImg[codex<br/>Responses image_generation]
     ImageAgent --> GeminiImg[gemini<br/>:generateContent]
-    ImageAgent --> GrokImg[grok / grok-oauth<br/>/v1/images/*]
+    ImageAgent --> GrokImg[xai / grok<br/>/v1/images/*]
     ImageAgent --> OpenRouterImg[openrouter<br/>/api/v1/images]
     STT[llmrouter.STTAgent] --> OpenAISTT[openai<br/>/v1/audio/transcriptions]
     STT --> GeminiSTT[gemini<br/>verbatim transcript]
@@ -220,7 +224,7 @@ graph TB
     Decode --> Result[llmrouter.DecisionResult]
 ```
 
-Both upstreams speak the same request and response shape, so the adapters share one builder and one decoder in `core/decision.go` and differ only in endpoint and headers. `core/typesafe` implements `DecisionAgent` without `Send`, which is why it has its own factory instead of a `router.New` prefix. Upstream failures are labeled by `HTTPErrorLabel`; request validation happens in `DecisionBody` before any network call.
+Both upstreams speak the same request and response shape, so the adapters share one builder and one decoder in `core/decision.go` and differ only in endpoint and headers. `core/api_key/typesafe` implements `DecisionAgent` without `Send`, which is why it has its own factory instead of a `router.New` prefix. Upstream failures are labeled by `HTTPErrorLabel`; request validation happens in `DecisionBody` before any network call.
 
 ## Module: model listing and filters
 
@@ -229,14 +233,14 @@ graph LR
     Models[provider.Models] --> Markers[Model-ID markers<br/>llmrouter.MatchModelFilter]
     Models --> Catalog[Vendor catalogs]
     Models --> TextOnlyOnly[TextOnly only<br/>llmrouter.IsTextModel]
-    Markers --> MarkerProviders[openai / gemini / grok / grok-oauth<br/>all four flags; ImageOnly excludes video]
+    Markers --> MarkerProviders[openai / gemini / xai / grok<br/>all four flags; ImageOnly excludes video]
     Catalog --> OpenRouterCat[openrouter<br/>/images/models, ?output_modalities=speech / transcription / decisions]
     Catalog --> CloudflareCat[cloudflare<br/>Workers AI task name]
     TextOnlyOnly --> TextProviders[claude / copilot / deepseek / mistral / nvidia / ollama-cloud / codex]
     Models --> Infos[ModelInfos<br/>thinking / efforts / endpoints]
 ```
 
-Three strategies coexist. `openai`, `gemini`, `grok`, and `grok-oauth` classify model IDs with `MatchModelFilter`, honoring all four flags. `openrouter` reads its own catalogs: `ImageOnly` from `/api/v1/images/models` (the exact catalog `/api/v1/images` accepts), `TTSOnly` / `STTOnly` / `DecisionOnly` from `/api/v1/models?output_modalities=speech` / `transcription` / `decisions`. `cloudflare` filters on the Workers AI task name (`Text Generation` / `Automatic Speech Recognition` / `Text-to-Speech`) and ignores `ImageOnly`. Every other provider honors only `TextOnly`; `typesafe.Models` takes no filter and lists only decision models.
+Three strategies coexist. `openai`, `gemini`, `xai`, and `grok` classify model IDs with `MatchModelFilter`, honoring all four flags. `openrouter` reads its own catalogs: `ImageOnly` from `/api/v1/images/models` (the exact catalog `/api/v1/images` accepts), `TTSOnly` / `STTOnly` / `DecisionOnly` from `/api/v1/models?output_modalities=speech` / `transcription` / `decisions`. `cloudflare` filters on the Workers AI task name (`Text Generation` / `Automatic Speech Recognition` / `Text-to-Speech`) and ignores `ImageOnly`. Every other provider honors only `TextOnly`; `typesafe.Models` takes no filter and lists only decision models.
 
 ## Data Flow
 

@@ -1,10 +1,12 @@
 # Claude Code 工具呼叫
 
-CLI 執行時關閉了原生工具，因此 `claude-code@` 把 `toolDefs` 轉成文字協定，再從 CLI 回覆中解析出工具呼叫。
+兩個 CLI 都無法以原生方式提供你的工具，因此 `claude-code@` 與 `agy@` 把 `toolDefs` 轉成文字協定，再從 CLI 回覆中解析出工具呼叫。兩者共用 `core/oauth/binary/texttool` 套件。
 
 ## 模型看到的內容
 
-`toolDefs` 非空時，程序以工具版 system prompt 啟動，第一輪帶上 `<tools>` 區塊：
+各供應商以 `texttool` 組出 prompt：`prompts/base.md`（依循 `<system_prompt>` 區塊、以純文字回覆）中的 `{.DEFAULT_TOOL}` 佔位由供應商填入自己的原生工具說明，有工具時再加上 `prompts/protocol.md`。`claude-code` 填入「You have no native tools.」並以 `--system-prompt` 傳入；`agy` 填入 `search_web` 規則，寫進它產生的 agent 檔。
+
+`toolDefs` 非空時，程序以工具版 prompt 啟動，第一輪帶上 `<tools>` 區塊：
 
 ```text
 <tools>
@@ -15,7 +17,11 @@ find_tools: {"name":"find_tools","description":"...","parameters":{...}}
 
 只列出工具名稱。唯一例外是名為 `find_tools` 的工具：它的完整定義會一併放入，prompt 要求模型在呼叫其他工具前，先以 `{"query": "select:NAME[,NAME]"}`（或關鍵字）呼叫 `find_tools` 取得 schema。傳入較多工具時，請宣告一個會回傳所請求 schema 的 `find_tools` 工具。工具清單在兩輪之間改變時，會送出新的 `<tools>` 區塊取代舊的。
 
-之後的輪次以 `<user>`、`<assistant>`、`<system>`、`<tool_result name="...">` 區塊送出；先前 assistant 的工具呼叫以 `<tool_call>` 行重播。
+之後的輪次以 `<user>`、`<assistant>`、`<system>`、`<tool_result name="...">` 區塊送出；先前 assistant 的工具呼叫以 `<tool_call>` 行重播。`texttool.WriteInitial` 與 `texttool.WriteMessages` 透過 `Writer` 介面（`WriteText`、`WriteImage`）輸出這些區塊，由各供應商決定圖片怎麼送：`claude-code` 以圖片區塊轉送，`agy` 換成文字。
+
+## agy 的原生 search_web
+
+`agy` 保留一個原生工具 `search_web`。prompt 要求模型以原生方式呼叫 `search_web`、不放進 `<tool_call>` 區塊，所有網路搜尋都用它：它取代 `<tools>` 中列出或 system prompt 提到的任何網路搜尋工具，那些工具不會透過 `<tool_call>` 呼叫。回覆同時需要 `<tool_call>` 區塊時，先完成搜尋。`search_web` 的呼叫不會回到呼叫端，只會收到最終文字與你自己的工具呼叫。
 
 ## 可接受的呼叫格式
 
@@ -48,9 +54,10 @@ prompt 要求模型以下列格式回覆：
 
 ## 產出的 Output
 
-每個解析出的呼叫成為一個 `ToolCall`，`Type` 為 `"function"`，ID 為 `call_` 加 24 個十六進位字元，`FinishReason` 為 `tool_calls`。呼叫區塊以外的文字保留在 `Content`；至少解析出一個呼叫且該文字只剩空的標籤對時，`Content` 設為 `Processing`。回覆既無文字也無呼叫時回傳錯誤 `claude returned neither an answer nor tool calls`。
+`texttool.ParseReply` 把回覆轉成 `Output` 訊息。每個解析出的呼叫成為一個 `ToolCall`，`Type` 為 `"function"`，ID 為 `call_` 加 24 個十六進位字元，`FinishReason` 為 `tool_calls`。呼叫區塊以外的文字保留在 `Content`；至少解析出一個呼叫且該文字只剩空的標籤對時，`Content` 設為 `Processing`。回覆既無文字也無呼叫時回傳 `texttool.ErrEmptyReply`，包裝為 `claude: [Upstream] reply: neither an answer nor tool calls`（或 `agy: ...`）。
 
 ## 相關頁面
 
 - [Claude Code CLI](/zh/core-concepts-claude-code)：前置需求與程序生命週期
+- [Antigravity CLI](/zh/core-concepts-agy)：`agy` 的前置需求與程序生命週期
 - [工具呼叫](/zh/core-concepts-tool-calls)：共用的工具與結果形狀

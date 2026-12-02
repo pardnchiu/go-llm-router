@@ -1,10 +1,10 @@
 # OAuth Functions
 
-The function sets of `core/oauth/copilot`, `core/oauth/codex`, and `core/oauth/grok`.
+The function sets of `core/oauth/login/copilot`, `core/oauth/login/codex`, and `core/oauth/login/grok`. Their package names are `copilot`, `codex`, and `grok`, the same as the provider packages, so import them with the aliases `oauthlogincopilot`, `oauthlogincodex`, and `oauthlogingrok`.
 
 ## Functions
 
-| Function | Copilot (`oauthCopilot`) | Codex / Grok |
+| Function | Copilot (`oauthlogincopilot`) | Codex (`oauthlogincodex`) / Grok (`oauthlogingrok`) |
 |---|---|---|
 | `Load` | `func() (*llmrouter.CopilotToken, error)` | `func() (*llmrouter.CodexToken, error)` / `func() (*llmrouter.GrokToken, error)` |
 | `HasToken` | `func() bool` | `func() bool` |
@@ -27,7 +27,7 @@ The function sets of `core/oauth/copilot`, `core/oauth/codex`, and `core/oauth/g
 
 | Type | Fields |
 |---|---|
-| `DeviceCode` (`oauthCodex`) | `VerificationURI`, `UserCode`, `ExpiresAt`; passed to `onCode` so the caller can show where to enter `UserCode` and until when |
+| `DeviceCode` (`oauthlogincodex`) | `VerificationURI`, `UserCode`, `ExpiresAt`; passed to `onCode` so the caller can show where to enter `UserCode` and until when |
 
 ## Token types
 

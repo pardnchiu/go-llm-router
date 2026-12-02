@@ -1,10 +1,12 @@
 # Claude Code Tool Calls
 
-How `claude-code@` turns `toolDefs` into a text protocol and parses tool calls back out of the CLI's reply, since the CLI runs with its native tools disabled.
+How `claude-code@` and `agy@` turn `toolDefs` into a text protocol and parse tool calls back out of the CLI's reply, since neither CLI exposes your tools natively. Both use the shared `core/oauth/binary/texttool` package.
 
 ## What the model sees
 
-When `toolDefs` is non-empty, the process starts with a tool system prompt and the first turn carries a `<tools>` block:
+Each provider builds its prompt from `texttool`: `prompts/base.md` (follow the `<system_prompt>` block, reply in plain text) with a `{.DEFAULT_TOOL}` placeholder the provider fills with its native-tool line, plus `prompts/protocol.md` when tools are present. `claude-code` fills in "You have no native tools." and passes the prompt as `--system-prompt`; `agy` fills in its `search_web` rule and writes the prompt into its generated agent files.
+
+When `toolDefs` is non-empty, the process starts with the tool prompt and the first turn carries a `<tools>` block:
 
 ```text
 <tools>
@@ -15,7 +17,11 @@ find_tools: {"name":"find_tools","description":"...","parameters":{...}}
 
 Only tool names are listed. The one exception is a tool named `find_tools`: its full definition is included, and the prompt tells the model to call `find_tools` with `{"query": "select:NAME[,NAME]"}` (or keywords) to fetch a schema before calling any other tool. Declare a `find_tools` tool that returns the requested schemas when you pass more than a handful of tools. When the tool list changes between turns, a new `<tools>` block is sent and replaces the old one.
 
-Later turns arrive as `<user>`, `<assistant>`, `<system>`, and `<tool_result name="...">` blocks; earlier assistant tool calls are replayed as `<tool_call>` lines.
+Later turns arrive as `<user>`, `<assistant>`, `<system>`, and `<tool_result name="...">` blocks; earlier assistant tool calls are replayed as `<tool_call>` lines. `texttool.WriteInitial` and `texttool.WriteMessages` render these blocks through a `Writer` interface (`WriteText`, `WriteImage`), so each provider decides how images are sent: `claude-code` forwards them as image blocks, `agy` replaces them with text.
+
+## Native search_web on agy
+
+`agy` keeps one native tool, `search_web`. Its prompt tells the model to call `search_web` natively, never inside a `<tool_call>` block, and to use it for every web search: it replaces any web-search tool listed in `<tools>` or named in the system prompt, and those are never called through `<tool_call>`. When a reply also needs `<tool_call>` blocks, the searches run first. You never see `search_web` calls; only the final text and your own tool calls come back.
 
 ## Call formats accepted
 
@@ -48,9 +54,10 @@ Namespace-prefixed tags (`<ns:invoke>`) and a `</parameter_name>` closing tag ar
 
 ## Resulting Output
 
-Each parsed call becomes a `ToolCall` with `Type: "function"` and an ID `call_` + 24 hex characters, and `FinishReason` is `tool_calls`. Text outside the call blocks stays in `Content`; when at least one call was parsed and that text is only empty tag pairs, `Content` is set to `Processing`. A reply with neither text nor calls returns the error `claude returned neither an answer nor tool calls`.
+`texttool.ParseReply` turns the reply into the `Output` message. Each parsed call becomes a `ToolCall` with `Type: "function"` and an ID `call_` + 24 hex characters, and `FinishReason` is `tool_calls`. Text outside the call blocks stays in `Content`; when at least one call was parsed and that text is only empty tag pairs, `Content` is set to `Processing`. A reply with neither text nor calls returns `texttool.ErrEmptyReply`, wrapped as `claude: [Upstream] reply: neither an answer nor tool calls` (or `agy: ...`).
 
 ## Related
 
 - [Claude Code CLI](/core-concepts-claude-code): requirements and process lifecycle
+- [Antigravity CLI](/core-concepts-agy): requirements and process lifecycle for `agy`
 - [Tool Calls](/core-concepts-tool-calls): the shared tool and result shape

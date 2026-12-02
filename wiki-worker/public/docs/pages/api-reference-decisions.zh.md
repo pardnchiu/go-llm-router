@@ -94,10 +94,10 @@ adapter 在每個上游錯誤前加上這個標示，呼叫端可依類別分流
 
 | 供應商 | 套件 | 端點 | Header |
 |---|---|---|---|
-| `typesafe` | `core/typesafe` | `POST https://api.typesafe.ai/v1/systemone` | `Authorization: Bearer <APIKey>` |
-| `openrouter` | `core/openRouter` | `POST https://openrouter.ai/api/alpha/decisions` | 與 OpenRouter 對話相同的 header |
+| `typesafe` | `core/api_key/typesafe` | `POST https://api.typesafe.ai/v1/systemone` | `Authorization: Bearer <APIKey>` |
+| `openrouter` | `core/api_key/openrouter` | `POST https://openrouter.ai/api/alpha/decisions` | 與 OpenRouter 對話相同的 header |
 
-## core/typesafe
+## core/api_key/typesafe
 
 | 符號 | 簽章 | 說明 |
 |---|---|---|

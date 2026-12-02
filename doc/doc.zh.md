@@ -1,6 +1,6 @@
 # go-llm-router - 技術文件
 
-最後更新：2026-11-05
+最後更新：2026-12-02
 
 > 返回 [README](./README.zh.md)
 
@@ -21,6 +21,7 @@
   - OAuth 型：GitHub Copilot 訂閱、ChatGPT（Codex）帳號、Grok 帳號
   - 自架或第三方 OpenAI 相容端點（`compat`）
   - Claude Code 訂閱，並已安裝且登入 `claude` CLI（`claude-code`）
+  - Antigravity 訂閱，並已安裝且登入 `agy` CLI（`agy`）
 - macOS Keychain 或 Linux `secret-tool`（僅 OAuth 供應商需要，權杖由 `go-pkg/filesystem/keychain` 保存）
 
 ## 安裝
@@ -39,6 +40,16 @@ cd go-llm-router
 go build ./...
 ```
 
+### 從 v0.10.x 升級
+
+v1.0.0 依驗證方式搬移套件並更名部分識別字；請更新 import 與已儲存的 provider 名稱：
+
+- API key 供應商：`core/<name>` → `core/api_key/<name>`（`ollamaCloud`／`openRouter` 目錄改為 `ollamacloud`／`openrouter`）
+- `core/claudeCode` → `core/oauth/binary/claudecode`；`core/copilot` → `core/oauth/copilot`（`copilot/response` 改為 package `response`）；`core/openaiCodex` → `core/oauth/codex`（package `codex`）
+- OAuth 登入流程：`core/oauth/{codex,copilot,grok}` → `core/oauth/login/{codex,copilot,grok}`，package 改名為 `codex`／`copilot`／`grok`
+- `core/grokOauth` 與 `core/xai` 併入 `core/grok`；provider 名稱 `grok`（API key）→ `xai`、`grok-oauth` → `grok`，移除 `PROVIDER_GROK_OAUTH`；舊的 `grok-oauth@` 名稱會落入 `compat`
+- `Config.EnableClaude` → `Config.EnableBinary`
+
 ## 設定
 
 ### 函式庫本身
@@ -47,13 +58,15 @@ go build ./...
 
 | 供應商 | Keychain 鍵 | 取得方式 |
 |---|---|---|
-| Copilot | `COPILOT_OAUTH_TOKEN` | `core/oauth/copilot.LoginWithCallback`（device flow） |
-| Codex | `CODEX_OAUTH_TOKEN` | `core/oauth/codex.LoginWithCallback`（PKCE 瀏覽器授權） |
-| Grok | `GROK_OAUTH_TOKEN` | `core/oauth/grok.LoginWithCallback`（PKCE 瀏覽器授權） |
+| Copilot | `COPILOT_OAUTH_TOKEN` | `core/oauth/login/copilot.LoginWithCallback`（device flow） |
+| Codex | `CODEX_OAUTH_TOKEN` | `core/oauth/login/codex.LoginWithCallback`（PKCE 瀏覽器授權） |
+| Grok | `GROK_OAUTH_TOKEN` | `core/oauth/login/grok.LoginWithCallback`（PKCE 瀏覽器授權） |
 
 三者皆相容舊鍵 `agenvoy.<provider>.token`，讀取時自動回退。
 
-`claude-code` 不保存自己的憑證，而是驅動本機已登入的 `claude` CLI；`router.Config.EnableClaude` 不為 `true` 時拒絕建立。
+`claude-code` 與 `agy` 不保存自己的憑證，而是驅動本機已登入的 `claude`／`agy` CLI；`router.Config.EnableBinary` 不為 `true` 時拒絕建立（`New` 回傳 `[Denied] claudecode: New: EnableBinary is required`／`[Denied] agy: New: EnableBinary is required`）。
+
+`agy` 透過 CLI 的 headless stream-json 模式驅動，而非 ACP（`agy acp`），與 `claude-code` 採用相同打包方式，讓兩個 CLI provider 共用同一套實作模式；ACP 可串流的思考內容，在這兩個 provider 只實作 `Send` 的情況下沒有用處。
 
 ## 使用方式
 
@@ -186,7 +199,7 @@ for _, call := range out.Choices[0].Message.ToolCalls {
 
 工具結果以 `Role: "tool"` + `ToolCallID` 回傳；Gemini 的 `ThoughtSignature` 需原樣帶回，否則後續回合會被拒絕。
 
-`grok` 與 `grok-oauth` 只要請求已宣告 function 工具，且模型為 `grok-*` 對話模型（`xai.SupportsXSearch`，排除 `imagine` 模型），就會另外附上 xAI 伺服器端的 `x_search` 工具；沒帶工具的請求不會附加。`x_search` 在 xAI 端執行：Grok 於同一次請求內搜尋 X 的貼文、使用者與討論串，並依結果回答；搜尋步驟不會出現在 `Output`，且 xAI 對每次搜尋另外計費（一個問題可能觸發多次）。除了不帶工具外，目前沒有關閉選項。
+`xai` 與 `grok` 只要請求已宣告 function 工具，且模型為 `grok-*` 對話模型（`grok.SupportsXSearch`，排除 `imagine` 模型），就會另外附上 xAI 伺服器端的 `x_search` 工具；沒帶工具的請求不會附加。`x_search` 在 xAI 端執行：Grok 於同一次請求內搜尋 X 的貼文、使用者與討論串，並依結果回答；搜尋步驟不會出現在 `Output`，且 xAI 對每次搜尋另外計費（一個問題可能觸發多次）。除了不帶工具外，目前沒有關閉選項。
 
 ### 多模態輸入
 
@@ -324,9 +337,10 @@ ID 經 `SessionUUID` 雜湊為固定 UUID，原始對話 ID 不會送出程序�
 |---|---|
 | `openai` | `prompt_cache_key`（Chat Completions 與 Responses） |
 | `codex` | `session_id` header + `prompt_cache_key` |
-| `grok` / `grok-oauth` | `prompt_cache_key` |
+| `xai` / `grok` | `prompt_cache_key` |
 | `cloudflare` | `x-session-affinity` header |
 | `claude-code` | 依 session、模型與 system prompt 重用同一個 `claude` CLI 行程（使用原始 session ID） |
+| `agy` | 依 session、模型與 system prompt 重用同一個 `agy` CLI 行程（使用原始 session ID）；設定 `router.Config.StateDir` 時，重啟後以 `--conversation` 接續對話 |
 
 `llmrouter.WithCacheTTL(ctx, "1h")` 讓 `claude-code` 改用一小時的前綴快取，並把 session 存到 `router.Config.StateDir`，重啟後可接續；其他值維持 5 分鐘快取。
 
@@ -393,7 +407,7 @@ import 路徑為 `github.com/pardnchiu/go-llm-router/core`，該目錄宣告的 
 
 | 符號 | 簽名 | 說明 |
 |---|---|---|
-| `router.Config` | `struct{ Name, APIKey string; Token any; BaseURL, AccountID, GatewayID string; EnableClaude bool; StateDir string }` | `Name` 為 `provider@model`；`Token` 供 OAuth 供應商傳入 `*llmrouter.CopilotToken` / `*llmrouter.CodexToken` / `*llmrouter.GrokToken`；`EnableClaude` 與 `StateDir` 僅 `claude-code` 使用 |
+| `router.Config` | `struct{ Name, APIKey string; Token any; BaseURL, AccountID, GatewayID string; EnableBinary bool; StateDir string }` | `Name` 為 `provider@model`；`Token` 供 OAuth 供應商傳入 `*llmrouter.CopilotToken` / `*llmrouter.CodexToken` / `*llmrouter.GrokToken`；`EnableBinary` 與 `StateDir` 僅 `claude-code` 與 `agy` 使用 |
 | `router.New` | `func(config Config) (llmrouter.Agent, error)` | 依前綴建立 Agent；未知前綴且含 `@` 時改建 `compat[<prefix>]@<model>` |
 | `router.NewDecision` | `func(config Config) (llmrouter.DecisionAgent, error)` | 為 `typesafe@` 或 `openrouter@` 建立決策 agent；其他前綴回傳 `[Invalid] router.NewDecision: ...` |
 
@@ -401,26 +415,27 @@ import 路徑為 `github.com/pardnchiu/go-llm-router/core`，該目錄宣告的 
 
 | 前綴 | 套件 | 憑證 | 串流 | 額外能力 |
 |---|---|---|---|---|
-| `claude@` | `core/claude` | `APIKey` | ✓ | — |
-| `openai@` | `core/openai` | `APIKey` | ✓ | 圖片、STT、TTS |
-| `gemini@` | `core/gemini` | `APIKey` | ✓ | 圖片、STT、TTS、`ModelInfos`、`cachedContents` 前綴快取 |
-| `grok@` | `core/grok` | `APIKey` | ✓ | 圖片 |
-| `deepseek@` | `core/deepseek` | `APIKey` | ✓ | `Usage` |
-| `mistral@` | `core/mistral` | `APIKey` | ✓ | `ModelInfos` |
-| `nvidia@` | `core/nvidia` | `APIKey` | ✓ | — |
-| `ollama-cloud@` | `core/ollamaCloud` | `APIKey` | ✓ | — |
-| `openrouter@` | `core/openRouter` | `APIKey` | ✓ | 圖片、STT、TTS、決策、`Usage` |
-| `cloudflare@` | `core/cloudflare` | `APIKey` + `AccountID` + `GatewayID` | ✓ | — |
-| `compat@` / `compat[name]@` | `core/compat` | `APIKey` + `BaseURL` | ✓ | — |
-| `copilot@` | `core/copilot` | `*llmrouter.CopilotToken` | ✓ | `Usage`、`ModelInfos` |
-| `codex@` | `core/openaiCodex` | `*llmrouter.CodexToken` | ✓ | 圖片、`Usage` |
-| `grok-oauth@` | `core/grokOauth` | `*llmrouter.GrokToken` | ✓ | 圖片、`Usage` |
-| `claude-code@` | `core/claudeCode` | 本機 `claude` CLI + `EnableClaude` | — | `Usage` |
-| `typesafe@` | `core/typesafe` | `APIKey` | — | 僅決策，以 `router.NewDecision` 建立 |
+| `claude@` | `core/api_key/claude` | `APIKey` | ✓ | — |
+| `openai@` | `core/api_key/openai` | `APIKey` | ✓ | 圖片、STT、TTS |
+| `gemini@` | `core/api_key/gemini` | `APIKey` | ✓ | 圖片、STT、TTS、`ModelInfos`、`cachedContents` 前綴快取 |
+| `xai@` | `core/grok` | `APIKey` | ✓ | 圖片 |
+| `deepseek@` | `core/api_key/deepseek` | `APIKey` | ✓ | `Usage` |
+| `mistral@` | `core/api_key/mistral` | `APIKey` | ✓ | `ModelInfos` |
+| `nvidia@` | `core/api_key/nvidia` | `APIKey` | ✓ | — |
+| `ollama-cloud@` | `core/api_key/ollamacloud` | `APIKey` | ✓ | — |
+| `openrouter@` | `core/api_key/openrouter` | `APIKey` | ✓ | 圖片、STT、TTS、決策、`Usage` |
+| `cloudflare@` | `core/api_key/cloudflare` | `APIKey` + `AccountID` + `GatewayID` | ✓ | — |
+| `compat@` / `compat[name]@` | `core/api_key/compat` | `APIKey` + `BaseURL` | ✓ | — |
+| `copilot@` | `core/oauth/copilot` | `*llmrouter.CopilotToken` | ✓ | `Usage`、`ModelInfos` |
+| `codex@` | `core/oauth/codex` | `*llmrouter.CodexToken` | ✓ | 圖片、`Usage` |
+| `grok@` | `core/grok` | `*llmrouter.GrokToken` | ✓ | 圖片、`Usage` |
+| `claude-code@` | `core/oauth/binary/claudecode` | 本機 `claude` CLI + `EnableBinary` | — | `Usage` |
+| `agy@` | `core/oauth/binary/agy` | 本機 `agy` CLI + `EnableBinary` | — | `Usage` |
+| `typesafe@` | `core/api_key/typesafe` | `APIKey` | — | 僅決策，以 `router.NewDecision` 建立 |
 
-每個供應商套件都提供 `New(llmrouter.Config) (*Agent, error)`。除 `compat` 外皆提供 `Models(ctx, llmrouter.Config, llmrouter.ModelFilter) ([]string, error)`；`claude-code` 不接受篩選（`Models(ctx, llmrouter.Config)`），回傳 CLI 解析出的模型；`typesafe.Models(ctx, llmrouter.Config)` 同樣不接受篩選。
+每個供應商套件都提供 `New(llmrouter.Config) (*Agent, error)`。`grok.New` 在 `Token` 為 `*llmrouter.GrokToken` 時建立 `grok@<model>`，否則以 `APIKey` 建立 `xai@<model>`；兩者皆無時回傳 `[Invalid] grok: New: APIKey or Token is required`。除 `compat` 外皆提供 `Models(ctx, llmrouter.Config, llmrouter.ModelFilter) ([]string, error)`；`claude-code` 不接受篩選（`Models(ctx, llmrouter.Config)`），回傳 CLI 解析出的模型；`agy` 同樣不接受篩選，回傳 `agy models` 的基礎模型名稱，並把推理等級對應到該模型提供的最接近 effort（`--effort`）；`typesafe.Models(ctx, llmrouter.Config)` 同樣不接受篩選。
 
-前綴字串匯出為 `llmrouter.PROVIDER_*` 常數，`llmrouter.Providers()` 列出所有內建對話前綴（不含 `typesafe`）。
+前綴字串匯出為 `llmrouter.PROVIDER_*` 常數，`llmrouter.Providers()` 依 CLI（`claude-code`、`agy`）、OAuth（`codex`、`grok`、`copilot`）、API key（`claude`、`openai`、`gemini`、`xai`、`openrouter`、`deepseek`、`mistral`、`nvidia`、`ollama-cloud`、`cloudflare`）分組列出所有內建對話前綴；不含 `compat` 與 `typesafe`。
 
 ### 推理等級
 
@@ -456,14 +471,14 @@ import 路徑為 `github.com/pardnchiu/go-llm-router/core`，該目錄宣告的 
 |---|---|---|
 | `ModelFilter` | `struct{ TextOnly, STTOnly, TTSOnly, ImageOnly, DecisionOnly bool }` | 多個條件同時成立時取交集；`DecisionOnly` 僅 `openrouter` 生效 |
 | `IsTextModel` / `IsSTTModel` / `IsTTSModel` / `IsImageModel` | `func(id string) bool` | 依模型 ID 標記判斷；`IsImageModel` 排除 video 模型 |
-| `MatchModelFilter` | `func(id string, filter ModelFilter) bool` | `openai`、`gemini`、`grok`、`grok-oauth` 的清單使用；忽略 `DecisionOnly` |
+| `MatchModelFilter` | `func(id string, filter ModelFilter) bool` | `openai`、`gemini`、`xai`、`grok` 的清單使用；忽略 `DecisionOnly` |
 | `ModelInfo` | `struct{ ID string; Thinking bool; Efforts, Endpoints []string }` | `ModelInfos` 的回傳元素 |
 
 各供應商支援的旗標不同，不支援的旗標會被忽略而非報錯：
 
 | 供應商 | `TextOnly` | `STTOnly` | `TTSOnly` | `ImageOnly` | 來源 |
 |---|---|---|---|---|---|
-| `openai`、`gemini`、`grok`、`grok-oauth` | ✓ | ✓ | ✓ | ✓ | 模型 ID 標記 |
+| `openai`、`gemini`、`xai`、`grok` | ✓ | ✓ | ✓ | ✓ | 模型 ID 標記 |
 | `openrouter` | ✓ | ✓ | ✓ | ✓ | `/api/v1/images/models`、`/api/v1/models?output_modalities=speech` / `transcription` / `decisions`（`DecisionOnly`） |
 | `cloudflare` | ✓ | ✓ | ✓ | — | Workers AI task 名稱 |
 | `claude`、`copilot`、`deepseek`、`mistral`、`nvidia`、`ollama-cloud`、`codex` | ✓ | — | — | — | 模型 ID 標記 |
@@ -523,10 +538,10 @@ type ImageResult struct {
 | `openai` | agent 模型，如 `openai@gpt-image-2` | `/v1/images/generations`，帶參考圖時 `/v1/images/edits` | PNG（`output_format`），含 `Revised` |
 | `codex` | 後端預設 | ChatGPT Codex Responses 的 `image_generation` 工具 | PNG，含 `Revised` |
 | `gemini` | agent 模型，如 `gemini@gemini-3.1-flash-image` | `:generateContent` | JPEG |
-| `grok` / `grok-oauth` | agent 模型，如 `grok@grok-imagine-image-2.0` | `/v1/images/generations` 與 `/v1/images/edits` | JPEG |
+| `xai` / `grok` | agent 模型，如 `xai@grok-imagine-image-2.0` | `/v1/images/generations` 與 `/v1/images/edits` | JPEG |
 | `openrouter` | agent 模型，如 `openrouter@google/gemini-2.5-flash-image` | `/api/v1/images` | 依回應的 `media_type` |
 
-| 選項 | `openai` | `codex` | `gemini` | `grok` / `grok-oauth` | `openrouter` |
+| 選項 | `openai` | `codex` | `gemini` | `xai` / `grok` | `openrouter` |
 |---|---|---|---|---|---|
 | `AspectRatio` + `Size` | `size` 的 `WIDTHxHEIGHT` | 端點忽略 | `imageConfig.aspectRatio` / `.imageSize` | `aspect_ratio` / `resolution`，`4k` 收斂為 `2k` | `aspect_ratio` / `resolution` |
 | `Quality` | `quality` | 端點忽略 | 無對應 | `quality` | `quality` |
@@ -591,8 +606,8 @@ type DecisionResult struct {
 
 | 供應商 | 套件 | 端點 | `Models` |
 |---|---|---|---|
-| `typesafe@` | `core/typesafe` | `POST https://api.typesafe.ai/v1/systemone` | `typesafe.Models(ctx, llmrouter.Config)`，不接受篩選 |
-| `openrouter@` | `core/openRouter` | `POST https://openrouter.ai/api/alpha/decisions` | `openrouter.Models` 搭配 `ModelFilter{DecisionOnly: true}` |
+| `typesafe@` | `core/api_key/typesafe` | `POST https://api.typesafe.ai/v1/systemone` | `typesafe.Models(ctx, llmrouter.Config)`，不接受篩選 |
+| `openrouter@` | `core/api_key/openrouter` | `POST https://openrouter.ai/api/alpha/decisions` | `openrouter.Models` 搭配 `ModelFilter{DecisionOnly: true}` |
 
 | 符號 | 簽名 | 說明 |
 |---|---|---|
@@ -604,7 +619,7 @@ type DecisionResult struct {
 
 ### OAuth
 
-`core/oauth/copilot`、`core/oauth/codex`、`core/oauth/grok` 三個套件提供相同形狀的 API：
+`core/oauth/login/copilot`、`core/oauth/login/codex`、`core/oauth/login/grok` 三個套件（package `copilot`／`codex`／`grok`，import 時以 `oauthlogincopilot`／`oauthlogincodex`／`oauthlogingrok` 命名，避免與供應商套件同名衝突）提供相同形狀的 API：
 
 | 函式 | 簽名 | 說明 |
 |---|---|---|
@@ -632,19 +647,20 @@ type UsageRemaining struct {
 
 | 套件 | 憑證 | 填入欄位 |
 |---|---|---|
-| `core/openRouter` | `APIKey` | `Balance`（`total_credits - total_usage`） |
-| `core/deepseek` | `APIKey` | `Balance` |
-| `core/copilot` | `Token` | `Total`（Chat 或 premium interactions） |
-| `core/openaiCodex` | `APIKey`，`AccountID` 選填 | `FiveHour`、`Week` |
-| `core/grokOauth` | `APIKey` | `Total`（點數） |
-| `core/claudeCode` | 無（執行 `claude -p /usage`） | `FiveHour`、`Week` |
+| `core/api_key/openrouter` | `APIKey` | `Balance`（`total_credits - total_usage`） |
+| `core/api_key/deepseek` | `APIKey` | `Balance` |
+| `core/oauth/copilot` | `Token` | `Total`（Chat 或 premium interactions） |
+| `core/oauth/codex` | `APIKey`，`AccountID` 選填 | `FiveHour`、`Week` |
+| `core/grok` | `APIKey`（僅限 OAuth access token） | `Total`（點數） |
+| `core/oauth/binary/claudecode` | 無（執行 `claude -p /usage`） | `FiveHour`、`Week` |
+| `core/oauth/binary/agy` | `Model`（執行 `agy -p /usage`；`gemini*` 模型讀取 `Gemini Models` 額度群組，其餘讀取 `Claude and GPT models`） | `FiveHour`、`Week` |
 
 ### 其他
 
 | 符號 | 簽名 | 說明 |
 |---|---|---|
 | `NewHTTPClient` | `func() *http.Client` | `TimeoutHTTPLong`（15 分鐘）timeout |
-| `NewStreamHTTPClient` | `func() *http.Client` | 另加 `TimeoutHTTPShort`（15 秒）response header timeout；`codex`、`grok-oauth` 與 Codex／Grok OAuth 請求使用 |
+| `NewStreamHTTPClient` | `func() *http.Client` | 另加 `TimeoutHTTPShort`（15 秒）response header timeout；`codex`、`xai`／`grok` 與 Codex／Grok OAuth 請求使用 |
 | `TimeoutHTTPShort` / `TimeoutHTTPLong` / `TimeoutWait` | `time.Duration` | 15 秒清單、用量與 header timeout／15 分鐘請求 timeout／10 分鐘 device code 等待與 Gemini 閒置窗口 |
 | `IntervalBackoff` / `ExpiryToken` / `ExpirySafety` | `time.Duration` | 5 秒 device code 輪詢步進／1 小時預設權杖效期與 Gemini 快取 TTL／60 秒換新緩衝 |
 | `SupportTemperature` | `func(providerName, model string) bool` | Claude、`gpt-5` 系列、`deepseek-reasoner`、Gemini preview 皆不接受 `temperature` |
@@ -653,7 +669,9 @@ type UsageRemaining struct {
 | `SessionID` / `SessionUUID` | `func(ctx context.Context) string` | 取原始 ID，或其 SHA-256 衍生的 UUID；未設定時回空字串 |
 | `WithCacheTTL` / `CacheTTL` | `func(ctx, ttl string) context.Context` / `func(ctx) string` | 指定前綴快取 TTL；僅 `claude-code` 讀取（`"1h"`，其餘為 5 分鐘） |
 | `PROVIDER_*` / `Providers` | `const string` / `func() []string` | 內建供應商前綴 |
-| `claudeCode.CheckBinary` / `claudeCode.Is` | `func() error` / `func(name string) bool` | 檢查 `PATH` 上有 `claude` CLI；判斷名稱是否使用 `claude-code` 前綴 |
+| `claudecode.CheckBinary` / `claudecode.Is` | `func() error` / `func(name string) bool` | 檢查 `PATH` 上有 `claude` CLI；判斷名稱是否使用 `claude-code` 前綴 |
+| `agy.CheckBinary` / `agy.Is` | `func() error` / `func(name string) bool` | 檢查 `PATH` 上有 `agy` CLI；判斷名稱是否使用 `agy` 前綴 |
+| `texttool.ErrEmptyReply` | `error` | `[Upstream] reply: neither an answer nor tool calls`；CLI 回覆既無文字也無工具呼叫時回傳（包裝為 `claude: ...`／`agy: ...`） |
 | `HTTPErrorLabel` | `func(code int, err error) string` | HTTP 失敗的錯誤標示：context 錯誤對應 `Canceled`／`Timeout`，沒有回應為 `Unavailable`，其餘依狀態碼（`Invalid`、`Denied`、`Limit`、`Not found`、`Conflict`、`Timeout`、`Unavailable`），都不符則為 `Upstream` |
 | `TruncateFrame` | `func(data string) string` | 錯誤訊息中的 SSE frame 截至 512 bytes |
 | `summary.VoiceReply` | `func(ctx, text string) (string, error)` | 超過 320 字元時以 Gemini 壓縮為可朗讀版本，金鑰取自 keychain 的 `GEMINI_API_KEY` |

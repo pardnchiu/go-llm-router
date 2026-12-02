@@ -8,13 +8,16 @@ How `router.New` turns a `provider@model` name into an Agent, and how to switch 
 
 | Input | Result |
 |---|---|
-| `claude@claude-opus-5` | an agent from `core/claude` |
-| `claude-code@sonnet` | an agent from `core/claudeCode`; needs `EnableClaude: true` |
-| `compat[lmstudio]@qwen3-30b` | `core/compat`; `Name()` reports `lmstudio@qwen3-30b` |
+| `claude@claude-opus-5` | an agent from `core/api_key/claude` |
+| `claude-code@sonnet` | an agent from `core/oauth/binary/claudecode`; needs `EnableBinary: true` |
+| `agy@gemini-4-hydrogen` | an agent from `core/oauth/binary/agy`; needs `EnableBinary: true` |
+| `xai@grok-4.3` | an agent from `core/grok` authenticated with `APIKey` (a console.x.ai key) |
+| `grok@grok-4.3` | an agent from `core/grok` authenticated with an OAuth `Token` (Grok subscription) |
+| `compat[lmstudio]@qwen3-30b` | `core/api_key/compat`; `Name()` reports `lmstudio@qwen3-30b` |
 | `groq@llama-3.3-70b` (unknown prefix) | rewritten to `compat[groq]@llama-3.3-70b`; `Name()` reports `groq@llama-3.3-70b` |
 | `groq` (no `@`) | `unknown provider` error |
 
-Known prefixes are the `PROVIDER_*` constants in `core`; `llmrouter.Providers()` lists all of them except `compat`. The bracketed instance name lets one compat adapter stand for several endpoints at once, and `Name()` keeps that instance name so logs and usage accounting can still tell them apart.
+Known prefixes are the `PROVIDER_*` constants in `core`; `llmrouter.Providers()` lists all of them except `compat` and the decision-only `typesafe`, grouped as CLI (`claude-code`, `agy`), OAuth (`codex`, `grok`, `copilot`), then API key (`claude`, `openai`, `gemini`, `xai`, `openrouter`, `deepseek`, `mistral`, `nvidia`, `ollama-cloud`, `cloudflare`). The bracketed instance name lets one compat adapter stand for several endpoints at once, and `Name()` keeps that instance name so logs and usage accounting can still tell them apart. The pre-v1 `grok-oauth@` prefix is no longer known, so it falls through to compat like any other unknown prefix instead of returning an error.
 
 ## Switch providers
 

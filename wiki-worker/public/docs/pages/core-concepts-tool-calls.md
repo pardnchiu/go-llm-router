@@ -27,8 +27,8 @@ Results come back as `Role: "tool"` plus `ToolCallID`, where `ToolCallID` is the
 
 | Item | Behavior |
 |---|---|
-| Providers | `grok` (API key) and `grok-oauth` |
-| Models | Every `grok-*` chat model; `imagine` image and video models are excluded (`xai.SupportsXSearch`) |
+| Providers | `xai` (API key) and `grok` (OAuth) |
+| Models | Every `grok-*` chat model; `imagine` image and video models are excluded (`grok.SupportsXSearch`) |
 | When it is attached | Only when the request already declares at least one function tool; a request without tools sends none |
 | What you receive | The final answer text and your own function calls; search steps arrive as `custom_tool_call` items, which both `Send` and `SendStream` drop |
 | Cost | xAI bills each search separately from tokens, and one question can trigger many: a single test question made 3 to 27 searches depending on the model |
@@ -36,8 +36,8 @@ Results come back as `Role: "tool"` plus `ToolCallID`, where `ToolCallID` is the
 
 ```go
 agent, _ := router.New(router.Config{
-	Name:   "grok@grok-4.3",
-	APIKey: os.Getenv("GROK_API_KEY"),
+	Name:   "xai@grok-4.3",
+	APIKey: os.Getenv("XAI_API_KEY"),
 })
 out, _, _ := agent.Send(ctx, []llmrouter.Message{
 	{Role: "user", Content: "What did @xai post this week?"},
@@ -45,6 +45,10 @@ out, _, _ := agent.Send(ctx, []llmrouter.Message{
 ```
 
 `tools` is any non-empty function tool list, such as the `get_weather` example above; its presence is what attaches `x_search`.
+
+## CLI providers
+
+`claude-code` and `agy` take the same `Tool` definitions and return the same `ToolCall` shape, but the CLI never sees them as native tools: they are rendered into a text protocol and parsed back out of the reply. See [Claude Code Tool Calls](/core-concepts-claude-code-tools).
 
 ## Related
 

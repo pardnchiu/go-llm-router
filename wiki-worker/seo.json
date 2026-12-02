@@ -21,6 +21,7 @@
       "core-concepts-model-filters": "How do I list only image or speech models?",
       "core-concepts-claude-code": "Can a Claude plan replace an API key?",
       "core-concepts-claude-code-tools": "How do my tools run through Claude Code?",
+      "core-concepts-agy": "Can an Antigravity plan replace an API key?",
       "configuration": "Which credentials does each provider need?",
       "configuration-oauth": "How do I log in to Codex without a browser?",
       "configuration-endpoints": "How do I use self-hosted or Cloudflare AI?",
@@ -56,6 +57,7 @@
       "core-concepts-model-filters": "怎麼只列出圖片或語音模型？",
       "core-concepts-claude-code": "能用 Claude 訂閱代替 API 金鑰嗎？",
       "core-concepts-claude-code-tools": "Claude Code 關掉原生工具，怎麼呼叫我的工具？",
+      "core-concepts-agy": "能用 Antigravity 訂閱代替 API 金鑰嗎？",
       "configuration": "各家供應商要填哪些金鑰？會讀環境變數嗎？",
       "configuration-oauth": "沒有本機瀏覽器，Codex 或 Grok 怎麼登入？",
       "configuration-endpoints": "怎麼接自架模型或 Cloudflare Workers AI？",
@@ -77,7 +79,7 @@
   },
   "descriptions": {
     "en": {
-      "home": "Go LLM library powering Agenvoy: one LLM API for 15 providers incl. Claude Code, OpenAI, Gemini, OpenRouter, and any OpenAI-compatible endpoint. By Pardn Chiu.",
+      "home": "Go LLM library powering Agenvoy: one LLM API for 16 providers incl. Claude Code, OpenAI, Gemini, OpenRouter, and any OpenAI-compatible endpoint. By Pardn Chiu.",
       "getting-started": "Install go-llm-router, resolve an Agent from a provider@model name, and send your first request with usage counters.",
       "agenvoy": "How the Agenvoy AI agent uses go-llm-router: model registry, Claude Code, OAuth login, decision model, images, speech, quota, and its OpenAI-compatible API.",
       "architecture": "How router.New, the provider adapters, the OAuth token store, and the shared stream and usage pipeline fit together.",
@@ -92,8 +94,9 @@
       "core-concepts-images": "Picking image models by provider@model, calling GenerateImage, and how ImageOptions aspect ratio and size map per vendor.",
       "core-concepts-speech": "Default TTS voices, supported output formats per provider, and local OpenRouter voice validation.",
       "core-concepts-model-filters": "Listing models with TextOnly, STTOnly, TTSOnly, ImageOnly, and DecisionOnly filters, marker rules, and per-provider flag support.",
-      "core-concepts-claude-code": "Running the local Claude Code CLI as a model: EnableClaude, one process per session, prompt-cache TTL, and resume.",
+      "core-concepts-claude-code": "Running the local Claude Code CLI as a model: EnableBinary, one process per session, prompt-cache TTL, and resume.",
       "core-concepts-claude-code-tools": "How claude-code emulates tool calls with a text protocol, find_tools schema lookup, and the call formats it parses.",
+      "core-concepts-agy": "Running the local Antigravity CLI as a model: EnableBinary, one stream-json process per session, effort mapping, resume, and cleanup.",
       "configuration": "The router.Config fields and which API key, OAuth token, base URL, or Cloudflare IDs each provider prefix requires.",
       "configuration-oauth": "Keychain keys, browser, device code, and pasted-code login, legacy key fallback, and automatic refresh for Copilot, Codex, and Grok OAuth tokens.",
       "configuration-endpoints": "Pointing go-llm-router at self-hosted or third-party OpenAI-compatible endpoints and Cloudflare Workers AI Gateway.",
@@ -110,10 +113,10 @@
       "api-reference-helpers": "NewHTTPClient, NewStreamHTTPClient, the shared timeout and expiry constants, SupportTemperature, ResponsesAPI, VoiceReply, and session helpers.",
       "api-reference-removed": "Exported go-llm-router symbols removed since v0.2.0, the release that removed each, and its replacement.",
       "core-concepts-decisions": "Ask typed noul, choice, and score questions about text through TypeSafe or OpenRouter with router.NewDecision, and read probability-weighted answers.",
-      "api-reference-decisions": "DecisionAgent, DecisionQuestion and DecisionResult types, the DecisionBody and DecisionResponse helpers, HTTPErrorLabel, and the core/typesafe package."
+      "api-reference-decisions": "DecisionAgent, DecisionQuestion and DecisionResult types, the DecisionBody and DecisionResponse helpers, HTTPErrorLabel, and the core/api_key/typesafe package."
     },
     "zh": {
-      "home": "Agenvoy 的 Go 多模型 LLM 函式庫：以單一 API 串接 Claude Code、OpenAI、Gemini 等 15 家 AI API，邱敬幃開發。",
+      "home": "Agenvoy 的 Go 多模型 LLM 函式庫：以單一 API 串接 Claude Code、OpenAI、Gemini 等 16 家 AI API，邱敬幃開發。",
       "getting-started": "安裝 go-llm-router，用 provider@model 取得 Agent，送出第一個請求並讀取用量。",
       "agenvoy": "Agenvoy AI agent 如何使用 go-llm-router：模型註冊、Claude Code 訂閱、OAuth 登入、決策模型、圖片、語音、額度與 OpenAI 相容 API。",
       "architecture": "router.New、供應商轉接層、OAuth 權杖存取與共用串流／用量管線如何組合。",
@@ -128,8 +131,9 @@
       "core-concepts-images": "以 provider@model 選圖片模型、呼叫 GenerateImage，以及 ImageOptions 比例與尺寸的對映。",
       "core-concepts-speech": "各供應商的預設 TTS voice、支援的輸出格式，以及 OpenRouter 的本地 voice 驗證。",
       "core-concepts-model-filters": "以 TextOnly、STTOnly、TTSOnly、ImageOnly、DecisionOnly 列出模型、標記規則與各供應商支援。",
-      "core-concepts-claude-code": "以本機 Claude Code CLI 作為模型：EnableClaude、每個 session 一個程序、快取 TTL 與接續。",
+      "core-concepts-claude-code": "以本機 Claude Code CLI 作為模型：EnableBinary、每個 session 一個程序、快取 TTL 與接續。",
       "core-concepts-claude-code-tools": "claude-code 如何以文字協定模擬工具呼叫、以 find_tools 取得 schema，以及可解析的格式。",
+      "core-concepts-agy": "以本機 Antigravity CLI 作為模型：EnableBinary、每個 session 一個 stream-json 程序、effort 對映、接續與清理。",
       "configuration": "router.Config 欄位，以及各供應商前綴需要的 API 金鑰、OAuth 權杖、BaseURL 或 Cloudflare ID。",
       "configuration-oauth": "Copilot、Codex、Grok OAuth 權杖的 keychain 鍵、瀏覽器／device code／貼上授權碼登入、舊鍵相容與自動刷新。",
       "configuration-endpoints": "把 go-llm-router 指向自架或第三方 OpenAI 相容端點，以及 Cloudflare Workers AI Gateway。",
@@ -146,7 +150,7 @@
       "api-reference-helpers": "NewHTTPClient、NewStreamHTTPClient、共用逾時與到期常數、SupportTemperature、ResponsesAPI、VoiceReply 與 session 輔助函式。",
       "api-reference-removed": "v0.2.0 起移除的 go-llm-router 匯出符號、移除版本與替代做法。",
       "core-concepts-decisions": "以 router.NewDecision 透過 TypeSafe 或 OpenRouter 對文字提出 noul、choice、score 型別化問題，取得以機率加權的答案。",
-      "api-reference-decisions": "DecisionAgent、DecisionQuestion 與 DecisionResult 型別、DecisionBody 與 DecisionResponse、HTTPErrorLabel，以及 core/typesafe 套件。"
+      "api-reference-decisions": "DecisionAgent、DecisionQuestion 與 DecisionResult 型別、DecisionBody 與 DecisionResponse、HTTPErrorLabel，以及 core/api_key/typesafe 套件。"
     }
   },
   "keywords": {
@@ -167,6 +171,7 @@
       "core-concepts-model-filters": "list LLM models, ModelFilter, ImageOnly, TextOnly",
       "core-concepts-claude-code": "Claude Code CLI Go, claude -p stream-json, Claude subscription LLM, session resume",
       "core-concepts-claude-code-tools": "Claude Code tool calls, tool_call protocol, find_tools, text tool calling",
+      "core-concepts-agy": "Antigravity CLI Go, agy stream-json, Gemini subscription LLM, agy@ provider",
       "configuration": "go-llm-router configuration, API keys, router.Config",
       "configuration-oauth": "Copilot OAuth token, Codex OAuth, Grok OAuth, keychain",
       "configuration-endpoints": "OpenAI-compatible endpoint, LM Studio, Cloudflare AI Gateway",
@@ -183,7 +188,7 @@
       "api-reference-helpers": "NewHTTPClient, SupportTemperature, VoiceReply, SessionUUID, CacheTTL",
       "api-reference-removed": "go-llm-router removed APIs, breaking changes, migration",
       "core-concepts-decisions": "Decisions API, TypeSafe, OpenRouter, DecisionAgent, router.NewDecision",
-      "api-reference-decisions": "DecisionAgent, DecisionResult, HTTPErrorLabel, core/typesafe",
+      "api-reference-decisions": "DecisionAgent, DecisionResult, HTTPErrorLabel, core/api_key/typesafe",
       "agenvoy": "Agenvoy, Agenvoy LLM provider, AI agent harness, go-llm-router in Agenvoy, router.New"
     },
     "zh": {
@@ -192,7 +197,7 @@
       "core-concepts-streaming": "LLM 串流 Go, SSE 正規化, StreamEvent, 串流逾時",
       "api-reference-streaming": "StreamEvent, StreamError, ScanSSE, OpenStream, WatchIdle, DecodeFrame",
       "core-concepts-decisions": "決策問答, TypeSafe, OpenRouter, DecisionAgent",
-      "api-reference-decisions": "DecisionAgent, DecisionResult, HTTPErrorLabel, core/typesafe",
+      "api-reference-decisions": "DecisionAgent, DecisionResult, HTTPErrorLabel, core/api_key/typesafe",
       "agenvoy": "Agenvoy, Agenvoy LLM 供應商, AI agent, go-llm-router 應用"
     }
   },

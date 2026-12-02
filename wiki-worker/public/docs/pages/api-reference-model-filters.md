@@ -17,7 +17,7 @@ Wire shapes that `Models` decodes before filtering.
 
 | Type | Used by | Fields |
 |---|---|---|
-| `Models` | `claude`, `openai`, `grok`, `grok-oauth`, `deepseek`, `nvidia`, `ollama-cloud`, `openrouter` | `Data[].ID` |
+| `Models` | `claude`, `openai`, `xai`, `grok`, `deepseek`, `nvidia`, `ollama-cloud`, `openrouter` | `Data[].ID` |
 | `CopilotModels` | `copilot` | `Data[]`: `ID`, `ModelPickerEnabled`, `SupportedEndpoints`, `Capabilities.Type`, `Capabilities.Supports.ReasoningEffort`, `Policy.State` |
 | `MistralModels` | `mistral` | `Data[]`: `ID`, `Capabilities.CompletionChat`, `Capabilities.Reasoning` |
 | `GeminiModels` | `gemini` | `Models[]`: `Name`, `SupportedGenerationMethods`, `Thinking` |

@@ -1,10 +1,10 @@
 # OAuth 函式
 
-`core/oauth/copilot`、`core/oauth/codex`、`core/oauth/grok` 的函式組。
+`core/oauth/login/copilot`、`core/oauth/login/codex`、`core/oauth/login/grok` 的函式組。三者的套件名為 `copilot`、`codex`、`grok`，與供應商套件同名，import 時以 alias `oauthlogincopilot`、`oauthlogincodex`、`oauthlogingrok` 區分。
 
 ## 函式
 
-| 函式 | Copilot（`oauthCopilot`） | Codex / Grok |
+| 函式 | Copilot（`oauthlogincopilot`） | Codex（`oauthlogincodex`）/ Grok（`oauthlogingrok`） |
 |---|---|---|
 | `Load` | `func() (*llmrouter.CopilotToken, error)` | `func() (*llmrouter.CodexToken, error)` / `func() (*llmrouter.GrokToken, error)` |
 | `HasToken` | `func() bool` | `func() bool` |
@@ -27,7 +27,7 @@
 
 | 型別 | 欄位 |
 |---|---|
-| `DeviceCode`（`oauthCodex`） | `VerificationURI`、`UserCode`、`ExpiresAt`；傳給 `onCode`，供呼叫端顯示 `UserCode` 的輸入位置與有效期限 |
+| `DeviceCode`（`oauthlogincodex`） | `VerificationURI`、`UserCode`、`ExpiresAt`；傳給 `onCode`，供呼叫端顯示 `UserCode` 的輸入位置與有效期限 |
 
 ## 權杖型別
 

@@ -31,11 +31,12 @@ Flag support differs per provider; an unsupported flag is ignored rather than re
 
 | Provider | `TextOnly` | `STTOnly` | `TTSOnly` | `ImageOnly` | `DecisionOnly` | Source |
 |---|---|---|---|---|---|---|
-| `openai`, `gemini`, `grok`, `grok-oauth` | ✓ | ✓ | ✓ | ✓ | — | model-ID markers above |
+| `openai`, `gemini`, `xai`, `grok` | ✓ | ✓ | ✓ | ✓ | — | model-ID markers above |
 | `openrouter` | ✓ | ✓ | ✓ | ✓ | ✓ | vendor catalogs, one per call (`ImageOnly` > `TTSOnly` > `STTOnly` > `DecisionOnly`): `/api/v1/images/models`, `/api/v1/models?output_modalities=speech` / `transcription` / `decisions`; `TextOnly` adds the markers above |
 | `cloudflare` | ✓ | ✓ | ✓ | — | — | Workers AI task name (`STTOnly` > `TTSOnly`; default `Text Generation`) |
 | `claude`, `copilot`, `deepseek`, `mistral`, `nvidia`, `ollama-cloud`, `codex` | ✓ | — | — | — | — | model-ID markers above |
-| `claude-code` | — | — | — | — | — | `claudeCode.Models(ctx, config)` takes no filter; it returns the resolved model IDs from the CLI's `initialize` response |
+| `claude-code` | — | — | — | — | — | `claudecode.Models(ctx, config)` takes no filter; it returns the resolved model IDs from the CLI's `initialize` response |
+| `agy` | — | — | — | — | — | `agy.Models(ctx, config)` takes no filter; it returns the base model IDs from `agy models` with effort suffixes removed |
 | `typesafe` | — | — | — | — | — | `typesafe.Models(ctx, config)` takes no filter; every model it lists is a decision model |
 
 ## Related

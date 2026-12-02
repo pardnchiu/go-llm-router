@@ -25,19 +25,20 @@ type UsageRemaining struct {
 
 | 套件 | 憑證 | 填入欄位 |
 |---|---|---|
-| `core/openRouter` | `APIKey` | `Balance` = `total_credits - total_usage` |
-| `core/deepseek` | `APIKey` | `Balance` = 第一筆 `balance_infos[].total_balance` |
-| `core/copilot` | `Token` | `Total` = `chat` 的 `percent_remaining`；chat entitlement 為 0 時改取 `premium_interactions` |
-| `core/openaiCodex` | `APIKey`，`AccountID` 選填 | `FiveHour` / `Week` = 主／次 rate-limit 視窗的 `100 - used_percent` |
-| `core/grokOauth` | `APIKey` | `Total` = 剩餘點數百分比 |
-| `core/claudeCode` | 無（使用已登入的 `claude` CLI） | `FiveHour` / `Week` = `100 -` `claude -p /usage` 中 `Current session`／`Current week (all models)` 的百分比 |
+| `core/oauth/binary/claudecode` | 無（使用已登入的 `claude` CLI） | `FiveHour` / `Week` = `100 -` `claude -p /usage` 中 `Current session`／`Current week (all models)` 的百分比 |
+| `core/oauth/binary/agy` | `Model`（使用已登入的 `agy` CLI） | `FiveHour` / `Week` = `agy -p /usage` 中 `Model` 所屬配額群組的 `Five Hour Limit Remaining`／`Weekly Limit Remaining`；`gemini*` 模型取 `Gemini Models`，其餘取 `Claude and GPT models` |
+| `core/oauth/codex` | `APIKey`，`AccountID` 選填 | `FiveHour` / `Week` = 主／次 rate-limit 視窗的 `100 - used_percent` |
+| `core/grok` | `APIKey`（填 OAuth access token；xAI console 的 API key 無效） | `Total` = 剩餘點數百分比 |
+| `core/oauth/copilot` | `Token` | `Total` = `chat` 的 `percent_remaining`；chat entitlement 為 0 時改取 `premium_interactions` |
+| `core/api_key/openrouter` | `APIKey` | `Balance` = `total_credits - total_usage` |
+| `core/api_key/deepseek` | `APIKey` | `Balance` = 第一筆 `balance_infos[].total_balance` |
 
-`core/openRouter`、`core/openaiCodex`、`core/grokOauth` 的 Go 套件名分別為 `openrouter`、`openaicodex`、`grokoauth`。缺少憑證時在送出請求前直接回錯。`claudeCode.Usage` 在 CLI 不存在或輸出中沒有訂閱額度時回錯。`core/ollamaCloud` 的 `Usage` 已於 v0.9.3 移除，見 [已移除 API](/zh/api-reference-removed)。
+各 Go 套件名即路徑最後一段（`claudecode`、`agy`、`codex`、`grok`、`copilot`、`openrouter`、`deepseek`）。缺少憑證時在送出請求前直接回錯。`claudecode.Usage` 在 CLI 不存在或輸出中沒有訂閱額度時回錯；`agy.Usage` 未帶 `Model` 時回 `[Invalid] agy: Usage: Model is required to pick the quota group`，`PATH` 中沒有 `agy` 時回 `[Not found]`，輸出缺少該群組任一額度時回 `[Upstream]`。`core/ollamaCloud` 的 `Usage` 已於 v0.9.3 移除，見 [已移除 API](/zh/api-reference-removed)。
 
 ## 範例
 
 ```go
-remaining, err := openaicodex.Usage(ctx, llmrouter.Config{APIKey: token.AccessToken, AccountID: token.AccountID})
+remaining, err := codex.Usage(ctx, llmrouter.Config{APIKey: token.AccessToken, AccountID: token.AccountID})
 if err != nil {
 	return err
 }

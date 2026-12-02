@@ -26,7 +26,7 @@ if limited, ok := agent.(llmrouter.ReasoningAgent); ok {
 }
 ```
 
-`deepseek`、`cloudflare`、`compat` 忽略此等級；`claude-code` 以 effort 傳給 CLI，`none` 會以 `low` 送出。
+`deepseek`、`cloudflare`、`compat` 忽略此等級；`claude-code` 以 effort 傳給 CLI，`none` 會以 `low` 送出；`agy` 以相同方式對映後，改送模型公布的最接近 effort，沒有 effort 變體的模型則不送（見 [Antigravity CLI](/zh/core-concepts-agy#推理與輸出對映)）。
 
 收斂而非報錯的理由：呼叫端通常是一個對所有模型共用的設定值，讓上限比較低的模型直接跑完，比讓整個請求失敗更符合實際使用。
 

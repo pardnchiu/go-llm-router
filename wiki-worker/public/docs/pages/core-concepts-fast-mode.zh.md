@@ -21,7 +21,7 @@ if llmrouter.SupportFast("claude", "claude-opus-5") {
 |---|---|---|
 | `claude` | `"speed": "fast"` 加上 `anthropic-beta: fast-mode-2026-02-01` | 名稱含 `opus-5` 或 `opus-4-8` |
 | `openai` | `service_tier: "priority"` | GPT 5.4 以上（codex 模型自 5.3 起），排除 `-pro` 與 `-nano` |
-| `grok`、`grok-oauth` | `service_tier: "priority"` | `imagine` 以外的全部模型 |
+| `xai`、`grok` | `service_tier: "priority"` | `imagine` 以外的全部模型 |
 | `openrouter` | `service_tier: "priority"` | 通過對應廠商規則的 `openai/`、`google/`、`x-ai/` 模型 |
 
 `SupportFast("gemini", ...)` 對 `gemini-3.5-flash`、`gemini-3.1-flash-lite`、`gemini-3.1-pro`、`gemini-3-flash`、`gemini-2.5-pro`、`gemini-2.5-flash` 前綴回傳 true，但只有 `openrouter` 會據此動作；`gemini` 轉接層與表外其他供應商都忽略 `Mode`。

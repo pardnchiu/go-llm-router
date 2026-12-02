@@ -5,7 +5,11 @@ export default {
     const url = new URL(request.url);
     const key = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, "") : url.pathname;
     const target = redirects[key];
-    if (target) return Response.redirect(new URL(target, url).toString(), 301);
+    if (target) {
+      const location = new URL(target, url);
+      location.search = url.search;
+      return Response.redirect(location.toString(), 301);
+    }
     const response = await env.ASSETS.fetch(request);
     if (response.status === 307 || response.status === 308) {
       return new Response(null, { status: 301, headers: { Location: response.headers.get("Location") } });

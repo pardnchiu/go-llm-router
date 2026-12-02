@@ -19,9 +19,9 @@ An agent without a capability fails the assertion.
 
 | Optional interface | Method | Implemented by |
 |---|---|---|
-| `StreamAgent` | `SendStream` | every provider except `claude-code`; `cloudflare` always returns `ErrStreamUnsupported` |
-| `ReasoningAgent` | `ReasoningLimits` | every provider except `deepseek`, `cloudflare`, `compat`, and `claude-code` |
-| `ImageAgent` | `GenerateImage` | `openai`, `codex`, `gemini`, `grok`, `grok-oauth`, `openrouter` |
+| `StreamAgent` | `SendStream` | every provider except `claude-code` and `agy`; `cloudflare` always returns `ErrStreamUnsupported` |
+| `ReasoningAgent` | `ReasoningLimits` | every provider except `deepseek`, `cloudflare`, `compat`, `claude-code`, and `agy` |
+| `ImageAgent` | `GenerateImage` | `openai`, `codex`, `gemini`, `xai`, `grok`, `openrouter` |
 | `STTAgent` | `Transcribe` | `openai`, `gemini`, `openrouter` |
 | `TTSAgent` | `Speak` | `openai`, `gemini`, `openrouter` |
 | `DecisionAgent` | `Decide` | `openrouter`; `typesafe` agents from `router.NewDecision` implement only this interface |

@@ -7,10 +7,10 @@ Standalone helper functions outside the Agent interfaces.
 | Symbol | Signature | Description |
 |---|---|---|
 | `NewHTTPClient` | `func() *http.Client` | `TimeoutHTTPLong` (15-minute) overall timeout |
-| `NewStreamHTTPClient` | `func() *http.Client` | `TimeoutHTTPLong` overall timeout plus a `TimeoutHTTPShort` (15-second) response-header timeout on a clone of `http.DefaultTransport`; used by `codex`, `grok-oauth`, and the Codex / Grok OAuth requests |
+| `NewStreamHTTPClient` | `func() *http.Client` | `TimeoutHTTPLong` overall timeout plus a `TimeoutHTTPShort` (15-second) response-header timeout on a clone of `http.DefaultTransport`; used by `codex`, `grok` / `xai`, and the Codex / Grok OAuth requests |
 | `SupportTemperature` | `func(providerName, model string) bool` | Claude, the `gpt-5` family, `deepseek-reasoner`, and Gemini previews reject it |
 | `ResponsesAPI` | `func(providerName, model string) bool` | Chooses Responses over Chat Completions; for `copilot` it applies only when the model's `supported_endpoints` lists neither `/responses` nor `/chat/completions` |
-| `summary.VoiceReply` (`core/gemini/summary`) | `func(ctx context.Context, text string) (string, error)` | Compresses text over 320 characters into a speakable reply via Gemini |
+| `summary.VoiceReply` (`core/api_key/gemini/summary`) | `func(ctx context.Context, text string) (string, error)` | Compresses text over 320 characters into a speakable reply via Gemini |
 
 ## Timing constants
 

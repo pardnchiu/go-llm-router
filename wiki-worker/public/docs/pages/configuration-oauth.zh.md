@@ -28,14 +28,14 @@ Codex 與 Copilot 的 device code 輪詢採相同時序：使用伺服器回傳�
 ## 使用已保存的權杖
 
 ```go
-token, err := oauthCodex.Load()
+token, err := oauthlogincodex.Load()
 if err != nil {
 	return err
 }
 agent, err := router.New(router.Config{Name: "codex@gpt-5.1-codex", Token: token})
 ```
 
-`core/oauth/copilot`、`core/oauth/codex`、`core/oauth/grok` 的套件名分別為 `oauthCopilot`、`oauthCodex`、`oauthGrok`。keychain 中沒有權杖時 `Load` 回傳 `nil, nil`，之後 `router.New` 會回 `Token is required`。
+`core/oauth/login/copilot`、`core/oauth/login/codex`、`core/oauth/login/grok` 這三個登入套件名為 `copilot`、`codex`、`grok`，與供應商套件同名；import 時以 `oauthlogincopilot`、`oauthlogincodex`、`oauthlogingrok` 命名（`oauthlogincodex "github.com/pardnchiu/go-llm-router/core/oauth/login/codex"`）。Grok 權杖以 `Name: "grok@<model>"` 傳入 `router.New`；`xai@` 改收 API key。keychain 中沒有權杖時 `Load` 回傳 `nil, nil`，之後 `router.New` 會回 `Token is required`（Grok 為 `[Invalid] grok: New: APIKey or Token is required`）。
 
 ## 刷新
 
