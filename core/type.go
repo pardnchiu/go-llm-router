@@ -61,7 +61,7 @@ type Config struct {
 	Prefix  string
 
 	// * claude code
-	EnableClaude bool
+	EnableBinary bool
 	StateDir     string
 
 	// * cloudflare

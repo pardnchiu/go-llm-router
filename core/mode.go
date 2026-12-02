@@ -69,7 +69,7 @@ func fastSupported(providerName, model string) bool {
 	case "claude":
 		return strings.Contains(model, "opus-5") || strings.Contains(model, "opus-4-8")
 
-	case "grok":
+	case "xai", "grok":
 		return !strings.Contains(model, "imagine")
 
 	case "gemini":
@@ -88,7 +88,7 @@ func fastSupported(providerName, model string) bool {
 		case "google":
 			return fastSupported("gemini", id)
 		case "x-ai":
-			return fastSupported("grok", id)
+			return fastSupported("xai", id)
 		}
 	}
 	return false

@@ -3,10 +3,83 @@
     "en": "Go LLM API for Claude Code, OpenAI, Gemini | go-llm-router",
     "zh": "Go 多模型 AI API｜go-llm-router"
   },
+  "titles": {
+    "en": {
+      "getting-started": "How do I call any LLM from Go with one API?",
+      "architecture": "Do I need a gateway like LiteLLM?",
+      "core-concepts": "How can I tell what a provider supports?",
+      "core-concepts-routing": "How much code changes to switch providers?",
+      "core-concepts-reasoning": "What if a model can't do my reasoning level?",
+      "core-concepts-fast-mode": "Was my fast request silently downgraded?",
+      "core-concepts-tool-calls": "Can one tool definition work everywhere?",
+      "core-concepts-streaming": "How do I catch stalled or looping streams?",
+      "core-concepts-usage": "How do I compare token usage across LLMs?",
+      "core-concepts-sessions": "How do I get prompt cache hits per chat?",
+      "core-concepts-images": "How do I generate images with any provider?",
+      "core-concepts-speech": "Which voices and formats does TTS return?",
+      "core-concepts-decisions": "How do I get typed yes/no answers?",
+      "core-concepts-model-filters": "How do I list only image or speech models?",
+      "core-concepts-claude-code": "Can a Claude plan replace an API key?",
+      "core-concepts-claude-code-tools": "How do my tools run through Claude Code?",
+      "configuration": "Which credentials does each provider need?",
+      "configuration-oauth": "How do I log in to Codex without a browser?",
+      "configuration-endpoints": "How do I use self-hosted or Cloudflare AI?",
+      "configuration-limits": "When do requests time out? Any read limits?",
+      "configuration-quota": "How do I check remaining credits or quota?",
+      "api-reference": "Which interfaces and packages are exported?",
+      "api-reference-messages": "What fields do messages and tool calls have?",
+      "api-reference-reasoning": "Which constants set reasoning and fast mode?",
+      "api-reference-model-filters": "Which types and functions filter models?",
+      "api-reference-streaming": "What fields do stream events carry?",
+      "api-reference-images": "Which endpoint does each image API call?",
+      "api-reference-audio": "Which endpoints handle STT and TTS?",
+      "api-reference-decisions": "How are decision requests built and parsed?",
+      "api-reference-oauth": "Which functions handle OAuth login?",
+      "api-reference-helpers": "What HTTP, time and session helpers exist?",
+      "api-reference-removed": "Function gone after upgrade? What now?",
+      "agenvoy": "How does Agenvoy use go-llm-router?"
+    },
+    "zh": {
+      "getting-started": "怎麼用 Go 呼叫各家 LLM？第一個請求怎麼送？",
+      "architecture": "需要另外架 gateway 嗎？跟 LiteLLM 差在哪？",
+      "core-concepts": "怎麼知道某家模型支不支援串流或圖片？",
+      "core-concepts-routing": "換一家 LLM 供應商要改多少程式碼？",
+      "core-concepts-reasoning": "推理等級超出模型上限會報錯嗎？",
+      "core-concepts-fast-mode": "付了 fast 模式卻被降級，怎麼發現？",
+      "core-concepts-tool-calls": "同一套工具定義能在每家模型上用嗎？",
+      "core-concepts-streaming": "串流卡住或一直重複輸出，怎麼偵測？",
+      "core-concepts-usage": "各家 token 計數不同，怎麼統一計算用量？",
+      "core-concepts-sessions": "怎麼讓同一段對話命中 prompt 快取？",
+      "core-concepts-images": "怎麼用同一套參數叫各家模型生成圖片？",
+      "core-concepts-speech": "文字轉語音能輸出哪些格式？預設聲音是？",
+      "core-concepts-decisions": "怎麼讓模型回答是非或選擇題？",
+      "core-concepts-model-filters": "怎麼只列出圖片或語音模型？",
+      "core-concepts-claude-code": "能用 Claude 訂閱代替 API 金鑰嗎？",
+      "core-concepts-claude-code-tools": "Claude Code 關掉原生工具，怎麼呼叫我的工具？",
+      "configuration": "各家供應商要填哪些金鑰？會讀環境變數嗎？",
+      "configuration-oauth": "沒有本機瀏覽器，Codex 或 Grok 怎麼登入？",
+      "configuration-endpoints": "怎麼接自架模型或 Cloudflare Workers AI？",
+      "configuration-limits": "請求多久會逾時？回應讀取有上限嗎？",
+      "configuration-quota": "怎麼查各家帳戶還剩多少額度？",
+      "api-reference": "有哪些介面與供應商套件可以直接用？",
+      "api-reference-messages": "訊息、工具呼叫與回應有哪些欄位？",
+      "api-reference-reasoning": "推理等級與 fast 模式有哪些常數？",
+      "api-reference-model-filters": "篩選模型清單要用哪些型別與函式？",
+      "api-reference-streaming": "串流事件與串流錯誤有哪些欄位？",
+      "api-reference-images": "各家圖片 API 打哪個端點？回傳什麼格式？",
+      "api-reference-audio": "語音轉文字與 TTS 各打哪個端點？",
+      "api-reference-decisions": "決策請求怎麼組？回應怎麼解析？",
+      "api-reference-oauth": "OAuth 登入與刷新要呼叫哪些函式？",
+      "api-reference-helpers": "有哪些現成的 HTTP、時間與 session 輔助函式？",
+      "api-reference-removed": "升級後找不到某個函式？該改用什麼？",
+      "agenvoy": "Agenvoy 用 go-llm-router 做了哪些事？"
+    }
+  },
   "descriptions": {
     "en": {
-      "home": "Go LLM library: one LLM API for 15 providers incl. Claude Code, OpenAI, Gemini, DeepSeek, OpenRouter, and any OpenAI-compatible endpoint. By 邱敬幃 Pardn Chiu.",
+      "home": "Go LLM library powering Agenvoy: one LLM API for 15 providers incl. Claude Code, OpenAI, Gemini, OpenRouter, and any OpenAI-compatible endpoint. By Pardn Chiu.",
       "getting-started": "Install go-llm-router, resolve an Agent from a provider@model name, and send your first request with usage counters.",
+      "agenvoy": "How the Agenvoy AI agent uses go-llm-router: model registry, Claude Code, OAuth login, decision model, images, speech, quota, and its OpenAI-compatible API.",
       "architecture": "How router.New, the provider adapters, the OAuth token store, and the shared stream and usage pipeline fit together.",
       "core-concepts": "The single Agent interface every provider implements, plus the optional stream, reasoning, image, STT, TTS, and decision capabilities.",
       "core-concepts-routing": "How router.New resolves provider@model names, rewrites unknown prefixes to compat, and lets you switch providers by name.",
@@ -40,8 +113,9 @@
       "api-reference-decisions": "DecisionAgent, DecisionQuestion and DecisionResult types, the DecisionBody and DecisionResponse helpers, HTTPErrorLabel, and the core/typesafe package."
     },
     "zh": {
-      "home": "Go 多模型 LLM 函式庫：以單一 API 串接 Claude Code、OpenAI、Gemini 等 15 家 AI API，邱敬幃開發。",
+      "home": "Agenvoy 的 Go 多模型 LLM 函式庫：以單一 API 串接 Claude Code、OpenAI、Gemini 等 15 家 AI API，邱敬幃開發。",
       "getting-started": "安裝 go-llm-router，用 provider@model 取得 Agent，送出第一個請求並讀取用量。",
+      "agenvoy": "Agenvoy AI agent 如何使用 go-llm-router：模型註冊、Claude Code 訂閱、OAuth 登入、決策模型、圖片、語音、額度與 OpenAI 相容 API。",
       "architecture": "router.New、供應商轉接層、OAuth 權杖存取與共用串流／用量管線如何組合。",
       "core-concepts": "所有供應商實作的單一 Agent 介面，以及串流、推理、圖片、STT、TTS、決策選用能力。",
       "core-concepts-routing": "router.New 如何解析 provider@model、把未知前綴改寫為 compat，並以名稱切換供應商。",
@@ -77,7 +151,7 @@
   },
   "keywords": {
     "en": {
-      "home": "go-llm-router, LLM API, Claude Code, OpenAI API, Claude API, Gemini API, OpenAI-compatible, 邱敬幃, Pardn Chiu, pardnchiu",
+      "home": "go-llm-router, Agenvoy, Agenvoy LLM provider, LLM API, Claude Code, OpenAI API, Claude API, Gemini API, OpenAI-compatible, 邱敬幃, Pardn Chiu, pardnchiu",
       "getting-started": "go-llm-router install, Go LLM quickstart, first LLM request in Go",
       "architecture": "go-llm-router architecture, provider adapters, OAuth token store, SSE normalization",
       "core-concepts": "Go Agent interface, StreamAgent, ImageAgent, optional capabilities",
@@ -109,21 +183,26 @@
       "api-reference-helpers": "NewHTTPClient, SupportTemperature, VoiceReply, SessionUUID, CacheTTL",
       "api-reference-removed": "go-llm-router removed APIs, breaking changes, migration",
       "core-concepts-decisions": "Decisions API, TypeSafe, OpenRouter, DecisionAgent, router.NewDecision",
-      "api-reference-decisions": "DecisionAgent, DecisionResult, HTTPErrorLabel, core/typesafe"
+      "api-reference-decisions": "DecisionAgent, DecisionResult, HTTPErrorLabel, core/typesafe",
+      "agenvoy": "Agenvoy, Agenvoy LLM provider, AI agent harness, go-llm-router in Agenvoy, router.New"
     },
     "zh": {
-      "home": "go-llm-router, AI API, 多模型, LLM API, Claude Code, Gemini API, 邱敬幃",
+      "home": "go-llm-router, Agenvoy, Agenvoy LLM 供應商, AI API, 多模型, LLM API, Claude Code, Gemini API, 邱敬幃",
       "configuration-limits": "LLM 請求逾時, SSE 串流監控, 錯誤 body 上限",
       "core-concepts-streaming": "LLM 串流 Go, SSE 正規化, StreamEvent, 串流逾時",
       "api-reference-streaming": "StreamEvent, StreamError, ScanSSE, OpenStream, WatchIdle, DecodeFrame",
       "core-concepts-decisions": "決策問答, TypeSafe, OpenRouter, DecisionAgent",
-      "api-reference-decisions": "DecisionAgent, DecisionResult, HTTPErrorLabel, core/typesafe"
+      "api-reference-decisions": "DecisionAgent, DecisionResult, HTTPErrorLabel, core/typesafe",
+      "agenvoy": "Agenvoy, Agenvoy LLM 供應商, AI agent, go-llm-router 應用"
     }
   },
-  "brand_keywords": [],
+  "brand_keywords": [
+    "Agenvoy"
+  ],
   "person": {
     "id": "https://pardn.io/#pardnchiu",
     "name": "Pardn Chiu",
+    "name_zh": "邱敬幃",
     "alt_names": [
       "邱敬幃",
       "Chiu Ching-Wei",
@@ -147,6 +226,15 @@
     ]
   },
   "tagline": "Taiwan · Infrastructure Engineering",
+  "used_by": [
+    {
+      "name": "Agenvoy",
+      "url": {
+        "en": "https://agenvoy.com/",
+        "zh": "https://agenvoy.com/zh/"
+      }
+    }
+  ],
   "og_image": "https://pardn.io/logo.jpg",
   "favicon": "/favicon.png",
   "x_default": "",

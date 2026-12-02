@@ -5,22 +5,22 @@ import (
 	"strings"
 
 	llmrouter "github.com/pardnchiu/go-llm-router/core"
-	"github.com/pardnchiu/go-llm-router/core/claude"
-	"github.com/pardnchiu/go-llm-router/core/claudeCode"
-	"github.com/pardnchiu/go-llm-router/core/cloudflare"
-	"github.com/pardnchiu/go-llm-router/core/compat"
-	"github.com/pardnchiu/go-llm-router/core/copilot"
-	"github.com/pardnchiu/go-llm-router/core/deepseek"
-	"github.com/pardnchiu/go-llm-router/core/gemini"
+	"github.com/pardnchiu/go-llm-router/core/api_key/claude"
+	"github.com/pardnchiu/go-llm-router/core/api_key/cloudflare"
+	"github.com/pardnchiu/go-llm-router/core/api_key/compat"
+	"github.com/pardnchiu/go-llm-router/core/api_key/deepseek"
+	"github.com/pardnchiu/go-llm-router/core/api_key/gemini"
+	"github.com/pardnchiu/go-llm-router/core/api_key/mistral"
+	"github.com/pardnchiu/go-llm-router/core/api_key/nvidia"
+	"github.com/pardnchiu/go-llm-router/core/api_key/ollamacloud"
+	"github.com/pardnchiu/go-llm-router/core/api_key/openai"
+	"github.com/pardnchiu/go-llm-router/core/api_key/openrouter"
+	"github.com/pardnchiu/go-llm-router/core/api_key/typesafe"
 	"github.com/pardnchiu/go-llm-router/core/grok"
-	grokoauth "github.com/pardnchiu/go-llm-router/core/grokOauth"
-	"github.com/pardnchiu/go-llm-router/core/mistral"
-	"github.com/pardnchiu/go-llm-router/core/nvidia"
-	ollamacloud "github.com/pardnchiu/go-llm-router/core/ollamaCloud"
-	openrouter "github.com/pardnchiu/go-llm-router/core/openRouter"
-	"github.com/pardnchiu/go-llm-router/core/openai"
-	openaicodex "github.com/pardnchiu/go-llm-router/core/openaiCodex"
-	"github.com/pardnchiu/go-llm-router/core/typesafe"
+	"github.com/pardnchiu/go-llm-router/core/oauth/binary/agy"
+	"github.com/pardnchiu/go-llm-router/core/oauth/binary/claudecode"
+	"github.com/pardnchiu/go-llm-router/core/oauth/codex"
+	"github.com/pardnchiu/go-llm-router/core/oauth/copilot"
 )
 
 type Config struct {
@@ -32,44 +32,98 @@ type Config struct {
 	AccountID string
 	GatewayID string
 
-	EnableClaude bool
+	EnableBinary bool
 	StateDir     string
 }
 
 var newFn = map[string]func(config Config) (llmrouter.Agent, error){
-	llmrouter.PROVIDER_CLAUDE: func(config Config) (llmrouter.Agent, error) {
-		return claude.New(llmrouter.Config{Model: strings.TrimPrefix(config.Name, llmrouter.PROVIDER_CLAUDE+"@"), APIKey: config.APIKey})
-	},
 	llmrouter.PROVIDER_CLAUDE_CODE: func(config Config) (llmrouter.Agent, error) {
-		return claudeCode.New(llmrouter.Config{
+		return claudecode.New(llmrouter.Config{
 			Model:        strings.TrimPrefix(config.Name, llmrouter.PROVIDER_CLAUDE_CODE+"@"),
-			EnableClaude: config.EnableClaude,
+			EnableBinary: config.EnableBinary,
 			StateDir:     config.StateDir,
 		})
 	},
-	llmrouter.PROVIDER_OPENAI: func(config Config) (llmrouter.Agent, error) {
-		return openai.New(llmrouter.Config{Model: strings.TrimPrefix(config.Name, llmrouter.PROVIDER_OPENAI+"@"), APIKey: config.APIKey})
+	llmrouter.PROVIDER_AGY: func(config Config) (llmrouter.Agent, error) {
+		return agy.New(llmrouter.Config{
+			Model:        strings.TrimPrefix(config.Name, llmrouter.PROVIDER_AGY+"@"),
+			EnableBinary: config.EnableBinary,
+			StateDir:     config.StateDir,
+		})
 	},
-	llmrouter.PROVIDER_GEMINI: func(config Config) (llmrouter.Agent, error) {
-		return gemini.New(llmrouter.Config{Model: strings.TrimPrefix(config.Name, llmrouter.PROVIDER_GEMINI+"@"), APIKey: config.APIKey})
+
+	llmrouter.PROVIDER_CODEX: func(config Config) (llmrouter.Agent, error) {
+		return codex.New(llmrouter.Config{
+			Model: strings.TrimPrefix(config.Name, llmrouter.PROVIDER_CODEX+"@"),
+			Token: config.Token,
+		})
 	},
 	llmrouter.PROVIDER_GROK: func(config Config) (llmrouter.Agent, error) {
-		return grok.New(llmrouter.Config{Model: strings.TrimPrefix(config.Name, llmrouter.PROVIDER_GROK+"@"), APIKey: config.APIKey})
+		return grok.New(llmrouter.Config{
+			Model: strings.TrimPrefix(config.Name, llmrouter.PROVIDER_GROK+"@"),
+			Token: config.Token,
+		})
 	},
-	llmrouter.PROVIDER_DEEPSEEK: func(config Config) (llmrouter.Agent, error) {
-		return deepseek.New(llmrouter.Config{Model: strings.TrimPrefix(config.Name, llmrouter.PROVIDER_DEEPSEEK+"@"), APIKey: config.APIKey})
+	llmrouter.PROVIDER_COPILOT: func(config Config) (llmrouter.Agent, error) {
+		return copilot.New(llmrouter.Config{
+			Model: strings.TrimPrefix(config.Name, llmrouter.PROVIDER_COPILOT+"@"),
+			Token: config.Token,
+		})
 	},
-	llmrouter.PROVIDER_MISTRAL: func(config Config) (llmrouter.Agent, error) {
-		return mistral.New(llmrouter.Config{Model: strings.TrimPrefix(config.Name, llmrouter.PROVIDER_MISTRAL+"@"), APIKey: config.APIKey})
+
+	llmrouter.PROVIDER_CLAUDE: func(config Config) (llmrouter.Agent, error) {
+		return claude.New(llmrouter.Config{
+			Model:  strings.TrimPrefix(config.Name, llmrouter.PROVIDER_CLAUDE+"@"),
+			APIKey: config.APIKey,
+		})
 	},
-	llmrouter.PROVIDER_NVIDIA: func(config Config) (llmrouter.Agent, error) {
-		return nvidia.New(llmrouter.Config{Model: strings.TrimPrefix(config.Name, llmrouter.PROVIDER_NVIDIA+"@"), APIKey: config.APIKey})
+	llmrouter.PROVIDER_OPENAI: func(config Config) (llmrouter.Agent, error) {
+		return openai.New(llmrouter.Config{
+			Model:  strings.TrimPrefix(config.Name, llmrouter.PROVIDER_OPENAI+"@"),
+			APIKey: config.APIKey,
+		})
 	},
-	llmrouter.PROVIDER_OLLAMA_CLOUD: func(config Config) (llmrouter.Agent, error) {
-		return ollamacloud.New(llmrouter.Config{Model: strings.TrimPrefix(config.Name, llmrouter.PROVIDER_OLLAMA_CLOUD+"@"), APIKey: config.APIKey})
+	llmrouter.PROVIDER_GEMINI: func(config Config) (llmrouter.Agent, error) {
+		return gemini.New(llmrouter.Config{
+			Model:  strings.TrimPrefix(config.Name, llmrouter.PROVIDER_GEMINI+"@"),
+			APIKey: config.APIKey,
+		})
+	},
+	llmrouter.PROVIDER_XAI: func(config Config) (llmrouter.Agent, error) {
+		return grok.New(llmrouter.Config{
+			Model:  strings.TrimPrefix(config.Name, llmrouter.PROVIDER_XAI+"@"),
+			APIKey: config.APIKey,
+		})
 	},
 	llmrouter.PROVIDER_OPENROUTER: func(config Config) (llmrouter.Agent, error) {
-		return openrouter.New(llmrouter.Config{Model: strings.TrimPrefix(config.Name, llmrouter.PROVIDER_OPENROUTER+"@"), APIKey: config.APIKey})
+		return openrouter.New(llmrouter.Config{
+			Model:  strings.TrimPrefix(config.Name, llmrouter.PROVIDER_OPENROUTER+"@"),
+			APIKey: config.APIKey,
+		})
+	},
+	llmrouter.PROVIDER_DEEPSEEK: func(config Config) (llmrouter.Agent, error) {
+		return deepseek.New(llmrouter.Config{
+			Model:  strings.TrimPrefix(config.Name, llmrouter.PROVIDER_DEEPSEEK+"@"),
+			APIKey: config.APIKey,
+		})
+	},
+	llmrouter.PROVIDER_MISTRAL: func(config Config) (llmrouter.Agent, error) {
+		return mistral.New(llmrouter.Config{
+			Model:  strings.TrimPrefix(config.Name, llmrouter.PROVIDER_MISTRAL+"@"),
+			APIKey: config.APIKey,
+		})
+	},
+	llmrouter.PROVIDER_NVIDIA: func(config Config) (llmrouter.Agent, error) {
+		return nvidia.New(llmrouter.Config{
+			Model:  strings.TrimPrefix(config.Name, llmrouter.PROVIDER_NVIDIA+"@"),
+			APIKey: config.APIKey,
+		})
+	},
+	llmrouter.PROVIDER_OLLAMA_CLOUD: func(config Config) (llmrouter.Agent, error) {
+		return ollamacloud.New(llmrouter.Config{
+			Model:  strings.TrimPrefix(config.Name, llmrouter.PROVIDER_OLLAMA_CLOUD+"@"),
+			APIKey: config.APIKey,
+		})
 	},
 	llmrouter.PROVIDER_CLOUDFLARE: func(config Config) (llmrouter.Agent, error) {
 		return cloudflare.New(llmrouter.Config{
@@ -87,15 +141,6 @@ var newFn = map[string]func(config Config) (llmrouter.Agent, error){
 			BaseURL: config.BaseURL,
 			Prefix:  compatPrefix(head),
 		})
-	},
-	llmrouter.PROVIDER_COPILOT: func(config Config) (llmrouter.Agent, error) {
-		return copilot.New(llmrouter.Config{Model: strings.TrimPrefix(config.Name, llmrouter.PROVIDER_COPILOT+"@"), Token: config.Token})
-	},
-	llmrouter.PROVIDER_CODEX: func(config Config) (llmrouter.Agent, error) {
-		return openaicodex.New(llmrouter.Config{Model: strings.TrimPrefix(config.Name, llmrouter.PROVIDER_CODEX+"@"), Token: config.Token})
-	},
-	llmrouter.PROVIDER_GROK_OAUTH: func(config Config) (llmrouter.Agent, error) {
-		return grokoauth.New(llmrouter.Config{Model: strings.TrimPrefix(config.Name, llmrouter.PROVIDER_GROK_OAUTH+"@"), Token: config.Token})
 	},
 }
 
@@ -128,10 +173,16 @@ func New(config Config) (llmrouter.Agent, error) {
 func NewDecision(config Config) (llmrouter.DecisionAgent, error) {
 	prov, model, _ := strings.Cut(config.Name, "@")
 	switch prov {
-	case llmrouter.PROVIDER_TYPESAFE:
-		return typesafe.New(llmrouter.Config{Model: model, APIKey: config.APIKey})
 	case llmrouter.PROVIDER_OPENROUTER:
-		return openrouter.New(llmrouter.Config{Model: model, APIKey: config.APIKey})
+		return openrouter.New(llmrouter.Config{
+			Model:  model,
+			APIKey: config.APIKey,
+		})
+	case llmrouter.PROVIDER_TYPESAFE:
+		return typesafe.New(llmrouter.Config{
+			Model:  model,
+			APIKey: config.APIKey,
+		})
 	}
 	return nil, fmt.Errorf("[Invalid] router.NewDecision: provider %q in %q must be typesafe or openrouter", prov, config.Name)
 }

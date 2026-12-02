@@ -48,13 +48,17 @@ func imageBody(model, prompt string, opts llmrouter.ImageOptions) map[string]any
 	return body
 }
 
-func RequestImage(ctx context.Context, client *http.Client, headers map[string]string, model, prompt string, opts llmrouter.ImageOptions) (*llmrouter.ImageResult, error) {
+func (a *Agent) GenerateImage(ctx context.Context, prompt string, opts llmrouter.ImageOptions) (*llmrouter.ImageResult, error) {
+	headers, err := a.headers(ctx)
+	if err != nil {
+		return nil, err
+	}
 	endpoint := imageAPI
 	if opts.RefImageB64 != "" {
 		endpoint = imageEditAPI
 	}
 
-	result, code, err := go_pkg_http.POST[imageResponse](ctx, client, endpoint, headers, imageBody(model, prompt, opts), "json")
+	result, code, err := go_pkg_http.POST[imageResponse](ctx, a.httpClient, endpoint, headers, imageBody(a.model, prompt, opts), "json")
 	if err != nil {
 		return nil, err
 	}
@@ -70,8 +74,4 @@ func RequestImage(ctx context.Context, client *http.Client, headers map[string]s
 		mime = "image/jpeg"
 	}
 	return &llmrouter.ImageResult{B64: result.Data[0].B64JSON, MimeType: mime}, nil
-}
-
-func (a *Agent) GenerateImage(ctx context.Context, prompt string, opts llmrouter.ImageOptions) (*llmrouter.ImageResult, error) {
-	return RequestImage(ctx, a.httpClient, a.headers(), a.model, prompt, opts)
 }
