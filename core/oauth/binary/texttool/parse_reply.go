@@ -37,6 +37,7 @@ var (
 	toolCallClosePattern = regexp.MustCompile(`</(?:tool_call|(?:[a-z]+:)?invoke(?:_tool)?)>`)
 	parameterPattern     = regexp.MustCompile(`(?s)<(?:[a-z]+:)?parameter name="([^"]+)">(.*?)</(?:[a-z]+:)?parameter(?:_name)?>`)
 	emptyTagsPattern     = regexp.MustCompile(`^(?:\s*<[A-Za-z_:]+>\s*</[A-Za-z_:]+>\s*)+$`)
+	protocolTagPattern   = regexp.MustCompile(`</?(?:tool_call|(?:[a-z]+:)?invoke(?:_tool)?)\b`)
 )
 
 type toolCallBlock struct {
@@ -83,7 +84,10 @@ func ParseReply(text string) (llmrouter.Message, string, error) {
 	}
 
 	if len(message.ToolCalls) > 0 {
-		if placeholder {
+		switch {
+		case protocolTagPattern.MatchString(message.Content.(string)):
+			message.Content = ""
+		case placeholder:
 			message.Content = placeholderText
 		}
 		return message, "tool_calls", nil
@@ -234,6 +238,9 @@ func jsonToolCallBody(text string, bodyStart int) (string, int, bool) {
 	}
 	jsonEnd := jsonStart + int(decoder.InputOffset())
 	after := strings.TrimLeft(text[jsonEnd:], " \t\r\n")
+	if open := toolCallOpenPattern.FindStringIndex(after); after == "" || (open != nil && open[0] == 0) {
+		return text[jsonStart:jsonEnd], len(text) - len(after), true
+	}
 	closing := toolCallClosePattern.FindStringIndex(after)
 	if closing == nil || closing[0] != 0 {
 		return "", 0, false
