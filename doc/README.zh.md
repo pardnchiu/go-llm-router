@@ -1,7 +1,7 @@
-最後更新：2026-12-02
+最後更新：2026-12-06
 
 > [!NOTE]
-> 此 README 由 [SKILL](https://github.com/agenvoy/skill-readme-generate) 生成，英文版請參閱 [這裡](../README.md)。
+> 此 README 由 [SKILL](https://github.com/agenvoy/skill-readme-generate) 生成。
 
 ***
 
@@ -12,12 +12,16 @@
 <p align="center">
 <a href="https://pkg.go.dev/github.com/pardnchiu/go-llm-router"><img src="https://img.shields.io/badge/GO-REFERENCE-blue?include_prereleases&style=for-the-badge" alt="Go Reference"></a>
 <a href="https://github.com/pardnchiu/go-llm-router/releases"><img src="https://img.shields.io/github/v/tag/pardnchiu/go-llm-router?include_prereleases&style=for-the-badge" alt="Release"></a>
-<a href="LICENSE"><img src="https://img.shields.io/github/license/pardnchiu/go-llm-router?include_prereleases&style=for-the-badge" alt="License"></a>
+<a href="../LICENSE"><img src="https://img.shields.io/github/license/pardnchiu/go-llm-router?include_prereleases&style=for-the-badge" alt="License"></a>
+</p>
+
+<p align="center">
+<a href="../README.md">English</a> · <strong>繁體中文</strong> · <a href="./README.ja.md">日本語</a> · <a href="./README.ko.md">한국어</a> · <a href="https://go-llm-router.pardn.io/zh/">文件</a>
 </p>
 
 ***
 
-> Go LLM 函式庫，具備多供應商 LLM 統一介面、provider@model 路由與串流用量正規化
+> Go LLM 函式庫，以單一 LLM API 串接 Claude Code、OpenRouter、Gemini 等 16 家供應商與任何 OpenAI 相容端點
 
 > 自 `Agenvoy` [2741d4a](https://github.com/agenvoy/Agenvoy/commit/2741d4a3be70c5bfac1bba9e1d5d54a65db15acd) 抽離為獨立套件
 >
@@ -72,7 +76,7 @@ graph TB
 Just [open an issue](https://github.com/pardnchiu/go-llm-router/issues/new) to share an idea.
 
 <a href="https://github.com/pardnchiu/go-llm-router/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=pardnchiu/go-llm-router&cache_bust=2026-10-27" alt="go-llm-router contributors" />
+  <img src="https://contrib.rocks/image?repo=pardnchiu/go-llm-router&cache_bust=2026-12-06" alt="go-llm-router contributors" />
 </a>
 
 ***
