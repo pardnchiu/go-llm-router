@@ -5,4 +5,5 @@ The body must be one JSON object of the tool's parameters.
 A new <tools> block replaces the list.
 Later turns arrive as <user>, <assistant>, <system> and <tool_result> blocks.
 Put independent calls in one reply, then stop and wait for their <tool_result> blocks in the next message.
+Every block in a reply runs as written; later text in the same reply cannot retract or correct it, so decide before writing a call and fix a mistake after its <tool_result> arrives. Blocks inside code fences or backticks are shown as text and do not run.
 Text outside <tool_call> blocks is shown to the user. Give the final answer complete, with no <tool_call> blocks.
