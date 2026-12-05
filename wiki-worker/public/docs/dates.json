@@ -1,13 +1,13 @@
 {
   "en:home": {
-    "hash": "c5921a58302c39921da1caa235998b9e050cd7635308ab4db4c809be4b436855",
+    "hash": "350ab77d2907f13ff1f5b94cc8833698c1f709e355b954f9ada14579a94f846f",
     "published": "2026-10-02",
-    "modified": "2026-12-02"
+    "modified": "2026-12-06"
   },
   "zh:home": {
-    "hash": "ca1ffd41567298f645849a8e524fa9d138beff6fa520ed068c827bbfdcef67a3",
+    "hash": "a5a2283b485afbfdab51efd90ebdc66d0ea6be63bee4030f4c834a71f3bc3ba3",
     "published": "2026-10-02",
-    "modified": "2026-12-02"
+    "modified": "2026-12-06"
   },
   "en:getting-started": {
     "hash": "bc77ce4abdc47d8cdf5c93a5a4aad3f3e656fee14b655b15b16584577883879d",
@@ -300,14 +300,14 @@
     "modified": "2026-12-02"
   },
   "en:core-concepts-claude-code-tools": {
-    "hash": "be50d836bffa7a49aa47c821c9431003ab22421e6923c2730fb0e7709815476c",
+    "hash": "8e75f71301996b4eeaaa45218be01490a3cbc4e80504319921575172744a1c40",
     "published": "2026-10-21",
-    "modified": "2026-12-02"
+    "modified": "2026-12-06"
   },
   "zh:core-concepts-claude-code-tools": {
-    "hash": "c86856d98ae8b555b09ef1bf1f1ef64d633b57d8259f4e84702e1a0d097afa26",
+    "hash": "4d5ce4801a7f0e4c0c34ed11443877a3a3939c2df7738f3106f04ea65c5655cd",
     "published": "2026-10-21",
-    "modified": "2026-12-02"
+    "modified": "2026-12-06"
   },
   "en:core-concepts-decisions": {
     "hash": "2db0f5f7bc289908de7f83a927069796f90bcfd812d9a17361b0bd2205c88832",
@@ -340,24 +340,24 @@
     "modified": "2026-12-01"
   },
   "en:agenvoy": {
-    "hash": "5c5f25026c3f3549b5b7680fc35d8866e57691f6c5dcfde718d271f79992e769",
+    "hash": "c351e18c68c6f5719a7f846b5992dd10d312d96c3205d751e54d9cdd0486ce42",
     "published": "2026-11-19",
-    "modified": "2026-12-02"
+    "modified": "2026-12-03"
   },
   "zh:agenvoy": {
-    "hash": "735622051a89d2ec536be3ae568fbe18501c416647b4587e832ebc335e3276f9",
+    "hash": "aeea58fbea4673a28cc2a60e0071115b7c93dd3cf395e19b6aa5757709b222df",
     "published": "2026-11-19",
-    "modified": "2026-12-02"
+    "modified": "2026-12-03"
   },
   "en:updates": {
-    "hash": "6bb1a844e34257e2838d91e547f14cf241d53d99be88553ffb4872b2992b8082",
+    "hash": "80803313e1484e98f7ada2854eeecddbbfdacffb4ecc9075e6e4d3e77b64bab7",
     "published": "2026-11-30",
-    "modified": "2026-12-02"
+    "modified": "2026-12-06"
   },
   "zh:updates": {
-    "hash": "a5c9bf7933db1a07eda41f9ec277f8fcd42109f30d63e59f0970c63b584542cd",
+    "hash": "437eb6a71e0af39f11e280243d1ba19c789d141fbe9b1af66806a5d19f43eee0",
     "published": "2026-11-30",
-    "modified": "2026-12-02"
+    "modified": "2026-12-06"
   },
   "en:core-concepts-agy": {
     "hash": "2a4234f483d5015ce53cb3d8867613d8b1474d92b01a276dea14255e71f5b590",
@@ -368,5 +368,365 @@
     "hash": "7a5f8b7f248a0fdca087c5cc3e04e982b89c9f851eaf94e65844db82e3324e44",
     "published": "2026-12-02",
     "modified": "2026-12-02"
+  },
+  "ja:home": {
+    "hash": "84533f4a3c66fe71170bedf93c88d4f37e29bbba57617e5609edc828e9454f9c",
+    "published": "2026-12-03",
+    "modified": "2026-12-06"
+  },
+  "ko:home": {
+    "hash": "efec28189ec095228af44e1669a37f1ec1e207732185f8419d5cb14192e6966b",
+    "published": "2026-12-03",
+    "modified": "2026-12-06"
+  },
+  "ja:getting-started": {
+    "hash": "c35edaf488734d986196a76a79461ab7cb719cea3e8a3e00377bee29146d3b17",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ko:getting-started": {
+    "hash": "2288218502410e6baa93b6bf3793851430e33d468901fecb2911958fdd0787d8",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ja:architecture": {
+    "hash": "20e8214bfb885c1056634c2a0fcfd8b5998152652d2a7376ede0c603fdf12b05",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ko:architecture": {
+    "hash": "b52035b8ad65b9ebdfb92f4adc1b1ac989c1cee7b7479e8086dcbb80b0a817a7",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ja:core-concepts": {
+    "hash": "cf171a5ec92d10e377b7717fe70d9254f6f3374fcd1e1db25162b8a46ab85a7b",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ko:core-concepts": {
+    "hash": "13df39f835b6e6aa0ff4be60aafaa24123c53e8d6b9e6f14b595014149b85f0f",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ja:core-concepts-routing": {
+    "hash": "8fa4cb96818e41185abc0ac2c6644fc1cb4c15425c129febc0ee005acb32e876",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ko:core-concepts-routing": {
+    "hash": "ec894a6621e25eb2c046c5a90706aca386a93057e83d8f18e7cecca0d5f35ef2",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ja:core-concepts-reasoning": {
+    "hash": "7ea9d6efc52cffb6a77169c4d8cee437e91e345571f2e9015cd4fe18a1850c8f",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ko:core-concepts-reasoning": {
+    "hash": "643c9b51c30ecc9ea2d1d6ec1d88e3e0813d4aca5825fe6bc1ec0f80a0776785",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ja:core-concepts-fast-mode": {
+    "hash": "7a1324b6cfd454262b7d12bfa8fdc7175436bd4ab26bf57aa0d962fde3ae1847",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ko:core-concepts-fast-mode": {
+    "hash": "91943241235be9b19d9dbb994715a9a0d45534878357bbe115f9b185e7aa3892",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ja:core-concepts-tool-calls": {
+    "hash": "4154f4490af432f21106564441c88bbe6e89ee1abb29d72a6df29088eca2d213",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ko:core-concepts-tool-calls": {
+    "hash": "2670c68d94aef239fe207a3383a419d26badaa5336d370c5b03d220071db5374",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ja:core-concepts-streaming": {
+    "hash": "2145e20f711850d2f8d5c9e9ac6fd5d34b3372cfad1b6c23e1d1833c331a57e8",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ko:core-concepts-streaming": {
+    "hash": "f5ff4233c4c60eb7ada131443ce5844bb98cffedab94d90dfee3c4d14a0e5409",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ja:core-concepts-usage": {
+    "hash": "d2593c893054495b4f082cb6fa4a93fb040df476ddb51e53243bcac7a7791ea8",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ko:core-concepts-usage": {
+    "hash": "fd2e705d0fcd2c353e3e6130619928edb8726a694a87d77a087737bbf0165941",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ja:core-concepts-sessions": {
+    "hash": "54e7e2a3e540c22428960a06ffe854b6b613b71259d4dc0a41b881b298ed8277",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ko:core-concepts-sessions": {
+    "hash": "f94ec052768c6562b9d01ed26650d000cb574982c7642f07c0f16fe29c0f99b7",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ja:core-concepts-images": {
+    "hash": "7bc55349a9f229a35f81d4aafa328f6d7d60bdfb58ef61db7d4f7757998e6f2f",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ko:core-concepts-images": {
+    "hash": "73f2a06c68e627580aaf134376a8a28c2be1defe109442ef8c1fb66a7cc78792",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ja:core-concepts-speech": {
+    "hash": "94273c98f65ba8bf8ce153968e99e559ec81b8dfbe3a1b488372453ab760da18",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ko:core-concepts-speech": {
+    "hash": "1f0ad81997bb55d427490c62bb242d8a9da8e96818e0c80028fd19672130818b",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ja:core-concepts-decisions": {
+    "hash": "37a92d9982d07d7d7ca6fa7329b58785e5f424dfd5a5161484230c11a134c24d",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ko:core-concepts-decisions": {
+    "hash": "1f6e43d40af37fa0a29e26ac02f2a829a1e1205940b131e0b686e1cb31746011",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ja:core-concepts-model-filters": {
+    "hash": "f29e68881e72dbde86c721c7f185b8c095312b422e9183a669f3971221991fb4",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ko:core-concepts-model-filters": {
+    "hash": "639162e1cfd450c657f2e4c16061e0ece350aa305be18e0c24a63f02d4c8b570",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ja:core-concepts-claude-code": {
+    "hash": "035975010814ef14f7b3dc0f65caa3cf5bf85bdc6ec73b8459ea7915076f449c",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ko:core-concepts-claude-code": {
+    "hash": "d1666bc912df98cc8ac90631190d2c6b999b6b9cae18028f1abb01b7aad9f0a7",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ja:core-concepts-claude-code-tools": {
+    "hash": "545002b246c82945f1e92759d03327aa18176ea009eae8f30c328c7a95c35c06",
+    "published": "2026-12-03",
+    "modified": "2026-12-06"
+  },
+  "ko:core-concepts-claude-code-tools": {
+    "hash": "f622e65d4ceb22437186f56fced36eca4bd1950fc7976561ae93d60fc35e4440",
+    "published": "2026-12-03",
+    "modified": "2026-12-06"
+  },
+  "ja:core-concepts-agy": {
+    "hash": "548f755796723a68a10545d66a4354ec381da891e015fd5fa3ed4cd0ad89ec85",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ko:core-concepts-agy": {
+    "hash": "8c046afca784f7ca3c77acb5b1f18ed4fbfaf097ab3d2473862b16332d2a8ff1",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ja:configuration": {
+    "hash": "53c4e69ab26d0469e9f31d7ef3277dbcad46f26c96437fc757778729750cf099",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ko:configuration": {
+    "hash": "ca2f0cd3b88e29718221f1dc95e66cf47024f59b9c1ffcd19bfa8d86ec2fe985",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ja:configuration-oauth": {
+    "hash": "655dcb0bb22bfa38ee557b07b7fbaa07aef0bba575b52da32f4633d207c58fa6",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ko:configuration-oauth": {
+    "hash": "107b4206c702dbb09fc32d603aeaad3ed45d468e02ad0c0c73f84f6e4bba4a54",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ja:configuration-endpoints": {
+    "hash": "70b3311ae53a76e3688044bab674a6c54b6309971a448570c1df76b29a0a8e2a",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ko:configuration-endpoints": {
+    "hash": "752131abab82e57fd04c636525986ac4abf6608fd014426cbeabb2058d267b0e",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ja:configuration-limits": {
+    "hash": "c49e536db31c2d49e8f4bdba40308caadc9b9ca18f37ce3d03f2caf23bb84f2f",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ko:configuration-limits": {
+    "hash": "860e795a919dd6e0245950f9c81585b6439670ba1cc1b9b77e6ff90ce18f8134",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ja:configuration-quota": {
+    "hash": "999454b3c485bd1fcbe7df519662aab6af9cf67cf3587812ecc57b927caa4fd1",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ko:configuration-quota": {
+    "hash": "66e0c71cf50bc450371be2ae64d12e55858b426101a57e25a3dec9b9937208e8",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ja:api-reference": {
+    "hash": "a60b1b45c75a8d17dc01efb531707633cdc8e0344e1c97b00ecdf050199d564a",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ko:api-reference": {
+    "hash": "7e66f2d34db5de3dbfd23cd6098917e00bb6929853f0ec498c53cf4323d2e5c9",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ja:api-reference-messages": {
+    "hash": "9d1fec7415cd5b12f230cb96654acb199d98c82dddf600f560f95e68a47dd902",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ko:api-reference-messages": {
+    "hash": "0dc6be82a99401fb554a923d9e84cc31201cfcbce7d59c56a896b7ee921dfd09",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ja:api-reference-reasoning": {
+    "hash": "45cd07dff20d17e358180d7715a7cda451f6dd0e7bb6c5fcf9de7e2d4d4ccb04",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ko:api-reference-reasoning": {
+    "hash": "c70b89c90052fec5b9303decd684e01080b6896dc90e736b7f6147aea9280750",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ja:api-reference-model-filters": {
+    "hash": "de1b0eee1317296ce6ba9c2278224f776b478a9e895fae9aea77928538497e2c",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ko:api-reference-model-filters": {
+    "hash": "6ccc3f4d3afd5c4b6be651d0f8468287ba40da061a4ace93f7509cd8adcabaf7",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ja:api-reference-streaming": {
+    "hash": "ab4a79603d3fae1498526ca34d0188568ec63006bdaa765302153b88441c2101",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ko:api-reference-streaming": {
+    "hash": "48b985385948005ab1a99dcea8d5c7434e22a4cdac5fdb386868698876b195cb",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ja:api-reference-images": {
+    "hash": "a09350b788e3ca43b50720da77ffcd71ce7d6143c3c49278aef09672937366f5",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ko:api-reference-images": {
+    "hash": "809881191f26143a97c66f862084df076af20b7f9b3e40b00edf65b46d41803e",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ja:api-reference-audio": {
+    "hash": "7fcc34a93143faec7a90aa8e8fc2c905a17d1fa696674dc1071e0411c5d10b5d",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ko:api-reference-audio": {
+    "hash": "49a4b9bb66277c62cd01e7b1c98187e5669da5d0130b9e29132a449a840230b9",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ja:api-reference-decisions": {
+    "hash": "3cdd2f0d846bfdb93085f44ec942acbb93d5a3e55fd9c71bc650cfcbd11f7a11",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ko:api-reference-decisions": {
+    "hash": "f0d17e556c93cd723290aef14ba3b2a8129f8e34e29f2b551d03c1e8a8103bba",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ja:api-reference-oauth": {
+    "hash": "18dd7a766b3c64c1b105e553c761fef1d7d3a8598a37a90571f7bd155a2c3179",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ko:api-reference-oauth": {
+    "hash": "08e2b04bc2137ae1062ae5f9e2308399d8054b3b2a8db53b93911762736fc480",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ja:api-reference-helpers": {
+    "hash": "b1f3de3fe6fe43b19df303370a8825e87fc8daa6d14a30375251fede3f8228ca",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ko:api-reference-helpers": {
+    "hash": "40b08515e4044c16fdd589ce0aba97e9f16a390489bcdc952f3db8a8e785716d",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ja:api-reference-removed": {
+    "hash": "4f841d24247ad000ea27c204ca689984488138730a64d56855501f50c51ffbbd",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ko:api-reference-removed": {
+    "hash": "a1a2262597e7295f3d8686c552689631ff775f73b68a875153605735a0aa23e4",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ja:agenvoy": {
+    "hash": "37fe7702f75146edc459acf8ac9c9cd7420183c03cde13681a57fb55119bdc27",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ko:agenvoy": {
+    "hash": "dd85a6db4fa867b109365fd9aa70396ac39b98127d9ae987b33feff681988632",
+    "published": "2026-12-03",
+    "modified": "2026-12-03"
+  },
+  "ja:updates": {
+    "hash": "e7625bcdb82541dc8444ce874ef278c1544137e88c910851c284c9e42faa31a8",
+    "published": "2026-12-03",
+    "modified": "2026-12-06"
+  },
+  "ko:updates": {
+    "hash": "8490c5021409bf5c4a39308880a350430fc5ffbdf98d215bc1a6b36e9e30fd3e",
+    "published": "2026-12-03",
+    "modified": "2026-12-06"
   }
 }

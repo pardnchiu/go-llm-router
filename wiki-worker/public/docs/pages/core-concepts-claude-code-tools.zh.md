@@ -19,6 +19,8 @@ find_tools: {"name":"find_tools","description":"...","parameters":{...}}
 
 之後的輪次以 `<user>`、`<assistant>`、`<system>`、`<tool_result name="...">` 區塊送出；先前 assistant 的工具呼叫以 `<tool_call>` 行重播。`texttool.WriteInitial` 與 `texttool.WriteMessages` 透過 `Writer` 介面（`WriteText`、`WriteImage`）輸出這些區塊，由各供應商決定圖片怎麼送：`claude-code` 以圖片區塊轉送，`agy` 換成文字。
 
+協定 prompt 也告知模型：回覆中的每個區塊都照寫出的內容執行，同一則回覆後面的文字無法撤回或更正已寫出的呼叫，寫錯要等 `<tool_result>` 回來後再修正。位於 code fence 或反引號內的區塊只顯示為文字、不會執行。
+
 ## agy 的原生 search_web
 
 `agy` 保留一個原生工具 `search_web`。prompt 要求模型以原生方式呼叫 `search_web`、不放進 `<tool_call>` 區塊，所有網路搜尋都用它：它取代 `<tools>` 中列出或 system prompt 提到的任何網路搜尋工具，那些工具不會透過 `<tool_call>` 呼叫。回覆同時需要 `<tool_call>` 區塊時，先完成搜尋。`search_web` 的呼叫不會回到呼叫端，只會收到最終文字與你自己的工具呼叫。
@@ -35,7 +37,7 @@ prompt 要求模型以下列格式回覆：
 
 | 形狀 | 參數 |
 |---|---|
-| `<tool_call name="X">{json}</tool_call>` | JSON body 原樣使用；body 內含結尾標籤時仍完整讀取 |
+| `<tool_call name="X">{json}</tool_call>` | JSON body 原樣使用；body 內含結尾標籤時仍完整讀取；JSON body 完整且後面直接是回覆結尾或下一個開頭標籤時，可省略 `</tool_call>` |
 | `<invoke name="X">` 搭配 `<parameter name="k">v</parameter>` 子元素 | 重組為 JSON 物件；每個值能以 JSON 解析就解析，否則保留為字串 |
 | `<invoke_tool name="X">` 搭配參數 | 同 `invoke` |
 | `<invoke_tool>` 搭配 `name` 與 `arguments` 參數 | 名稱與參數由這兩個參數讀取 |
@@ -50,11 +52,13 @@ prompt 要求模型以下列格式回覆：
 | `<tool_call name="x">{}</tool_call>` | 捨棄（佔位，不是呼叫） |
 | 名稱為空的呼叫 | 捨棄 |
 | body 為空 | 參數設為 `{}` |
-| 標籤沒有結尾標籤 | 該標籤及其後所有文字保留為文字 |
+| 標籤沒有結尾標籤，且不是「完整 JSON body 後接回覆結尾或下一個開頭標籤」 | 該標籤及其後所有文字保留為文字 |
 
 ## 產出的 Output
 
-`texttool.ParseReply` 把回覆轉成 `Output` 訊息。每個解析出的呼叫成為一個 `ToolCall`，`Type` 為 `"function"`，ID 為 `call_` 加 24 個十六進位字元，`FinishReason` 為 `tool_calls`。呼叫區塊以外的文字保留在 `Content`；至少解析出一個呼叫且該文字只剩空的標籤對時，`Content` 設為 `Processing`。回覆既無文字也無呼叫時回傳 `texttool.ErrEmptyReply`，包裝為 `claude: [Upstream] reply: neither an answer nor tool calls`（或 `agy: ...`）。
+`texttool.ParseReply` 把回覆轉成 `Output` 訊息。每個解析出的呼叫成為一個 `ToolCall`，`Type` 為 `"function"`，ID 為 `call_` 加 24 個十六進位字元，`FinishReason` 為 `tool_calls`。呼叫區塊以外的文字保留在 `Content`。
+
+至少解析出一個呼叫時，剩餘文字會再處理：仍含協定標籤（殘留的 `</tool_call>`、放在 code fence 內或自我閉合的呼叫區塊）時 `Content` 清空；只剩空的標籤對時 `Content` 設為 `Processing`。回覆既無文字也無呼叫時回傳 `texttool.ErrEmptyReply`，包裝為 `claude: [Upstream] reply: neither an answer nor tool calls`（或 `agy: ...`）。
 
 ## 相關頁面
 

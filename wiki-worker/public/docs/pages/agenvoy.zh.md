@@ -13,12 +13,12 @@ go-llm-router 自 Agenvoy commit [2741d4a](https://github.com/agenvoy/Agenvoy/co
 | 模型註冊與對話 | `internal/app/agentRegistry.go` | `router.New`、`router.Config`、`Agent.Send`、`StreamAgent.SendStream`、`ErrStreamUnsupported` | [供應商](https://agenvoy.com/zh/providers) |
 | Claude Code 與 Antigravity 訂閱 | `internal/app/agentRegistry.go`、`internal/agents/keychain` | `EnableBinary`、`StateDir`、`claudecode.Is`、`claudecode.CheckBinary`、`agy.Is`、`agy.CheckBinary`、`WithSessionID`、`WithCacheTTL` | [Claude Code](https://agenvoy.com/zh/providers-claude-code) |
 | 訂閱登入與權杖刷新 | `internal/runtime/tui/commandModelAdd.go`、`internal/runtime/routes/handler/providers.go`、`internal/agents/keychain` | `oauth/login/copilot.LoginWithCallback`、`oauth/login/codex.Login`、`oauth/login/grok.LoginWithCallback`、`EnsureFresh`、`EnsureFreshSession` | [供應商 API](https://agenvoy.com/zh/rest-api-providers) |
-| 模型清單 | `internal/agents/probe` | 各供應商套件的 `Models` 搭配 `ModelFilter{TextOnly: true}`、`claudecode.Models`、`agy.Models` | [模型路由](https://agenvoy.com/zh/providers-routing) |
-| 決策模型 | `internal/agents/decision` | `router.NewDecision`、`DecisionAgent.Decide`、`DecisionQuestion`、`typesafe.Models`、`ModelFilter{DecisionOnly: true}` | [TypeSafe](https://agenvoy.com/zh/providers-typesafe) |
+| 模型清單 | `internal/agents/probe` | 各供應商套件的 `Models` 搭配 `ModelFilter{TextOnly: true}`、`claudecode.Models`、`agy.Models` | [模型路由](https://agenvoy.com/zh/providers-routing-tiers) |
+| 決策模型 | `internal/agents/decision` | `router.NewDecision`、`DecisionAgent.Decide`、`DecisionQuestion`、`typesafe.Models`、`ModelFilter{DecisionOnly: true}` | [TypeSafe](https://agenvoy.com/zh/providers-typesafe-overview) |
 | 圖片生成 | `internal/agents/image` | `router.New`、`ImageAgent.GenerateImage`、`ImageOptions` | [供應商](https://agenvoy.com/zh/providers) |
 | 語音轉文字／文字轉語音 | `internal/agents/audio` | `router.New`、`Transcribe` + `STTOptions`、`Speak` | [供應商](https://agenvoy.com/zh/providers) |
 | 額度顯示 | `internal/utils/event.go`、`internal/runtime/tui/commandProviderUsage.go` | `Usage` 與 `UsageRemaining`（`codex`、`grok`、`copilot`、`openrouter`、`deepseek`、`claude-code`、`agy`） | [供應商 API](https://agenvoy.com/zh/rest-api-providers) |
-| OpenAI 相容 API | `internal/runtime/routes/handler/chatCompletions` | `Message`、`ContentPart`、`ImageURL`、`Tool`、`ToolCall`、`Usage`、`ParseReasoning` | [REST API](https://agenvoy.com/zh/rest-api) |
+| OpenAI 相容 API | `internal/runtime/routes/handler/chatCompletions` | `Message`、`ContentPart`、`ImageURL`、`Tool`、`ToolCall`、`Usage`、`ParseReasoning` | [REST API](https://agenvoy.com/zh/rest-api-overview) |
 
 ## 模型註冊與對話
 
