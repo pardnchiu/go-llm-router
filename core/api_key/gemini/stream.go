@@ -52,7 +52,7 @@ func (a *Agent) SendStream(ctx context.Context, messages []llmrouter.Message, to
 			if chunk.UsageMetadata != nil {
 				usage = &llmrouter.Usage{
 					Input:     chunk.UsageMetadata.PromptTokenCount - chunk.UsageMetadata.CachedContentTokenCount,
-					Output:    chunk.UsageMetadata.CandidatesTokenCount,
+					Output:    chunk.UsageMetadata.CandidatesTokenCount + chunk.UsageMetadata.ThoughtsTokenCount,
 					CacheRead: chunk.UsageMetadata.CachedContentTokenCount,
 				}
 			}
