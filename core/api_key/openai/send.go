@@ -37,12 +37,19 @@ func (a *Agent) buildResponsesBody(ctx context.Context, messages []llmrouter.Mes
 		nonSystem = append(nonSystem, m)
 	}
 
+	input := oauthcopilotresponse.ConvertInput(nonSystem)
+	if instructions != "" {
+		input = append([]map[string]any{{
+			"role":    "developer",
+			"content": []map[string]any{{"type": "input_text", "text": instructions}},
+		}}, input...)
+	}
+
 	body := map[string]any{
-		"model":        a.model,
-		"input":        oauthcopilotresponse.ConvertInput(nonSystem),
-		"tools":        oauthcopilotresponse.ConvertTools(tools),
-		"instructions": instructions,
-		"store":        false,
+		"model": a.model,
+		"input": input,
+		"tools": oauthcopilotresponse.ConvertTools(tools),
+		"store": false,
 	}
 	if effort, ok := a.effort(reasoning); ok {
 		body["reasoning"] = map[string]any{"effort": effort, "summary": "auto"}
