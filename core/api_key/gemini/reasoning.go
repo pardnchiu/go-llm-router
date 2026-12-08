@@ -20,7 +20,7 @@ func limits(model string, thinking *bool) (mode thinkingMode, low, high llmroute
 	}
 
 	switch {
-	case strings.HasPrefix(model, "gemini-3"), strings.HasSuffix(model, "-latest"):
+	case strings.HasPrefix(model, "gemini-3"), strings.HasPrefix(model, "gemini-4"), strings.HasSuffix(model, "-latest"):
 		return modeLevel, llmrouter.ReasoningLow, llmrouter.ReasoningHigh
 	case strings.HasPrefix(model, "gemini-2.5-"):
 		return modeBudget, llmrouter.ReasoningNone, llmrouter.ReasoningHigh

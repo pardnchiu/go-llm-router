@@ -19,6 +19,8 @@ Only tool names are listed. The one exception is a tool named `find_tools`: its 
 
 Later turns arrive as `<user>`, `<assistant>`, `<system>`, and `<tool_result name="...">` blocks; earlier assistant tool calls are replayed as `<tool_call>` lines. `texttool.WriteInitial` and `texttool.WriteMessages` render these blocks through a `Writer` interface (`WriteText`, `WriteImage`), so each provider decides how images are sent: `claude-code` forwards them as image blocks, `agy` replaces them with text.
 
+The protocol prompt also tells the model that every block in a reply runs as written: later text in the same reply cannot retract or correct a call, so a mistake is fixed after its `<tool_result>` arrives. Blocks inside code fences or backticks are shown as text and do not run.
+
 ## Native search_web on agy
 
 `agy` keeps one native tool, `search_web`. Its prompt tells the model to call `search_web` natively, never inside a `<tool_call>` block, and to use it for every web search: it replaces any web-search tool listed in `<tools>` or named in the system prompt, and those are never called through `<tool_call>`. When a reply also needs `<tool_call>` blocks, the searches run first. You never see `search_web` calls; only the final text and your own tool calls come back.
@@ -35,7 +37,7 @@ The parser also accepts the shapes models produce on their own:
 
 | Shape | Arguments |
 |---|---|
-| `<tool_call name="X">{json}</tool_call>` | the JSON body as-is; a body that contains closing tags is still read whole |
+| `<tool_call name="X">{json}</tool_call>` | the JSON body as-is; a body that contains closing tags is still read whole; `</tool_call>` may be omitted when the JSON body is complete and is followed by the end of the reply or the next opening tag |
 | `<invoke name="X">` with `<parameter name="k">v</parameter>` children | rebuilt as a JSON object; each value is JSON-decoded when possible, otherwise kept as a string |
 | `<invoke_tool name="X">` with parameters | same as `invoke` |
 | `<invoke_tool>` with `name` and `arguments` parameters | name and arguments read from those parameters |
@@ -50,11 +52,13 @@ Namespace-prefixed tags (`<ns:invoke>`) and a `</parameter_name>` closing tag ar
 | `<tool_call name="x">{}</tool_call>` | dropped (a placeholder, not a call) |
 | A call with an empty name | dropped |
 | An empty body | arguments become `{}` |
-| A tag with no closing tag | it and all text after it kept as text |
+| A tag with no closing tag, unless its complete JSON body ends the reply or is followed by the next opening tag | it and all text after it kept as text |
 
 ## Resulting Output
 
-`texttool.ParseReply` turns the reply into the `Output` message. Each parsed call becomes a `ToolCall` with `Type: "function"` and an ID `call_` + 24 hex characters, and `FinishReason` is `tool_calls`. Text outside the call blocks stays in `Content`; when at least one call was parsed and that text is only empty tag pairs, `Content` is set to `Processing`. A reply with neither text nor calls returns `texttool.ErrEmptyReply`, wrapped as `claude: [Upstream] reply: neither an answer nor tool calls` (or `agy: ...`).
+`texttool.ParseReply` turns the reply into the `Output` message. Each parsed call becomes a `ToolCall` with `Type: "function"` and an ID `call_` + 24 hex characters, and `FinishReason` is `tool_calls`. Text outside the call blocks stays in `Content`.
+
+When at least one call was parsed, that leftover text is adjusted: `Content` is cleared if it still contains protocol tags (a stray `</tool_call>`, a fenced or self-closing call block), and set to `Processing` if it is only empty tag pairs. A reply with neither text nor calls returns `texttool.ErrEmptyReply`, wrapped as `claude: [Upstream] reply: neither an answer nor tool calls` (or `agy: ...`).
 
 ## Related
 

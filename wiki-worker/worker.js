@@ -1,5 +1,14 @@
 import redirects from "./redirects.json";
 
+async function notFound(url, assets, fallback = new Response("Not Found", { status: 404 })) {
+  const lang = url.pathname.match(/^\/([a-z]{2})\//)?.[1];
+  for (const page of lang ? [`/${lang}/404`, "/404"] : ["/404"]) {
+    const response = await assets.fetch(new URL(page, url));
+    if (response.ok) return new Response(response.body, { status: 404, headers: response.headers });
+  }
+  return fallback;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -15,8 +24,6 @@ export default {
       return new Response(null, { status: 301, headers: { Location: response.headers.get("Location") } });
     }
     if (response.status !== 404) return response;
-    const page = await env.ASSETS.fetch(new URL(url.pathname.startsWith("/zh/") ? "/zh/404" : "/404", url));
-    if (!page.ok) return response;
-    return new Response(page.body, { status: 404, headers: page.headers });
+    return notFound(url, env.ASSETS, response);
   },
 };

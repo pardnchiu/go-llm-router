@@ -228,7 +228,7 @@ func (a *Agent) convertToOutput(resp *Output) (*llmrouter.Output, error) {
 	if resp.UsageMetadata != nil {
 		output.Usage = llmrouter.Usage{
 			Input:     resp.UsageMetadata.PromptTokenCount - resp.UsageMetadata.CachedContentTokenCount,
-			Output:    resp.UsageMetadata.CandidatesTokenCount,
+			Output:    resp.UsageMetadata.CandidatesTokenCount + resp.UsageMetadata.ThoughtsTokenCount,
 			CacheRead: resp.UsageMetadata.CachedContentTokenCount,
 		}
 	}

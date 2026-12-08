@@ -13,12 +13,12 @@ go-llm-router was extracted as a standalone package from Agenvoy commit [2741d4a
 | Model registry and chat | `internal/app/agentRegistry.go` | `router.New`, `router.Config`, `Agent.Send`, `StreamAgent.SendStream`, `ErrStreamUnsupported` | [Providers](https://agenvoy.com/providers) |
 | Claude Code and Antigravity subscriptions | `internal/app/agentRegistry.go`, `internal/agents/keychain` | `EnableBinary`, `StateDir`, `claudecode.Is`, `claudecode.CheckBinary`, `agy.Is`, `agy.CheckBinary`, `WithSessionID`, `WithCacheTTL` | [Claude Code](https://agenvoy.com/providers-claude-code) |
 | Subscription login and token refresh | `internal/runtime/tui/commandModelAdd.go`, `internal/runtime/routes/handler/providers.go`, `internal/agents/keychain` | `oauth/login/copilot.LoginWithCallback`, `oauth/login/codex.Login`, `oauth/login/grok.LoginWithCallback`, `EnsureFresh`, `EnsureFreshSession` | [Providers API](https://agenvoy.com/rest-api-providers) |
-| Model listing | `internal/agents/probe` | each provider package's `Models` with `ModelFilter{TextOnly: true}`, `claudecode.Models`, `agy.Models` | [Model routing](https://agenvoy.com/providers-routing) |
-| Decision model | `internal/agents/decision` | `router.NewDecision`, `DecisionAgent.Decide`, `DecisionQuestion`, `typesafe.Models`, `ModelFilter{DecisionOnly: true}` | [TypeSafe](https://agenvoy.com/providers-typesafe) |
+| Model listing | `internal/agents/probe` | each provider package's `Models` with `ModelFilter{TextOnly: true}`, `claudecode.Models`, `agy.Models` | [Model routing](https://agenvoy.com/providers-routing-tiers) |
+| Decision model | `internal/agents/decision` | `router.NewDecision`, `DecisionAgent.Decide`, `DecisionQuestion`, `typesafe.Models`, `ModelFilter{DecisionOnly: true}` | [TypeSafe](https://agenvoy.com/providers-typesafe-overview) |
 | Image generation | `internal/agents/image` | `router.New`, `ImageAgent.GenerateImage`, `ImageOptions` | [Providers](https://agenvoy.com/providers) |
 | Speech to text / text to speech | `internal/agents/audio` | `router.New`, `Transcribe` + `STTOptions`, `Speak` | [Providers](https://agenvoy.com/providers) |
 | Quota display | `internal/utils/event.go`, `internal/runtime/tui/commandProviderUsage.go` | `Usage` and `UsageRemaining` (`codex`, `grok`, `copilot`, `openrouter`, `deepseek`, `claude-code`, `agy`) | [Providers API](https://agenvoy.com/rest-api-providers) |
-| OpenAI-compatible API | `internal/runtime/routes/handler/chatCompletions` | `Message`, `ContentPart`, `ImageURL`, `Tool`, `ToolCall`, `Usage`, `ParseReasoning` | [REST API](https://agenvoy.com/rest-api) |
+| OpenAI-compatible API | `internal/runtime/routes/handler/chatCompletions` | `Message`, `ContentPart`, `ImageURL`, `Tool`, `ToolCall`, `Usage`, `ParseReasoning` | [REST API](https://agenvoy.com/rest-api-overview) |
 
 ## Model Registry and Chat
 

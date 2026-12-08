@@ -1,12 +1,14 @@
 {
   "home_title": {
     "en": "Go LLM API for Claude Code, OpenAI, Gemini | go-llm-router",
-    "zh": "Go 多模型 AI API｜go-llm-router"
+    "zh": "Go 多模型 AI API｜go-llm-router",
+    "ja": "Claude Code・Gemini・OpenAI 対応の Go LLM API｜go-llm-router",
+    "ko": "Claude Code·Gemini·OpenAI용 Go LLM API | go-llm-router"
   },
   "titles": {
     "en": {
       "getting-started": "How do I call any LLM from Go with one API?",
-      "architecture": "Do I need a gateway like LiteLLM?",
+      "architecture": "Do I need a separate LLM gateway?",
       "core-concepts": "How can I tell what a provider supports?",
       "core-concepts-routing": "How much code changes to switch providers?",
       "core-concepts-reasoning": "What if a model can't do my reasoning level?",
@@ -42,7 +44,7 @@
     },
     "zh": {
       "getting-started": "怎麼用 Go 呼叫各家 LLM？第一個請求怎麼送？",
-      "architecture": "需要另外架 gateway 嗎？跟 LiteLLM 差在哪？",
+      "architecture": "需要另外架 LLM gateway 嗎？",
       "core-concepts": "怎麼知道某家模型支不支援串流或圖片？",
       "core-concepts-routing": "換一家 LLM 供應商要改多少程式碼？",
       "core-concepts-reasoning": "推理等級超出模型上限會報錯嗎？",
@@ -75,6 +77,78 @@
       "api-reference-helpers": "有哪些現成的 HTTP、時間與 session 輔助函式？",
       "api-reference-removed": "升級後找不到某個函式？該改用什麼？",
       "agenvoy": "Agenvoy 用 go-llm-router 做了哪些事？"
+    },
+    "ja": {
+      "getting-started": "Go から 1 つの API で LLM を呼ぶには？",
+      "architecture": "LLM ゲートウェイを別に立てる必要は？",
+      "core-concepts": "プロバイダーが何に対応しているか知るには？",
+      "core-concepts-routing": "プロバイダーの切り替えでコードはどう変わる？",
+      "core-concepts-reasoning": "モデルが推論レベルに対応しないときは？",
+      "core-concepts-fast-mode": "fast リクエストは勝手に格下げされた？",
+      "core-concepts-tool-calls": "1 つのツール定義を全モデルで使える？",
+      "core-concepts-streaming": "止まったり繰り返すストリームを検出するには？",
+      "core-concepts-usage": "LLM ごとのトークン使用量を比べるには？",
+      "core-concepts-sessions": "会話ごとにキャッシュを効かせるには？",
+      "core-concepts-images": "どのプロバイダーでも画像を生成するには？",
+      "core-concepts-speech": "TTS が返す音声とフォーマットは？",
+      "core-concepts-decisions": "型付きの yes/no 回答を得るには？",
+      "core-concepts-model-filters": "画像や音声のモデルだけを一覧するには？",
+      "core-concepts-claude-code": "Claude のプランで API キーは不要？",
+      "core-concepts-claude-code-tools": "Claude Code で自作ツールはどう動く？",
+      "core-concepts-agy": "Antigravity のプランで API キーは不要？",
+      "configuration": "各プロバイダーに必要な認証情報は？",
+      "configuration-oauth": "ブラウザーなしで Codex にログインするには？",
+      "configuration-endpoints": "セルフホストや Cloudflare AI を使うには？",
+      "configuration-limits": "リクエストはいつタイムアウトする？",
+      "configuration-quota": "残りクレジットやクォータを確認するには？",
+      "api-reference": "どのインターフェースとパッケージが公開？",
+      "api-reference-messages": "メッセージとツール呼び出しのフィールドは？",
+      "api-reference-reasoning": "推論と Fast モードを設定する定数は？",
+      "api-reference-model-filters": "モデルを絞り込む型と関数は？",
+      "api-reference-streaming": "ストリームイベントに含まれるフィールドは？",
+      "api-reference-images": "画像 API はどのエンドポイントを呼ぶ？",
+      "api-reference-audio": "STT と TTS はどのエンドポイントを使う？",
+      "api-reference-decisions": "判定リクエストの組み立てと解析は？",
+      "api-reference-oauth": "OAuth ログインを扱う関数は？",
+      "api-reference-helpers": "HTTP・時間・セッションのヘルパーは？",
+      "api-reference-removed": "アップグレード後に消えた関数の代わりは？",
+      "agenvoy": "Agenvoy は go-llm-router をどう使う？"
+    },
+    "ko": {
+      "getting-started": "Go에서 API 하나로 모든 LLM을 호출하려면?",
+      "architecture": "LLM 게이트웨이를 따로 띄워야 하나요?",
+      "core-concepts": "공급자가 무엇을 지원하는지 어떻게 아나요?",
+      "core-concepts-routing": "공급자를 바꾸려면 코드를 얼마나 고치나요?",
+      "core-concepts-reasoning": "모델이 추론 수준을 지원하지 않으면?",
+      "core-concepts-fast-mode": "fast 요청이 조용히 다운그레이드됐나요?",
+      "core-concepts-tool-calls": "도구 정의 하나로 모든 공급자를 쓸 수 있나요?",
+      "core-concepts-streaming": "멈추거나 반복되는 스트림은 어떻게 잡나요?",
+      "core-concepts-usage": "LLM 간 토큰 사용량을 어떻게 비교하나요?",
+      "core-concepts-sessions": "대화별로 프롬프트 캐시를 적중시키려면?",
+      "core-concepts-images": "어떤 공급자로든 이미지를 생성하려면?",
+      "core-concepts-speech": "TTS는 어떤 음성과 포맷을 반환하나요?",
+      "core-concepts-decisions": "예/아니오를 타입 있는 답으로 받으려면?",
+      "core-concepts-model-filters": "이미지나 음성 모델만 나열하려면?",
+      "core-concepts-claude-code": "Claude 플랜을 API 키 대신 쓸 수 있나요?",
+      "core-concepts-claude-code-tools": "Claude Code에서 내 도구는 어떻게 실행되나요?",
+      "core-concepts-agy": "Antigravity 플랜을 API 키 대신 쓸 수 있나요?",
+      "configuration": "공급자마다 어떤 자격 증명이 필요한가요?",
+      "configuration-oauth": "브라우저 없이 Codex에 로그인하려면?",
+      "configuration-endpoints": "자체 호스팅 모델이나 Cloudflare AI를 쓰려면?",
+      "configuration-limits": "요청 타임아웃과 읽기 상한은 얼마인가요?",
+      "configuration-quota": "남은 크레딧이나 할당량은 어떻게 확인하나요?",
+      "api-reference": "어떤 인터페이스와 패키지가 공개되나요?",
+      "api-reference-messages": "메시지와 도구 호출에는 어떤 필드가 있나요?",
+      "api-reference-reasoning": "추론과 Fast 모드는 어떤 상수로 설정하나요?",
+      "api-reference-model-filters": "모델 필터링에 쓰는 타입과 함수는?",
+      "api-reference-streaming": "스트림 이벤트에는 어떤 필드가 있나요?",
+      "api-reference-images": "공급자별 이미지 엔드포인트는 무엇인가요?",
+      "api-reference-audio": "STT와 TTS는 어떤 엔드포인트를 쓰나요?",
+      "api-reference-decisions": "판정 요청은 어떻게 만들고 파싱하나요?",
+      "api-reference-oauth": "OAuth 로그인은 어떤 함수로 처리하나요?",
+      "api-reference-helpers": "HTTP·시간·세션 헬퍼에는 무엇이 있나요?",
+      "api-reference-removed": "업그레이드 후 사라진 함수의 대체는?",
+      "agenvoy": "Agenvoy는 go-llm-router를 어떻게 쓰나요?"
     }
   },
   "descriptions": {
@@ -113,7 +187,8 @@
       "api-reference-helpers": "NewHTTPClient, NewStreamHTTPClient, the shared timeout and expiry constants, SupportTemperature, ResponsesAPI, VoiceReply, and session helpers.",
       "api-reference-removed": "Exported go-llm-router symbols removed since v0.2.0, the release that removed each, and its replacement.",
       "core-concepts-decisions": "Ask typed noul, choice, and score questions about text through TypeSafe or OpenRouter with router.NewDecision, and read probability-weighted answers.",
-      "api-reference-decisions": "DecisionAgent, DecisionQuestion and DecisionResult types, the DecisionBody and DecisionResponse helpers, HTTPErrorLabel, and the core/api_key/typesafe package."
+      "api-reference-decisions": "DecisionAgent, DecisionQuestion and DecisionResult types, the DecisionBody and DecisionResponse helpers, HTTPErrorLabel, and the core/api_key/typesafe package.",
+      "updates": "Pages added or updated on the go-llm-router docs over the 14 most recent update days, newest first, each listed under its latest update date."
     },
     "zh": {
       "home": "Agenvoy 的 Go 多模型 LLM 函式庫：以單一 API 串接 Claude Code、OpenAI、Gemini 等 16 家 AI API，邱敬幃開發。",
@@ -150,7 +225,84 @@
       "api-reference-helpers": "NewHTTPClient、NewStreamHTTPClient、共用逾時與到期常數、SupportTemperature、ResponsesAPI、VoiceReply 與 session 輔助函式。",
       "api-reference-removed": "v0.2.0 起移除的 go-llm-router 匯出符號、移除版本與替代做法。",
       "core-concepts-decisions": "以 router.NewDecision 透過 TypeSafe 或 OpenRouter 對文字提出 noul、choice、score 型別化問題，取得以機率加權的答案。",
-      "api-reference-decisions": "DecisionAgent、DecisionQuestion 與 DecisionResult 型別、DecisionBody 與 DecisionResponse、HTTPErrorLabel，以及 core/api_key/typesafe 套件。"
+      "api-reference-decisions": "DecisionAgent、DecisionQuestion 與 DecisionResult 型別、DecisionBody 與 DecisionResponse、HTTPErrorLabel，以及 core/api_key/typesafe 套件。",
+      "updates": "go-llm-router 文件最近 14 個更新日新增與更新的頁面，依日期由新到舊排列，每頁只列在最後一次更新的日期。"
+    },
+    "ja": {
+      "home": "邱敬幃 (Pardn Chiu) 開発の Go 製 LLM ライブラリ。Agenvoy を支え、Claude Code、Gemini API、OpenAI API など 16 のプロバイダーを 1 つの AI API で扱えます。",
+      "getting-started": "go-llm-router をインストールし、provider@model の名前から Agent を取得して、使用量カウンター付きの最初のリクエストを送ります。",
+      "agenvoy": "Agenvoy がモデルレジストリ、Claude Code、OAuth ログイン、判定モデル、画像、音声、クォータ、OpenAI 互換 API で go-llm-router をどう使うかを対応付けます。",
+      "architecture": "router.New、プロバイダーアダプター、OAuth トークンストア、共有のストリーム・使用量正規化がどう組み合わさるかを層ごとに示します。",
+      "core-concepts": "すべてのプロバイダーが実装する Agent インターフェースと、ストリーミング・推論・画像・STT・TTS・判定のオプション機能。",
+      "core-concepts-routing": "router.New が provider@model の名前を解決し、未知の接頭辞を compat に書き換え、名前だけでプロバイダーを切り替えられる仕組み。",
+      "core-concepts-reasoning": "6 段階の推論レベルと別名、各ベンダーへの対応、範囲外のリクエストを丸め込む仕組み。",
+      "core-concepts-fast-mode": "ModeFast と各ベンダーの優先ティアの対応、SupportFast による対応確認、fast ティアのダウングレード警告。",
+      "core-concepts-tool-calls": "生の JSON Schema を使った OpenAI 形式のツール宣言、ツール結果の返却、Gemini の thought signature の返送、xAI の x_search。",
+      "core-concepts-streaming": "正規化された SendStream イベントの受信、StreamError の処理、停止やループしたストリームを終了させる監視の仕組み。",
+      "core-concepts-usage": "ベンダーごとのトークンフィールドを 1 つの Usage 構造体にまとめる方法と、キャッシュ済みトークンを Input から CacheRead へ移す仕組み。",
+      "core-concepts-sessions": "WithSessionID がプロバイダーごとの prompt_cache_key やセッションヘッダーになる仕組みと、WithCacheTTL による Claude Code のキャッシュ設定。",
+      "core-concepts-images": "provider@model による画像モデルの選択、GenerateImage の呼び出し、ImageOptions のアスペクト比とサイズのベンダーごとの対応。",
+      "core-concepts-speech": "TTS プロバイダーごとのデフォルト音声と対応する出力フォーマット、OpenRouter の音声をローカルで検証する仕組みを説明します。",
+      "core-concepts-model-filters": "TextOnly・STTOnly・TTSOnly・ImageOnly・DecisionOnly によるモデルの一覧取得、マーカーのルール、プロバイダーごとのフラグ対応。",
+      "core-concepts-claude-code": "ローカルの Claude Code CLI をモデルとして使う方法：EnableBinary、セッションごとのプロセス、プロンプトキャッシュの TTL と再開。",
+      "core-concepts-claude-code-tools": "claude-code がテキストプロトコルでツール呼び出しを再現する仕組み、find_tools によるスキーマ取得、解析する呼び出し形式。",
+      "core-concepts-agy": "ローカルの Antigravity CLI をモデルとして使う方法：EnableBinary、セッションごとの stream-json プロセス、エフォートの対応付け、再開とクリーンアップ。",
+      "configuration": "router.Config のフィールドと、各プロバイダー接頭辞に必要な API キー、OAuth トークン、ベース URL、Cloudflare の ID。",
+      "configuration-oauth": "Copilot・Codex・Grok の OAuth トークンのキーチェーンのキー、ブラウザー・デバイスコード・貼り付けによるログイン、旧キーへのフォールバックと自動更新。",
+      "configuration-endpoints": "go-llm-router をセルフホストやサードパーティの OpenAI 互換エンドポイント、Cloudflare Workers AI Gateway に向ける設定例。",
+      "configuration-limits": "リクエスト・レスポンスヘッダー・一覧取得のタイムアウト、SSE ストリームの監視、デバイスコードログインの待機、エラーと音声ボディの読み取り上限。",
+      "configuration-quota": "残りクレジット、残高、クォータの割合を返すプロバイダーパッケージと、各値の意味。",
+      "api-reference": "Agent とオプションのインターフェース、router.Config、router.New と router.NewDecision、PROVIDER_* 定数、各プロバイダーパッケージの公開シンボルを解説します。",
+      "api-reference-messages": "Message、ContentPart、Tool、ToolCall、ToolCallFunction、Output、OutputChoices、Usage の各フィールドを一覧にしています。",
+      "api-reference-reasoning": "Reasoning と Mode の定数、ParseReasoning、ClampReasoning、OpenAIEffortRange、SupportFast、WarnFastDowngrade のシグネチャです。",
+      "api-reference-model-filters": "ModelFilter、ModelInfo、IsTextModel などの分類関数、MatchModelFilter のシグネチャと一覧レスポンスの型。",
+      "api-reference-streaming": "StreamEvent、StreamError、OpenStream や ScanSSE などの SSE ヘルパー、WatchIdle による監視、DecodeFrame、読み取り上限。",
+      "api-reference-images": "ImageOptions と ImageResult、プロバイダーごとの画像エンドポイントと出力形式、ImagePixelSize と DataURI。",
+      "api-reference-audio": "STT と TTS のオプション型と結果型、プロバイダーごとの音声エンドポイント、PCMRate と WrapPCM16 ヘルパーを示します。",
+      "api-reference-oauth": "Copilot・Codex・Grok の OAuth パッケージにある Load、Login、LoginWithCallback、LoginWithDeviceCode、Submit、EnsureFresh。",
+      "api-reference-helpers": "NewHTTPClient、NewStreamHTTPClient、共通のタイムアウトと有効期限の定数、SupportTemperature、ResponsesAPI、VoiceReply、セッション用ヘルパー。",
+      "api-reference-removed": "v0.3.0 以降に削除された go-llm-router のエクスポート済みシンボルと、削除したリリース、それぞれの代替をまとめた一覧です。",
+      "core-concepts-decisions": "router.NewDecision で TypeSafe や OpenRouter に noul・choice・score の型付き質問を送り、確率で重み付けされた回答を読む方法。",
+      "api-reference-decisions": "DecisionAgent、DecisionQuestion、DecisionResult の型、DecisionBody と DecisionResponse ヘルパー、HTTPErrorLabel、core/api_key/typesafe パッケージ。",
+      "updates": "go-llm-router のドキュメントで、直近の更新日に追加・更新されたページを新しい順に一覧します。"
+    },
+    "ko": {
+      "home": "Agenvoy를 구동하는 Go LLM 라이브러리. Claude Code(클로드 코드), Gemini API, OpenAI API 등 16개 공급자를 하나의 AI API로 다룹니다. Pardn Chiu (邱敬幃) 개발.",
+      "getting-started": "go-llm-router를 설치하고 provider@model 이름으로 Agent를 얻어 사용량 카운터와 함께 첫 요청을 보내는 방법입니다.",
+      "agenvoy": "Agenvoy가 모델 레지스트리, Claude Code, OAuth 로그인, 판정 모델, 이미지, 음성, 할당량, OpenAI 호환 API에서 go-llm-router를 쓰는 방식을 대응시킵니다.",
+      "architecture": "router.New, 공급자 어댑터, OAuth 토큰 저장소, 공유 스트림·사용량 정규화가 어떻게 맞물리는지 계층별로 보여 줍니다.",
+      "core-concepts": "모든 공급자가 구현하는 Agent 인터페이스와 스트림, 추론, 이미지, STT, TTS, 판정 등 선택적 기능 인터페이스를 설명합니다.",
+      "core-concepts-routing": "router.New가 provider@model 이름을 해석하고 알 수 없는 접두사를 compat으로 재작성하며, 이름만으로 공급자를 전환하는 방식을 설명합니다.",
+      "core-concepts-reasoning": "여섯 가지 추론 수준과 별칭, 공급사별 매핑, 범위를 벗어난 요청의 클램핑, Claude 모델별 범위를 설명합니다.",
+      "core-concepts-fast-mode": "ModeFast가 공급사별 priority tier에 매핑되는 방식, SupportFast로 지원 여부 확인, fast tier 다운그레이드 경고를 설명합니다.",
+      "core-concepts-tool-calls": "원본 JSON Schema를 담은 OpenAI 형식의 도구 선언, 도구 결과 반환, Gemini thought signature 회신, Grok의 x_search를 다룹니다.",
+      "core-concepts-streaming": "정규화된 SendStream 이벤트 소비, StreamError 실패 처리, 멈추거나 반복되는 스트림을 종료하는 워치독.",
+      "core-concepts-usage": "공급사별 토큰 필드가 하나의 Usage 구조체로 합쳐지고 캐시 토큰이 Input에서 CacheRead로 옮겨지는 방식을 설명합니다.",
+      "core-concepts-sessions": "WithSessionID가 공급자별 prompt_cache_key나 세션 헤더가 되는 방식과 WithCacheTTL로 Claude Code 캐시를 설정하는 방법입니다.",
+      "core-concepts-images": "provider@model로 이미지 모델을 고르고 GenerateImage를 호출하는 방법과 ImageOptions 비율·크기의 공급자별 매핑을 설명합니다.",
+      "core-concepts-speech": "TTS 공급자별 기본 음성과 지원 출력 포맷, OpenRouter 음성을 로컬에서 검증하는 방식을 설명합니다.",
+      "core-concepts-model-filters": "TextOnly, STTOnly, TTSOnly, ImageOnly, DecisionOnly 필터로 모델을 나열하는 방법과 마커 규칙, 공급자별 플래그 지원을 정리합니다.",
+      "core-concepts-claude-code": "로컬 Claude Code(클로드 코드) CLI를 모델로 실행하는 방법: EnableBinary, 세션당 프로세스 하나, 프롬프트 캐시 TTL, 재개.",
+      "core-concepts-claude-code-tools": "claude-code와 agy가 텍스트 프로토콜로 도구 호출을 흉내 내는 방식, find_tools 스키마 조회, 파싱하는 호출 형식.",
+      "core-concepts-agy": "로컬 Antigravity CLI를 모델로 실행하는 방법: EnableBinary, 세션당 stream-json 프로세스, effort 매핑, 재개와 정리.",
+      "configuration": "router.Config 필드와 각 공급자 접두사에 필요한 API 키, OAuth 토큰, BaseURL, Cloudflare ID를 정리합니다.",
+      "configuration-oauth": "Copilot, Codex, Grok OAuth 토큰의 키체인 키, 브라우저·device code·코드 붙여 넣기 로그인, 기존 키 폴백, 자동 갱신.",
+      "configuration-endpoints": "go-llm-router를 자체 호스팅 또는 서드파티 OpenAI 호환 엔드포인트와 Cloudflare Workers AI에 연결하는 방법.",
+      "configuration-limits": "요청, 응답 헤더, 모델 목록 타임아웃, SSE 스트림 워치독, device code 로그인 대기, 오류와 오디오 본문 읽기 상한.",
+      "configuration-quota": "남은 크레딧, 잔액, 할당량 비율을 보고하는 공급자 패키지와 각 Usage 필드의 의미를 설명합니다.",
+      "api-reference": "Agent와 선택적 인터페이스, router.Config, router.New와 router.NewDecision, PROVIDER_* 상수, 각 공급자 패키지의 내보내기를 설명합니다.",
+      "api-reference-messages": "Message, ContentPart, Tool, ToolCall, ToolCallFunction, Output, OutputChoices, Usage의 필드를 정리한 표입니다.",
+      "api-reference-reasoning": "Reasoning과 Mode 상수, ParseReasoning, ClampReasoning, OpenAIEffortRange, SupportFast, WarnFastDowngrade의 시그니처입니다.",
+      "api-reference-model-filters": "ModelFilter, ModelInfo, IsTextModel 계열 분류 함수, MatchModelFilter 시그니처와 목록 응답 타입.",
+      "api-reference-streaming": "StreamEvent, StreamError, OpenStream·ScanSSE 같은 SSE 헬퍼, WatchIdle watchdog, DecodeFrame, 읽기 상한을 정리합니다.",
+      "api-reference-images": "ImageOptions와 ImageResult, 공급자별 이미지 엔드포인트와 출력 형식, ImagePixelSize와 DataURI.",
+      "api-reference-audio": "STT·TTS 옵션 타입과 결과 타입, 공급자별 오디오 엔드포인트, PCMRate와 WrapPCM16 헬퍼를 보여 줍니다.",
+      "api-reference-oauth": "Copilot, Codex, Grok OAuth 패키지의 Load, Login, LoginWithCallback, LoginWithDeviceCode, Submit, EnsureFresh를 정리합니다.",
+      "api-reference-helpers": "NewHTTPClient, NewStreamHTTPClient, 타임아웃과 만료 상수, SupportTemperature, ResponsesAPI, VoiceReply, 세션 헬퍼를 정리합니다.",
+      "api-reference-removed": "v0.3.0 이후 제거된 go-llm-router의 내보낸 심볼과 이를 제거한 릴리스, 각각의 대체 항목을 정리한 목록입니다.",
+      "core-concepts-decisions": "router.NewDecision으로 TypeSafe 또는 OpenRouter에 noul, choice, score 질문을 보내고 확률 가중 답변을 읽는 방법.",
+      "api-reference-decisions": "DecisionAgent, DecisionQuestion, DecisionResult 타입, DecisionBody와 DecisionResponse 헬퍼, HTTPErrorLabel, core/api_key/typesafe 패키지.",
+      "updates": "go-llm-router 문서에서 최근 업데이트 날짜에 추가되거나 수정된 페이지를 최신순으로 보여 줍니다."
     }
   },
   "keywords": {
@@ -199,6 +351,12 @@
       "core-concepts-decisions": "決策問答, TypeSafe, OpenRouter, DecisionAgent",
       "api-reference-decisions": "DecisionAgent, DecisionResult, HTTPErrorLabel, core/api_key/typesafe",
       "agenvoy": "Agenvoy, Agenvoy LLM 供應商, AI agent, go-llm-router 應用"
+    },
+    "ja": {
+      "home": "go-llm-router, Agenvoy, Claude Code, AI API, Gemini API, Claude API, OpenAI API, OpenRouter, DeepSeek API, LLM, Go言語, golang"
+    },
+    "ko": {
+      "home": "go-llm-router, Agenvoy, Claude Code, 클로드 코드, AI API, Gemini API, 제미나이 API, Claude API, 클로드 API, OpenAI API, OpenRouter, LLM, golang"
     }
   },
   "brand_keywords": [
@@ -208,6 +366,8 @@
     "id": "https://pardn.io/#pardnchiu",
     "name": "Pardn Chiu",
     "name_zh": "邱敬幃",
+    "name_ja": "邱敬幃",
+    "name_ko": "",
     "alt_names": [
       "邱敬幃",
       "Chiu Ching-Wei",
@@ -226,6 +386,8 @@
     "url": "https://pardn.io/",
     "name": "Pardn Co., Ltd",
     "name_zh": "帕登國際有限公司",
+    "name_ja": "帕登國際有限公司",
+    "name_ko": "",
     "same_as": [
       "https://github.com/pardnio"
     ]
@@ -236,7 +398,9 @@
       "name": "Agenvoy",
       "url": {
         "en": "https://agenvoy.com/",
-        "zh": "https://agenvoy.com/zh/"
+        "zh": "https://agenvoy.com/zh/",
+        "ja": "https://agenvoy.com/ja/",
+        "ko": "https://agenvoy.com/ko/"
       }
     }
   ],
