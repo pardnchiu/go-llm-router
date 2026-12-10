@@ -64,15 +64,9 @@ func splitContent(raw json.RawMessage) (text, reasoning string) {
 }
 
 func (a *Agent) buildBody(messages []llmrouter.Message, tools []llmrouter.Tool, reasoning llmrouter.Reasoning) map[string]any {
-	cleaned := make([]llmrouter.Message, len(messages))
-	copy(cleaned, messages)
-	for i := range cleaned {
-		cleaned[i].ReasoningContent = ""
-	}
-
 	body := map[string]any{
 		"model":       a.model,
-		"messages":    cleaned,
+		"messages":    llmrouter.StripReasoning(messages),
 		"temperature": 0.2,
 		"tools":       tools,
 	}

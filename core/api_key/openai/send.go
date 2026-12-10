@@ -66,7 +66,7 @@ func (a *Agent) buildResponsesBody(ctx context.Context, messages []llmrouter.Mes
 func (a *Agent) buildChatBody(ctx context.Context, messages []llmrouter.Message, tools []llmrouter.Tool, reasoning llmrouter.Reasoning, fast bool) map[string]any {
 	body := map[string]any{
 		"model":    a.model,
-		"messages": messages,
+		"messages": llmrouter.StripReasoning(messages),
 		"tools":    tools,
 	}
 	if llmrouter.SupportTemperature("openai", a.model) {

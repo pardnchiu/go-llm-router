@@ -25,7 +25,7 @@ func (a *Agent) headers() map[string]string {
 func (a *Agent) buildBody(messages []llmrouter.Message, tools []llmrouter.Tool) map[string]any {
 	return map[string]any{
 		"model":       a.model,
-		"messages":    messages,
+		"messages":    llmrouter.StripReasoning(messages),
 		"temperature": 0.2,
 		"tools":       tools,
 	}
