@@ -148,6 +148,15 @@ type Message struct {
 	ToolCallID       string     `json:"tool_call_id,omitempty"`
 }
 
+func StripReasoning(messages []Message) []Message {
+	out := make([]Message, len(messages))
+	for i, m := range messages {
+		m.ReasoningContent = ""
+		out[i] = m
+	}
+	return out
+}
+
 type ContentPart struct {
 	Type     string    `json:"type"`
 	Text     string    `json:"text,omitempty"`

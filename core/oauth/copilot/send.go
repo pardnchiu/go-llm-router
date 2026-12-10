@@ -59,7 +59,7 @@ func (a *Agent) buildResponsesBody(messages []llmrouter.Message, tools []llmrout
 func (a *Agent) buildChatBody(messages []llmrouter.Message, tools []llmrouter.Tool, reasoning llmrouter.Reasoning) map[string]any {
 	body := map[string]any{
 		"model":    a.model,
-		"messages": messages,
+		"messages": llmrouter.StripReasoning(messages),
 		"tools":    tools,
 	}
 	if llmrouter.SupportTemperature("copilot", a.model) {

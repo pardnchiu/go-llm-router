@@ -13,7 +13,7 @@ const (
 	chatAPI = "https://api.deepseek.com/v1/chat/completions"
 )
 
-func (a *Agent) buildBody(messages []llmrouter.Message, tools []llmrouter.Tool) map[string]any {
+func (a *Agent) buildBody(messages []llmrouter.Message, tools []llmrouter.Tool, reasoning llmrouter.Reasoning) map[string]any {
 	var merged []llmrouter.Message
 	var systemParts []string
 	for _, m := range messages {
@@ -36,9 +36,10 @@ func (a *Agent) buildBody(messages []llmrouter.Message, tools []llmrouter.Tool) 
 	}
 
 	body := map[string]any{
-		"model":    a.model,
-		"messages": merged,
-		"tools":    tools,
+		"model":            a.model,
+		"messages":         merged,
+		"tools":            tools,
+		"reasoning_effort": a.effort(reasoning),
 	}
 	if llmrouter.SupportTemperature("deepseek", a.model) {
 		body["temperature"] = 0.2
@@ -54,7 +55,7 @@ func (a *Agent) headers() map[string]string {
 }
 
 func (a *Agent) Send(ctx context.Context, messages []llmrouter.Message, tools []llmrouter.Tool, reasoning llmrouter.Reasoning, mode llmrouter.Mode) (*llmrouter.Output, int, error) {
-	result, code, err := go_pkg_http.POST[llmrouter.Output](ctx, a.httpClient, chatAPI, a.headers(), a.buildBody(messages, tools), "json")
+	result, code, err := go_pkg_http.POST[llmrouter.Output](ctx, a.httpClient, chatAPI, a.headers(), a.buildBody(messages, tools, reasoning), "json")
 	if err != nil {
 		return nil, code, err
 	}

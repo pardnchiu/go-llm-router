@@ -32,7 +32,7 @@ func (a *Agent) buildBody(messages []llmrouter.Message, tools []llmrouter.Tool, 
 
 	body := map[string]any{
 		"model":       a.model,
-		"messages":    merged,
+		"messages":    llmrouter.StripReasoning(merged),
 		"temperature": 0.2,
 		"tools":       tools,
 	}
