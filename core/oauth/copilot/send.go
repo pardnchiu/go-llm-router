@@ -63,7 +63,7 @@ func (a *Agent) buildChatBody(messages []llmrouter.Message, tools []llmrouter.To
 		"tools":    tools,
 	}
 	if llmrouter.SupportTemperature("copilot", a.model) {
-		body["temperature"] = 0.2
+		body["temperature"] = llmrouter.TEMPERATURE_LOW
 	}
 	if effort, ok := a.effort(reasoning); ok {
 		body["reasoning_effort"] = effort

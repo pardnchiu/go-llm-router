@@ -70,7 +70,7 @@ func (a *Agent) buildChatBody(ctx context.Context, messages []llmrouter.Message,
 		"tools":    tools,
 	}
 	if llmrouter.SupportTemperature("openai", a.model) {
-		body["temperature"] = 0.2
+		body["temperature"] = llmrouter.TEMPERATURE_LOW
 	}
 	if effort, ok := a.effort(reasoning); ok {
 		body["reasoning_effort"] = effort

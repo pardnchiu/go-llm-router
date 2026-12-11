@@ -42,7 +42,7 @@ func (a *Agent) buildBody(messages []llmrouter.Message, tools []llmrouter.Tool, 
 		"reasoning_effort": a.effort(reasoning),
 	}
 	if llmrouter.SupportTemperature("deepseek", a.model) {
-		body["temperature"] = 0.2
+		body["temperature"] = llmrouter.TEMPERATURE_LOW
 	}
 	return body
 }
