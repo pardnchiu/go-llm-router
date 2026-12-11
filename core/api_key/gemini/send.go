@@ -43,7 +43,11 @@ func (a *Agent) buildRequest(ctx context.Context, messages []llmrouter.Message, 
 	newTools := a.convertToTools(tools)
 
 	cachedName, sendMessages := a.applyCache(ctx, systemPrompt, newMessages, newTools)
-	return a.generateRequestBody(sendMessages, systemPrompt, newTools, cachedName, reasoning)
+	body := a.generateRequestBody(sendMessages, systemPrompt, newTools, cachedName, reasoning)
+	if cfg, ok := body["generationConfig"].(map[string]any); ok {
+		llmrouter.ApplyTemperature(ctx, cfg)
+	}
+	return body
 }
 
 func (a *Agent) Send(ctx context.Context, messages []llmrouter.Message, tools []llmrouter.Tool, reasoning llmrouter.Reasoning, mode llmrouter.Mode) (*llmrouter.Output, int, error) {

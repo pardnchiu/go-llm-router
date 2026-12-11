@@ -55,7 +55,9 @@ func (a *Agent) headers() map[string]string {
 
 func (a *Agent) Send(ctx context.Context, messages []llmrouter.Message, tools []llmrouter.Tool, reasoning llmrouter.Reasoning, mode llmrouter.Mode) (*llmrouter.Output, int, error) {
 	fast := mode == llmrouter.ModeFast && llmrouter.SupportFast("openrouter", a.model)
-	result, code, err := go_pkg_http.POST[orOutput](ctx, a.httpClient, chatAPI, a.headers(), a.buildBody(messages, tools, reasoning, fast), "json")
+	body := a.buildBody(messages, tools, reasoning, fast)
+	llmrouter.ApplyTemperature(ctx, body)
+	result, code, err := go_pkg_http.POST[orOutput](ctx, a.httpClient, chatAPI, a.headers(), body, "json")
 	if err != nil {
 		return nil, code, err
 	}

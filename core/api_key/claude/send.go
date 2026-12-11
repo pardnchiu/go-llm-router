@@ -79,6 +79,7 @@ func (a *Agent) headers(fast bool) map[string]string {
 
 func (a *Agent) Send(ctx context.Context, messages []llmrouter.Message, tools []llmrouter.Tool, reasoning llmrouter.Reasoning, mode llmrouter.Mode) (*llmrouter.Output, int, error) {
 	requestBody := a.buildRequestBody(messages, tools, reasoning)
+	llmrouter.ApplyTemperature(ctx, requestBody)
 	fast := a.applyMode(requestBody, mode)
 
 	result, code, err := go_pkg_http.POST[Output](ctx, a.httpClient, messagesAPI, a.headers(fast), requestBody, "json")
