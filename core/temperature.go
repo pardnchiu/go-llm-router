@@ -7,7 +7,14 @@ type Temperature int
 const (
 	TemperatureNone Temperature = iota
 	TemperatureLow
+	TemperatureMedium
 	TemperatureHigh
+)
+
+const (
+	TEMPERATURE_LOW    = 0.3
+	TEMPERATURE_MEDIUM = 0.7
+	TEMPERATURE_HIGH   = 0.9
 )
 
 type temperatureKey struct{}
@@ -31,8 +38,10 @@ func ApplyTemperature(ctx context.Context, body map[string]any) {
 	case TemperatureNone:
 		delete(body, "temperature")
 	case TemperatureLow:
-		body["temperature"] = 0.2
+		body["temperature"] = TEMPERATURE_LOW
+	case TemperatureMedium:
+		body["temperature"] = TEMPERATURE_MEDIUM
 	case TemperatureHigh:
-		body["temperature"] = 0.5
+		body["temperature"] = TEMPERATURE_HIGH
 	}
 }

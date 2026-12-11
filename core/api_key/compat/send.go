@@ -26,7 +26,7 @@ func (a *Agent) buildBody(messages []llmrouter.Message, tools []llmrouter.Tool) 
 	return map[string]any{
 		"model":       a.model,
 		"messages":    llmrouter.StripReasoning(messages),
-		"temperature": 0.2,
+		"temperature": llmrouter.TEMPERATURE_LOW,
 		"tools":       tools,
 	}
 }

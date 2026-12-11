@@ -59,7 +59,7 @@ func (a *Agent) applyReasoning(body map[string]any, reasoning llmrouter.Reasonin
 	if level == llmrouter.ReasoningNone {
 		switch {
 		case mode == modeBudget:
-			body["temperature"] = 0.2
+			body["temperature"] = llmrouter.TEMPERATURE_LOW
 		case strings.Contains(a.model, "fable"), strings.Contains(a.model, "mythos"):
 		case strings.Contains(a.model, "sonnet-5"):
 			body["thinking"] = map[string]any{"type": "between_tools"}

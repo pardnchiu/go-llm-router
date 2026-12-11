@@ -71,7 +71,7 @@ func (a *Agent) applyReasoning(generationConfig map[string]any, reasoning llmrou
 			"includeThoughts": true,
 		}
 	case modeBudget:
-		generationConfig["temperature"] = 0.2
+		generationConfig["temperature"] = llmrouter.TEMPERATURE_LOW
 		budget := thinkingBudget(a.model, level)
 		thinking := map[string]any{"thinkingBudget": budget}
 		if budget > 0 {
@@ -79,6 +79,6 @@ func (a *Agent) applyReasoning(generationConfig map[string]any, reasoning llmrou
 		}
 		generationConfig["thinkingConfig"] = thinking
 	default:
-		generationConfig["temperature"] = 0.2
+		generationConfig["temperature"] = llmrouter.TEMPERATURE_LOW
 	}
 }
