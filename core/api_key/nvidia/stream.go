@@ -10,6 +10,7 @@ const label = "nvidia"
 
 func (a *Agent) SendStream(ctx context.Context, messages []llmrouter.Message, tools []llmrouter.Tool, reasoning llmrouter.Reasoning, mode llmrouter.Mode) (<-chan llmrouter.StreamEvent, error) {
 	body := a.buildBody(messages, tools, reasoning)
+	llmrouter.ApplyTemperature(ctx, body)
 	body["stream"] = true
 	body["stream_options"] = map[string]any{"include_usage": true}
 

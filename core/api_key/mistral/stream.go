@@ -34,6 +34,7 @@ type streamChunk struct {
 
 func (a *Agent) SendStream(ctx context.Context, messages []llmrouter.Message, tools []llmrouter.Tool, reasoning llmrouter.Reasoning, mode llmrouter.Mode) (<-chan llmrouter.StreamEvent, error) {
 	body := a.buildBody(messages, tools, reasoning)
+	llmrouter.ApplyTemperature(ctx, body)
 	body["stream"] = true
 	resp, err := llmrouter.OpenStream(ctx, a.httpClient, chatAPI, a.headers(), body, label)
 	if err != nil {

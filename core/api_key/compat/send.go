@@ -32,7 +32,9 @@ func (a *Agent) buildBody(messages []llmrouter.Message, tools []llmrouter.Tool) 
 }
 
 func (a *Agent) Send(ctx context.Context, messages []llmrouter.Message, tools []llmrouter.Tool, reasoning llmrouter.Reasoning, mode llmrouter.Mode) (*llmrouter.Output, int, error) {
-	result, code, err := go_pkg_http.POST[llmrouter.Output](ctx, a.httpClient, a.chatAPI(), a.headers(), a.buildBody(messages, tools), "json")
+	body := a.buildBody(messages, tools)
+	llmrouter.ApplyTemperature(ctx, body)
+	result, code, err := go_pkg_http.POST[llmrouter.Output](ctx, a.httpClient, a.chatAPI(), a.headers(), body, "json")
 	if err != nil {
 		return nil, code, err
 	}

@@ -26,6 +26,7 @@ func (a *Agent) SendStream(ctx context.Context, messages []llmrouter.Message, to
 	}
 
 	body := a.buildChatBody(messages, tools, reasoning)
+	llmrouter.ApplyTemperature(ctx, body)
 	body["stream"] = true
 	body["stream_options"] = map[string]any{"include_usage": true}
 

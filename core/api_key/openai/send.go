@@ -103,7 +103,9 @@ func (a *Agent) Send(ctx context.Context, messages []llmrouter.Message, tools []
 		return &out, code, nil
 	}
 
-	result, code, err := go_pkg_http.POST[llmrouter.Output](ctx, a.httpClient, chatAPI, a.headers(), a.buildChatBody(ctx, messages, tools, reasoning, fast), "json")
+	body := a.buildChatBody(ctx, messages, tools, reasoning, fast)
+	llmrouter.ApplyTemperature(ctx, body)
+	result, code, err := go_pkg_http.POST[llmrouter.Output](ctx, a.httpClient, chatAPI, a.headers(), body, "json")
 	if err != nil {
 		return nil, code, err
 	}
