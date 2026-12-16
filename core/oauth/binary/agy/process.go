@@ -253,6 +253,9 @@ func (p *process) start(model, effort string, withTools bool, conversationID str
 		args = append(args, "--effort", effort)
 	}
 	if conversationID != "" {
+		if !conversationIDPattern.MatchString(conversationID) {
+			return fmt.Errorf("[Invalid] agy: conversation id: %q", conversationID)
+		}
 		args = append(args, "--conversation", conversationID)
 	}
 
@@ -318,6 +321,9 @@ func (p *process) close() {
 }
 
 func clean(id string) {
+	if !conversationIDPattern.MatchString(id) {
+		return
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), llmrouter.TimeoutHTTPShort)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, "agy", "conversations", "clean", "--yes", id)
@@ -329,9 +335,6 @@ func clean(id string) {
 			slog.String("output", go_pkg_utils.TruncateString(strings.TrimSpace(string(raw)), 200)))
 	}
 
-	if !conversationIDPattern.MatchString(id) {
-		return
-	}
 	home, err := os.UserHomeDir()
 	if err != nil {
 		slog.Debug("[Internal] os: UserHomeDir", slog.String("error", err.Error()))

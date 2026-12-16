@@ -135,8 +135,12 @@ func (a *Agent) Speak(ctx context.Context, text string, opts llmrouter.TTSOption
 			if err != nil {
 				return nil, fmt.Errorf("base64.Decode: %w", err)
 			}
+			wav, err := llmrouter.WrapPCM16(pcm, llmrouter.PCMRate(part.InlineData.MimeType))
+			if err != nil {
+				return nil, err
+			}
 			return &llmrouter.TTSResult{
-				Audio:    llmrouter.WrapPCM16(pcm, llmrouter.PCMRate(part.InlineData.MimeType)),
+				Audio:    wav,
 				MimeType: "audio/wav",
 			}, nil
 		}
