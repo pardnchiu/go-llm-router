@@ -16,7 +16,11 @@ const (
 func (a *Agent) SendStream(ctx context.Context, messages []llmrouter.Message, tools []llmrouter.Tool, reasoning llmrouter.Reasoning, _ llmrouter.Mode) (<-chan llmrouter.StreamEvent, error) {
 	apiURL := fmt.Sprintf("%s%s:streamGenerateContent?alt=sse", baseAPI, a.model)
 
-	resp, err := llmrouter.OpenStream(ctx, a.httpClient, apiURL, a.headers(), a.buildRequest(ctx, messages, tools, reasoning), label)
+	body, err := a.buildRequest(ctx, messages, tools, reasoning)
+	if err != nil {
+		return nil, err
+	}
+	resp, err := llmrouter.OpenStream(ctx, a.httpClient, apiURL, a.headers(), body, label)
 	if err != nil {
 		return nil, err
 	}

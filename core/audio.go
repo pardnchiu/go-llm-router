@@ -3,6 +3,8 @@ package llmrouter
 import (
 	"context"
 	"encoding/binary"
+	"fmt"
+	"math"
 	"strconv"
 	"strings"
 )
@@ -48,8 +50,14 @@ func PCMRate(mime string) int {
 	return 24000
 }
 
-func WrapPCM16(pcm []byte, rate int) []byte {
+func WrapPCM16(pcm []byte, rate int) ([]byte, error) {
 	const channels, bits = 1, 16
+	if rate <= 0 || rate > math.MaxUint32/(channels*bits/8) {
+		return nil, fmt.Errorf("[Invalid] WrapPCM16: rate %d out of range", rate)
+	}
+	if len(pcm) > math.MaxUint32-36 {
+		return nil, fmt.Errorf("[Limit] WrapPCM16: pcm %d bytes exceeds WAV size limit", len(pcm))
+	}
 	byteRate := rate * channels * bits / 8
 
 	header := make([]byte, 44)
@@ -66,5 +74,5 @@ func WrapPCM16(pcm []byte, rate int) []byte {
 	copy(header[36:], "data")
 	binary.LittleEndian.PutUint32(header[40:], uint32(len(pcm)))
 
-	return append(header, pcm...)
+	return append(header, pcm...), nil
 }

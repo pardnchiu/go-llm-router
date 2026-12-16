@@ -21,7 +21,7 @@ func (a *Agent) headers() map[string]string {
 	}
 }
 
-func (a *Agent) buildRequest(ctx context.Context, messages []llmrouter.Message, tools []llmrouter.Tool, reasoning llmrouter.Reasoning) map[string]any {
+func (a *Agent) buildRequest(ctx context.Context, messages []llmrouter.Message, tools []llmrouter.Tool, reasoning llmrouter.Reasoning) (map[string]any, error) {
 	messages = rewriteSyntheticActivations(messages)
 
 	var systemParts []string
@@ -35,25 +35,35 @@ func (a *Agent) buildRequest(ctx context.Context, messages []llmrouter.Message, 
 			continue
 		}
 
-		message := a.convertToContent(msg)
+		message, err := a.convertToContent(msg)
+		if err != nil {
+			return nil, err
+		}
 		newMessages = append(newMessages, message)
 	}
 
 	systemPrompt := strings.Join(systemParts, "\n\n")
-	newTools := a.convertToTools(tools)
+	newTools, err := a.convertToTools(tools)
+	if err != nil {
+		return nil, err
+	}
 
 	cachedName, sendMessages := a.applyCache(ctx, systemPrompt, newMessages, newTools)
 	body := a.generateRequestBody(sendMessages, systemPrompt, newTools, cachedName, reasoning)
 	if cfg, ok := body["generationConfig"].(map[string]any); ok {
 		llmrouter.ApplyTemperature(ctx, cfg)
 	}
-	return body
+	return body, nil
 }
 
 func (a *Agent) Send(ctx context.Context, messages []llmrouter.Message, tools []llmrouter.Tool, reasoning llmrouter.Reasoning, mode llmrouter.Mode) (*llmrouter.Output, int, error) {
 	apiURL := fmt.Sprintf("%s%s:generateContent", baseAPI, a.model)
 
-	result, code, err := go_pkg_http.POST[Output](ctx, a.httpClient, apiURL, a.headers(), a.buildRequest(ctx, messages, tools, reasoning), "json")
+	body, err := a.buildRequest(ctx, messages, tools, reasoning)
+	if err != nil {
+		return nil, 0, err
+	}
+	result, code, err := go_pkg_http.POST[Output](ctx, a.httpClient, apiURL, a.headers(), body, "json")
 	if err != nil {
 		return nil, code, err
 	}
@@ -89,7 +99,7 @@ func rewriteSyntheticActivations(messages []llmrouter.Message) []llmrouter.Messa
 	return out
 }
 
-func (a *Agent) convertToContent(message llmrouter.Message) Content {
+func (a *Agent) convertToContent(message llmrouter.Message) (Content, error) {
 	content := Content{}
 	if message.ToolCallID != "" {
 		content.Role = "user"
@@ -121,7 +131,7 @@ func (a *Agent) convertToContent(message llmrouter.Message) Content {
 				}
 			}
 		}
-		return content
+		return content, nil
 	}
 
 	role := message.Role
@@ -137,7 +147,11 @@ func (a *Agent) convertToContent(message llmrouter.Message) Content {
 	if len(message.ToolCalls) > 0 {
 		for _, tool := range message.ToolCalls {
 			var args map[string]any
-			json.Unmarshal([]byte(tool.Function.Arguments), &args)
+			if tool.Function.Arguments != "" {
+				if err := json.Unmarshal([]byte(tool.Function.Arguments), &args); err != nil {
+					return Content{}, fmt.Errorf("[Invalid] gemini: tool call %q arguments: %w", tool.Function.Name, err)
+				}
+			}
 			content.Parts = append(content.Parts, Part{
 				ThoughtSignature: tool.ThoughtSignature,
 				FunctionCall: &FunctionCall{
@@ -146,7 +160,7 @@ func (a *Agent) convertToContent(message llmrouter.Message) Content {
 				},
 			})
 		}
-		return content
+		return content, nil
 	}
 
 	switch v := message.Content.(type) {
@@ -176,14 +190,18 @@ func (a *Agent) convertToContent(message llmrouter.Message) Content {
 		}
 	}
 
-	return content
+	return content, nil
 }
 
-func (a *Agent) convertToTools(tools []llmrouter.Tool) []map[string]any {
+func (a *Agent) convertToTools(tools []llmrouter.Tool) ([]map[string]any, error) {
 	newTools := make([]map[string]any, len(tools))
 	for i, tool := range tools {
 		var params map[string]any
-		json.Unmarshal(tool.Function.Parameters, &params)
+		if len(tool.Function.Parameters) > 0 {
+			if err := json.Unmarshal(tool.Function.Parameters, &params); err != nil {
+				return nil, fmt.Errorf("[Invalid] gemini: tool %q parameters: %w", tool.Function.Name, err)
+			}
+		}
 
 		newTools[i] = map[string]any{
 			"name":                 tool.Function.Name,
@@ -191,7 +209,7 @@ func (a *Agent) convertToTools(tools []llmrouter.Tool) []map[string]any {
 			"parametersJsonSchema": params,
 		}
 	}
-	return newTools
+	return newTools, nil
 }
 
 func (a *Agent) generateRequestBody(messages []Content, prompt string, newTools []map[string]any, cachedContent string, reasoning llmrouter.Reasoning) map[string]any {

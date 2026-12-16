@@ -7,6 +7,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"html"
 	"net"
 	"net/http"
 	"net/url"
@@ -130,7 +131,8 @@ func startCallbackServer(expectedState string, codeCh chan<- string, errCh chan<
 
 		if errParam := q.Get("error"); errParam != "" {
 			desc := q.Get("error_description")
-			fmt.Fprintf(w, "Authorization failed: %s: %s", errParam, desc)
+			w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+			fmt.Fprintf(w, "Authorization failed: %s: %s", html.EscapeString(errParam), html.EscapeString(desc))
 			errCh <- fmt.Errorf("%s: %s", errParam, desc)
 			return
 		}

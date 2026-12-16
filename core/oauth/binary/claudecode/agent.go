@@ -53,6 +53,7 @@ func (a *Agent) Name() string {
 func (a *Agent) Send(ctx context.Context, messages []llmrouter.Message, toolDefs []llmrouter.Tool, reasoning llmrouter.Reasoning, _ llmrouter.Mode) (*llmrouter.Output, int, error) {
 	effort := effortOf(reasoning)
 	system, rest := texttool.SplitSystem(messages)
+	tools := texttool.RenderTools(toolDefs, llmrouter.PreloadTools(ctx))
 	sessionID := llmrouter.SessionID(ctx)
 
 	if sessionID == "" {
@@ -61,7 +62,7 @@ func (a *Agent) Send(ctx context.Context, messages []llmrouter.Message, toolDefs
 			return nil, 0, err
 		}
 		defer p.stop()
-		return p.turn(ctx, renderInitial(system, toolDefs, rest))
+		return p.turn(ctx, renderInitial(system, tools, rest))
 	}
 
 	withTools := len(toolDefs) > 0
@@ -74,7 +75,6 @@ func (a *Agent) Send(ctx context.Context, messages []llmrouter.Message, toolDefs
 	defer p.mu.Unlock()
 
 	spec := texttool.SpecOf(system, effort)
-	tools := texttool.RenderTools(toolDefs)
 	list := texttool.Fingerprints(rest)
 	cacheTTL := cacheTTLOf(ctx)
 	path := statePath(a.stateDir, sessionID, slot)
@@ -100,7 +100,7 @@ func (a *Agent) Send(ctx context.Context, messages []llmrouter.Message, toolDefs
 		p.spec = spec
 		p.tools = tools
 		p.sent = nil
-		return renderInitial(system, toolDefs, rest), nil
+		return renderInitial(system, tools, rest), nil
 	}
 
 	reusable := p.spec == spec && (p.alive() || (persist && p.id != ""))

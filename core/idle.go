@@ -75,7 +75,7 @@ func (b *idleBody) probe() {
 	}
 	b.contentless = contentless
 	b.fired.Store(true)
-	b.ReadCloser.Close()
+	_ = b.ReadCloser.Close()
 }
 
 func (b *idleBody) Read(p []byte) (int, error) {
@@ -140,7 +140,7 @@ func TouchIdle(body io.Reader, deltas ...string) {
 	b.recent = b.recent[len(b.recent)-StreamRepeatWindow:]
 	b.repeated = repetitive(b.recent)
 	if b.repeated {
-		b.ReadCloser.Close()
+		_ = b.ReadCloser.Close()
 	}
 }
 

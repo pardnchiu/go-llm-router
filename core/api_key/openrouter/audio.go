@@ -122,7 +122,11 @@ func (a *Agent) Speak(ctx context.Context, text string, opts llmrouter.TTSOption
 	}
 	mime := resp.Header.Get("Content-Type")
 	if format == "pcm" {
-		return &llmrouter.TTSResult{Audio: llmrouter.WrapPCM16(audio, llmrouter.PCMRate(mime)), MimeType: "audio/wav"}, nil
+		wav, err := llmrouter.WrapPCM16(audio, llmrouter.PCMRate(mime))
+		if err != nil {
+			return nil, err
+		}
+		return &llmrouter.TTSResult{Audio: wav, MimeType: "audio/wav"}, nil
 	}
 	if mime == "" {
 		mime = defaultAudioMime
