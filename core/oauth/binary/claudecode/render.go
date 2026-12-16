@@ -54,9 +54,9 @@ func imageSource(url string) map[string]any {
 	return nil
 }
 
-func renderInitial(system string, toolDefs []llmrouter.Tool, messages []llmrouter.Message) []map[string]any {
+func renderInitial(system string, tools string, messages []llmrouter.Message) []map[string]any {
 	w := &blockWriter{}
-	texttool.WriteInitial(w, system, toolDefs, messages)
+	texttool.WriteInitial(w, system, tools, messages)
 	return w.blocks()
 }
 

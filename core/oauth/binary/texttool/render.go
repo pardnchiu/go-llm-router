@@ -33,22 +33,23 @@ func SpecOf(system, effort string) string {
 	return hex.EncodeToString(sum[:])
 }
 
-func RenderTools(toolDefs []llmrouter.Tool) string {
+func RenderTools(toolDefs []llmrouter.Tool, preload []string) string {
 	if len(toolDefs) == 0 {
 		return ""
 	}
 	names := make([]string, 0, len(toolDefs))
-	finder := ""
+	schemas := []string{}
 	for _, t := range toolDefs {
-		names = append(names, t.Function.Name)
-		if t.Function.Name == "find_tools" {
+		name := t.Function.Name
+		names = append(names, name)
+		if name == "find_tools" || slices.Contains(preload, name) {
 			raw, _ := json.Marshal(t.Function)
-			finder = string(raw)
+			schemas = append(schemas, name+": "+string(raw))
 		}
 	}
 	text := "<tools>\nnames: " + strings.Join(names, ", ")
-	if finder != "" {
-		text += "\nfind_tools: " + finder
+	for _, schema := range schemas {
+		text += "\n" + schema
 	}
 	return text + "\n</tools>"
 }
@@ -111,9 +112,9 @@ func AnswerText(content any) string {
 	return strings.TrimSpace(messagePrefixPattern.ReplaceAllString(ContentText(content), ""))
 }
 
-func WriteInitial(w Writer, system string, toolDefs []llmrouter.Tool, messages []llmrouter.Message) {
+func WriteInitial(w Writer, system string, tools string, messages []llmrouter.Message) {
 	w.WriteText(fmt.Sprintf("<system_prompt>\n%s\n</system_prompt>\n\n", system))
-	if tools := RenderTools(toolDefs); tools != "" {
+	if tools != "" {
 		w.WriteText(tools + "\n\n")
 	}
 	WriteMessages(w, messages, ToolNames(messages))

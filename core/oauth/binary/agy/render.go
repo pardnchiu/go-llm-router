@@ -19,9 +19,9 @@ func (w *textWriter) WriteImage(_ string) {
 	w.WriteString("[image omitted: agy accepts text input only]")
 }
 
-func renderInitial(system string, toolDefs []llmrouter.Tool, messages []llmrouter.Message) string {
+func renderInitial(system string, tools string, messages []llmrouter.Message) string {
 	w := &textWriter{}
-	texttool.WriteInitial(w, system, toolDefs, messages)
+	texttool.WriteInitial(w, system, tools, messages)
 	return w.String()
 }
 
