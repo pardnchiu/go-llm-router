@@ -9,7 +9,7 @@ Agent 介面之外的獨立輔助函式。
 | `NewHTTPClient` | `func() *http.Client` | 整體 timeout 為 `TimeoutHTTPLong`（15 分鐘） |
 | `NewStreamHTTPClient` | `func() *http.Client` | 整體 timeout 為 `TimeoutHTTPLong`，並在複製的 `http.DefaultTransport` 上設 `TimeoutHTTPShort`（15 秒）response header timeout；`codex`、`grok` / `xai` 與 Codex／Grok OAuth 請求使用 |
 | `SupportTemperature` | `func(providerName, model string) bool` | Claude、`gpt-5` 系列、`deepseek-reasoner`、Gemini preview 不接受 |
-| `ResponsesAPI` | `func(providerName, model string) bool` | 決定走 Responses 或 Chat Completions；`copilot` 僅在模型的 `supported_endpoints` 未列 `/responses` 與 `/chat/completions` 時採用 |
+| `ResponsesAPI` | `func(providerName, model string) bool` | 決定走 Responses 或 Chat Completions；`openai` 走 Responses 時，system 訊息以開頭的 `developer` input 項目送出；`copilot` 僅在模型的 `supported_endpoints` 未列 `/responses` 與 `/chat/completions` 時採用 |
 | `summary.VoiceReply`（`core/api_key/gemini/summary`） | `func(ctx context.Context, text string) (string, error)` | 超過 320 字元時以 Gemini 壓成可朗讀版本 |
 
 ## 時間常數
@@ -33,6 +33,24 @@ Agent 介面之外的獨立輔助函式。
 | `WithCacheTTL` | `func(ctx context.Context, ttl string) context.Context` | 附加去除空白後的 prompt 快取 TTL（如 `"1h"`）；值為空時原樣回傳 `ctx` |
 | `CacheTTL` | `func(ctx context.Context) string` | 已附加的 TTL，沒有則回 `""` |
 
+## Temperature
+
+| 符號 | 簽名 | 說明 |
+|---|---|---|
+| `Temperature` | `int` | `TemperatureNone`、`TemperatureLow`、`TemperatureMedium`、`TemperatureHigh` |
+| `WithTemperature` | `func(ctx context.Context, t Temperature) context.Context` | 為該次請求掛上 temperature 覆寫 |
+| `ApplyTemperature` | `func(ctx context.Context, body map[string]any)` | 依 context 改寫或移除 `body["temperature"]`；body 沒有 `temperature` 時不動作 |
+| `TEMPERATURE_LOW` / `TEMPERATURE_MEDIUM` / `TEMPERATURE_HIGH` | `const` | 0.3（供應商預設）／0.7／0.9 |
+
+## 請求輔助函式
+
+| 符號 | 簽名 | 說明 |
+|---|---|---|
+| `WithPreloadTools` | `func(ctx context.Context, names []string) context.Context` | `claude-code` 與 `agy` 預先內嵌 schema 的工具名稱；空清單回傳原 `ctx` |
+| `PreloadTools` | `func(ctx context.Context) []string` | 已掛上的名稱，沒有則為 `nil` |
+| `StripReasoning` | `func(messages []Message) []Message` | 複製 `messages` 並清空 `ReasoningContent`；OpenAI 相容供應商與 `copilot` 送出前套用 |
+
 ## 相關頁面
 
 - [對話快取鍵](/zh/core-concepts-sessions)：哪些供應商使用此鍵與 TTL
+- [覆寫 Temperature](/zh/core-concepts-temperature)：哪些供應商會送 `temperature`

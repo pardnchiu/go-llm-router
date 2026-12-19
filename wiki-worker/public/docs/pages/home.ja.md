@@ -31,6 +31,7 @@
 - **文字列ルーティングファクトリー** — `provider@model` という名前から Agent を解決します。未知のプレフィックスは OpenAI 互換エンドポイントへフォールバックし、名前付きインスタンスになります。
 - **推論レベルの正規化** — `none` から `max` までの 6 段階を Claude の thinking、Gemini の budget、OpenAI の effort に対応付け、各モデルの範囲内に収めます。
 - **使用量フィールドの吸収** — `prompt_tokens` / `input_tokens` とあらゆるキャッシュ系フィールドを、単一の Input / Output / Cache 形式にまとめます。
+- **リクエスト単位の上書き** — temperature のプリセットと CLI プロバイダー向けのツールスキーマ事前読み込みは `context` に載るため、1 つの Agent であらゆる形のリクエストに対応できます。
 - **マルチモーダルと OAuth の拡張** — Copilot / Codex / Grok の OAuth フローを内蔵し、ローカルでログイン済みのバイナリを介して動く Claude Code と Antigravity CLI のプロバイダー、さらに画像生成・音声認識（speech-to-text）・音声合成（text-to-speech）の Agent を備えています。
 - **Grok のライブ X 検索** — 関数ツールを含む Grok リクエストには xAI のサーバー側 `x_search` も付与されるため、モデルは回答前に最新の X の投稿、ユーザー、スレッドを読み取れます。
 - **型付きの判定** — テキストに対して yes/no、選択式、スコアの質問を投げ、1 つの `DecisionAgent` を通じて TypeSafe または OpenRouter から確率で重み付けされた回答を得られます。
@@ -63,7 +64,7 @@ graph TB
 アイデアがあれば気軽に [issue を作成](https://github.com/pardnchiu/go-llm-router/issues/new)してください。
 
 <a href="https://github.com/pardnchiu/go-llm-router/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=pardnchiu/go-llm-router&cache_bust=2026-12-06" alt="go-llm-router contributors" />
+  <img src="https://contrib.rocks/image?repo=pardnchiu/go-llm-router&cache_bust=2026-12-16" alt="go-llm-router contributors" />
 </a>
 
 ***

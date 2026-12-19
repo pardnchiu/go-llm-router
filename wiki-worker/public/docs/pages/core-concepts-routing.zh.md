@@ -45,3 +45,4 @@ agent, err := router.New(router.Config{
 
 - [供應商憑證](/zh/configuration)：各前綴需要的欄位
 - [自訂端點](/zh/configuration-endpoints)：compat 與 Cloudflare 設定
+- [429／逾時備援](/zh/getting-started#遇到-429-或逾時改用下一家供應商)：某家限流或過慢時改試下一個 `provider@model`

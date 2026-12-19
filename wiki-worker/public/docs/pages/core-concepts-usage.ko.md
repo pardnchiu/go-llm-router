@@ -23,6 +23,10 @@ type Usage struct {
 
 CLI 기반 공급자는 HTTP 본문 대신 CLI의 stream-JSON 출력에서 사용량을 읽습니다. `claude-code`는 `result` 줄의 `input_tokens`, `output_tokens`, `cache_read_input_tokens`, `cache_creation_input_tokens`를 네 필드 모두에 매핑합니다. `agy`는 `result`의 사용량이 대화 전체의 누적값이므로, 해당 턴에서 상태가 `DONE`인 모든 `step_update` 이벤트의 단계별 사용량을 합산합니다. `Input`, `Output`(thinking 포함), `CacheRead`를 채우며 `CacheCreate`는 `0`으로 남습니다.
 
+## 추론 토큰
+
+Gemini는 thinking 토큰을 `thoughtsTokenCount`로 따로 보고하며, `Send`와 `SendStream` 모두에서 `candidatesTokenCount`와 함께 `Output`에 더해집니다.
+
 ## 관련 문서
 
 - [잔액과 할당량](/ko/configuration-quota): 계정 수준의 남은 크레딧

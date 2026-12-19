@@ -141,6 +141,21 @@
   },
   {
     "package": "core",
+    "name": "TEMPERATURE_LOW",
+    "kind": "const-or-var"
+  },
+  {
+    "package": "core",
+    "name": "TEMPERATURE_MEDIUM",
+    "kind": "const-or-var"
+  },
+  {
+    "package": "core",
+    "name": "TEMPERATURE_HIGH",
+    "kind": "const-or-var"
+  },
+  {
+    "package": "core",
     "name": "TimeoutWait",
     "kind": "const-or-var"
   },
@@ -178,6 +193,11 @@
     "package": "core",
     "name": "ErrStreamUnsupported",
     "kind": "var"
+  },
+  {
+    "package": "core",
+    "name": "ApplyTemperature",
+    "kind": "func"
   },
   {
     "package": "core",
@@ -252,6 +272,11 @@
   {
     "package": "core",
     "name": "PCMRate",
+    "kind": "func"
+  },
+  {
+    "package": "core",
+    "name": "PreloadTools",
     "kind": "func"
   },
   {
@@ -336,7 +361,17 @@
   },
   {
     "package": "core",
+    "name": "WithPreloadTools",
+    "kind": "func"
+  },
+  {
+    "package": "core",
     "name": "WithSessionID",
+    "kind": "func"
+  },
+  {
+    "package": "core",
+    "name": "WithTemperature",
     "kind": "func"
   },
   {
@@ -463,6 +498,11 @@
     "package": "core",
     "name": "Message",
     "kind": "type"
+  },
+  {
+    "package": "core",
+    "name": "StripReasoning",
+    "kind": "func"
   },
   {
     "package": "core",
@@ -648,6 +688,31 @@
     "package": "core",
     "name": "TTSResult",
     "kind": "type"
+  },
+  {
+    "package": "core",
+    "name": "Temperature",
+    "kind": "type"
+  },
+  {
+    "package": "core",
+    "name": "TemperatureNone",
+    "kind": "const-or-var"
+  },
+  {
+    "package": "core",
+    "name": "TemperatureLow",
+    "kind": "const-or-var"
+  },
+  {
+    "package": "core",
+    "name": "TemperatureMedium",
+    "kind": "const-or-var"
+  },
+  {
+    "package": "core",
+    "name": "TemperatureHigh",
+    "kind": "const-or-var"
   },
   {
     "package": "core",

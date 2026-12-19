@@ -1,6 +1,6 @@
 # go-llm-router - Documentation
 
-Last updated: 2026-12-02
+Last updated: 2026-12-16
 
 > Back to [README](../README.md)
 
@@ -174,6 +174,26 @@ if llmrouter.SupportFast("claude", "claude-opus-5") {
 out, _, err := agent.Send(ctx, messages, nil, reasoning, mode)
 ```
 
+### Temperature override
+
+```go
+ctx = llmrouter.WithTemperature(ctx, llmrouter.TemperatureHigh) // None / Low / Medium / High
+
+out, _, err := agent.Send(ctx, messages, nil, llmrouter.ReasoningDefault, llmrouter.ModeDefault)
+```
+
+Wherever a provider sends `temperature`, it defaults to `TEMPERATURE_LOW` (0.3); `claude` sends it only for `-4-5` / `-4-1` at `none`, and `gemini` only on thinking-budget or non-thinking models. `WithTemperature` overrides that value with `TEMPERATURE_LOW` / `TEMPERATURE_MEDIUM` / `TEMPERATURE_HIGH` (0.3 / 0.7 / 0.9), and `TemperatureNone` drops the field. The override only touches requests that already carry `temperature`, so models that reject it (`SupportTemperature`) and providers without a temperature field (`codex`, `xai` / `grok`, `claude-code`, `agy`) are unaffected. It applies to `claude`, `compat`, `deepseek`, `gemini` (inside `generationConfig`), `mistral`, `nvidia`, `ollama-cloud`, `openai`, `openrouter`, and `copilot`, on both `Send` and `SendStream`.
+
+### Preloading tool schemas for CLI providers
+
+```go
+ctx = llmrouter.WithPreloadTools(ctx, []string{"read_file", "run_command"})
+
+out, _, err := agent.Send(ctx, messages, tools, llmrouter.ReasoningDefault, llmrouter.ModeDefault)
+```
+
+`claude-code` and `agy` render tools as text: the prompt lists every tool name and inlines only the `find_tools` schema, so the model looks up the rest on demand. `WithPreloadTools` inlines the schemas of the named tools as well, matching the up-front availability of API and OAuth providers. Names absent from the request's tools are ignored, and an empty list leaves `ctx` unchanged.
+
 ### Tool calls
 
 ```go
@@ -197,7 +217,7 @@ for _, call := range out.Choices[0].Message.ToolCalls {
 }
 ```
 
-Return tool results with `Role: "tool"` plus `ToolCallID`. Gemini's `ThoughtSignature` must be echoed back verbatim or the next turn is rejected.
+Return tool results with `Role: "tool"` plus `ToolCallID`. Gemini's `ThoughtSignature` must be echoed back verbatim or the next turn is rejected. Gemini returns `[Invalid] gemini: tool call ... arguments` / `tool ... parameters` before sending when `Arguments` or `Parameters` is malformed JSON; empty values are accepted.
 
 Both `xai` and `grok` append xAI's server-side `x_search` tool whenever the request already declares function tools and the model is a `grok-*` chat model (`grok.SupportsXSearch`; `imagine` models excluded); requests without tools send none. `x_search` runs on xAI's side: Grok searches X posts, users, and threads within the same request and answers from the results; search steps are dropped from `Output`, and xAI bills each search separately (one question can trigger many). There is no option to turn it off other than sending no tools.
 
@@ -454,7 +474,9 @@ Prefix strings are exported as `llmrouter.PROVIDER_*` constants, and `llmrouter.
 | `ClampReasoning` | `func(r, lo, hi Reasoning, provider, model string) Reasoning` | Emits a debug log whenever it clamps |
 | `OpenAIEffortRange` | `func(model string) (low, high Reasoning)` | Effort range per OpenAI model generation |
 
-`claude` ranges by model ID: `-4-5` / `-4-1` use a thinking budget up to `high` and send `none` as no thinking with `temperature` 0.2; `opus-5` starts at `low`, so `none` clamps to `low`; `sonnet-5` sends `none` as `thinking: {"type": "between_tools"}`; `fable` / `mythos` omit `thinking`; every other ID sends `thinking: {"type": "disabled"}`.
+`claude` ranges by model ID: `-4-5` / `-4-1` use a thinking budget up to `high` and send `none` as no thinking with `temperature` 0.3 (`TEMPERATURE_LOW`); `opus-5` starts at `low`, so `none` clamps to `low`; `sonnet-5` sends `none` as `thinking: {"type": "between_tools"}`; `fable` / `mythos` omit `thinking`; every other ID sends `thinking: {"type": "disabled"}`.
+
+`gemini` ranges by model ID: `gemini-3` / `gemini-4` / `-latest` use `thinkingLevel` from `low` to `high`; `gemini-2.5-*` uses a thinking budget from `none` to `high`. `deepseek` spans `none` to `max` and sends the level as `reasoning_effort`.
 
 ### Modes
 
@@ -494,7 +516,7 @@ Flag support differs per provider; an unsupported flag is ignored rather than re
 | `Output`, `OutputChoices` | `Choices` / `Usage` / `ServiceTier` / `Error` |
 | `Usage` | `Input` / `Output` / `CacheCreate` / `CacheRead`, with a custom `UnmarshalJSON` that absorbs each vendor's field names |
 
-`Usage.UnmarshalJSON` adds `prompt_tokens` to `input_tokens` and `completion_tokens` to `output_tokens`, then subtracts `prompt_tokens_details.cached_tokens` from `Input` and folds it into `CacheRead` so cache hits are not billed twice.
+`Usage.UnmarshalJSON` adds `prompt_tokens` to `input_tokens` and `completion_tokens` to `output_tokens`, then subtracts `prompt_tokens_details.cached_tokens` from `Input` and folds it into `CacheRead` so cache hits are not billed twice. Gemini counts `thoughtsTokenCount` toward `Output`.
 
 ### Streaming
 
@@ -565,7 +587,7 @@ type TTSOptions struct{ Voice, Format string } // wav (default) / mp3 / opus / a
 | Function | Signature | Description |
 |---|---|---|
 | `PCMRate` | `func(mime string) int` | Reads the rate from `audio/L16;rate=24000`, falling back to `24000` |
-| `WrapPCM16` | `func(pcm []byte, rate int) []byte` | Prepends a 44-byte WAV header |
+| `WrapPCM16` | `func(pcm []byte, rate int) ([]byte, error)` | Prepends a 44-byte WAV header; returns `[Invalid]` for a non-positive or oversized rate and `[Limit]` when the PCM exceeds the WAV size field |
 | `DataURI` | `func(mime, b64 string) string` | Defaults to `image/png` when mime is empty |
 
 ### Decisions
@@ -665,6 +687,10 @@ Every package exposes `Usage(ctx context.Context, config llmrouter.Config) (llmr
 | `IntervalBackoff` / `ExpiryToken` / `ExpirySafety` | `time.Duration` | 5 s device code poll step / 1 h default token lifetime and Gemini cache TTL / 60 s refresh margin |
 | `SupportTemperature` | `func(providerName, model string) bool` | Claude, the `gpt-5` family, `deepseek-reasoner`, and Gemini previews reject `temperature` |
 | `ResponsesAPI` | `func(providerName, model string) bool` | Chooses Responses over Chat Completions for OpenAI and Copilot |
+| `Temperature` / `WithTemperature` / `ApplyTemperature` | `int` / `func(ctx, t Temperature) context.Context` / `func(ctx, body map[string]any)` | `TemperatureNone` / `Low` / `Medium` / `High`; providers call `ApplyTemperature` on request bodies that already carry `temperature` |
+| `TEMPERATURE_LOW` / `TEMPERATURE_MEDIUM` / `TEMPERATURE_HIGH` | `const` | 0.3 (default) / 0.7 / 0.9 |
+| `WithPreloadTools` / `PreloadTools` | `func(ctx, names []string) context.Context` / `func(ctx) []string` | Tool names whose schemas `claude-code` and `agy` inline up front; an empty list leaves `ctx` unchanged |
+| `StripReasoning` | `func(messages []Message) []Message` | Copies the slice with `ReasoningContent` cleared; OpenAI-compatible providers and `copilot` apply it before sending |
 | `WithSessionID` | `func(ctx context.Context, id string) context.Context` | Attaches a session ID for prompt caching; blank IDs are ignored |
 | `SessionID` / `SessionUUID` | `func(ctx context.Context) string` | Raw ID, or its SHA-256-derived UUID; empty when unset |
 | `WithCacheTTL` / `CacheTTL` | `func(ctx, ttl string) context.Context` / `func(ctx) string` | Requests a prompt-cache TTL; only `claude-code` reads it (`"1h"`, otherwise 5 minutes) |

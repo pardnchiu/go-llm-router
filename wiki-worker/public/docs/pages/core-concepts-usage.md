@@ -23,6 +23,10 @@ type Usage struct {
 
 The CLI-backed providers read usage from the CLI's stream-JSON output instead of an HTTP body. `claude-code` maps the `result` line's `input_tokens`, `output_tokens`, `cache_read_input_tokens`, and `cache_creation_input_tokens` onto all four fields. `agy` sums the per-step usage of every `step_update` event in state `DONE` for the turn, because its `result` usage is cumulative over the whole conversation; it fills `Input`, `Output` (thinking included), and `CacheRead`, and `CacheCreate` stays `0`.
 
+## Reasoning tokens
+
+Gemini reports thinking tokens separately as `thoughtsTokenCount`; it is added to `Output` together with `candidatesTokenCount`, in both `Send` and `SendStream`.
+
 ## Related
 
 - [Balance and Quota](/configuration-quota): account-level remaining credit

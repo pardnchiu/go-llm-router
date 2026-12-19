@@ -31,6 +31,7 @@
 - **문자열 라우팅 팩토리** — `provider@model` 이름으로 Agent를 생성합니다. 알 수 없는 접두사는 이름이 붙은 인스턴스로서 OpenAI 호환 엔드포인트로 넘어갑니다.
 - **추론 수준 정규화** — `none`부터 `max`까지 6단계가 Claude thinking, Gemini budget, OpenAI effort에 매핑되며, 모델별 범위에 맞게 조정됩니다.
 - **사용량 필드 흡수** — `prompt_tokens` / `input_tokens`와 모든 캐시 변형 필드가 하나의 Input / Output / Cache 형태로 합쳐집니다.
+- **요청 단위 재정의** — temperature 프리셋과 CLI 공급자용 도구 스키마 미리 불러오기가 `context`로 전달되므로, 하나의 Agent로 모든 형태의 요청을 처리합니다.
 - **멀티모달과 OAuth 확장** — Copilot / Codex / Grok OAuth 흐름, 로컬에 로그인된 바이너리로 구동되는 Claude Code 및 Antigravity CLI 공급자, 그리고 이미지 생성·음성 인식(STT)·음성 합성(TTS) 에이전트를 내장합니다.
 - **Grok의 실시간 X 검색** — 함수 도구를 포함한 Grok 요청에는 xAI 서버 측 `x_search`도 함께 붙으므로, 모델이 답변 전에 최신 X 게시물, 사용자, 스레드를 읽을 수 있습니다.
 - **타입이 지정된 판정** — 텍스트에 대해 예/아니요, 선택, 점수 질문을 던지고, 하나의 `DecisionAgent`를 통해 TypeSafe 또는 OpenRouter에서 확률 가중 답변을 받습니다.
@@ -63,7 +64,7 @@ graph TB
 아이디어가 있다면 [이슈를 열어](https://github.com/pardnchiu/go-llm-router/issues/new) 공유해 주십시오.
 
 <a href="https://github.com/pardnchiu/go-llm-router/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=pardnchiu/go-llm-router&cache_bust=2026-12-06" alt="go-llm-router contributors" />
+  <img src="https://contrib.rocks/image?repo=pardnchiu/go-llm-router&cache_bust=2026-12-16" alt="go-llm-router contributors" />
 </a>
 
 ***

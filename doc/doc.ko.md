@@ -1,6 +1,6 @@
 # go-llm-router - 문서
 
-최종 업데이트: 2026-12-06
+최종 업데이트: 2026-12-16
 
 > [README](./README.ko.md)로 돌아가기
 
@@ -174,6 +174,26 @@ if llmrouter.SupportFast("claude", "claude-opus-5") {
 out, _, err := agent.Send(ctx, messages, nil, reasoning, mode)
 ```
 
+### temperature 재정의
+
+```go
+ctx = llmrouter.WithTemperature(ctx, llmrouter.TemperatureHigh) // None / Low / Medium / High
+
+out, _, err := agent.Send(ctx, messages, nil, llmrouter.ReasoningDefault, llmrouter.ModeDefault)
+```
+
+공급자가 `temperature`를 보낼 때 기본값은 `TEMPERATURE_LOW`(0.3)입니다. `claude`는 `-4-5` / `-4-1`에서 `none`일 때만, `gemini`는 thinking budget 또는 추론하지 않는 모델에서만 보냅니다. `WithTemperature`는 이 값을 `TEMPERATURE_LOW` / `TEMPERATURE_MEDIUM` / `TEMPERATURE_HIGH`(0.3 / 0.7 / 0.9)로 재정의하며, `TemperatureNone`은 필드를 제거합니다. 재정의는 이미 `temperature`가 있는 요청에만 적용되므로, 이를 거부하는 모델(`SupportTemperature`)과 temperature 필드가 없는 공급자(`codex`, `xai` / `grok`, `claude-code`, `agy`)는 영향을 받지 않습니다. `claude`, `compat`, `deepseek`, `gemini`(`generationConfig` 안), `mistral`, `nvidia`, `ollama-cloud`, `openai`, `openrouter`, `copilot`의 `Send`와 `SendStream`에 적용됩니다.
+
+### CLI 공급자용 도구 스키마 미리 불러오기
+
+```go
+ctx = llmrouter.WithPreloadTools(ctx, []string{"read_file", "run_command"})
+
+out, _, err := agent.Send(ctx, messages, tools, llmrouter.ReasoningDefault, llmrouter.ModeDefault)
+```
+
+`claude-code`와 `agy`는 도구를 텍스트로 표현합니다: 프롬프트에 모든 도구 이름을 나열하고 `find_tools`의 스키마만 넣으므로, 나머지는 모델이 필요할 때 조회합니다. `WithPreloadTools`는 지정한 도구의 스키마도 함께 넣어, API 및 OAuth 공급자처럼 처음부터 쓸 수 있게 합니다. 요청의 도구에 없는 이름은 무시되며, 빈 목록이면 `ctx`는 바뀌지 않습니다.
+
 ### 도구 호출
 
 ```go
@@ -197,7 +217,7 @@ for _, call := range out.Choices[0].Message.ToolCalls {
 }
 ```
 
-도구 결과는 `Role: "tool"`과 `ToolCallID`를 붙여 돌려보냅니다. Gemini의 `ThoughtSignature`는 그대로 되돌려 보내야 하며, 그렇지 않으면 다음 턴이 거부됩니다.
+도구 결과는 `Role: "tool"`과 `ToolCallID`를 붙여 돌려보냅니다. Gemini의 `ThoughtSignature`는 그대로 되돌려 보내야 하며, 그렇지 않으면 다음 턴이 거부됩니다. `Arguments` 또는 `Parameters`가 올바르지 않은 JSON이면 Gemini는 전송 전에 `[Invalid] gemini: tool call ... arguments` / `tool ... parameters`를 반환합니다. 빈 값은 그대로 허용됩니다.
 
 `xai`와 `grok`은 모두 요청에 이미 함수 도구가 선언되어 있고 모델이 `grok-*` 채팅 모델(`grok.SupportsXSearch`, `imagine` 모델 제외)일 때 xAI 서버 측 `x_search` 도구를 추가합니다. 도구가 없는 요청에는 아무것도 보내지 않습니다. `x_search`는 xAI 측에서 실행됩니다: Grok이 같은 요청 안에서 X 게시물, 사용자, 스레드를 검색하고 그 결과로 답변합니다. 검색 단계는 `Output`에서 빠지며, xAI는 검색마다 별도로 과금합니다(질문 하나가 여러 번의 검색을 일으킬 수 있음). 도구를 보내지 않는 것 외에는 끌 방법이 없습니다.
 
@@ -454,7 +474,9 @@ import 경로는 `github.com/pardnchiu/go-llm-router/core`이고 선언된 패�
 | `ClampReasoning` | `func(r, lo, hi Reasoning, provider, model string) Reasoning` | 범위로 조정할 때마다 디버그 로그를 남김 |
 | `OpenAIEffortRange` | `func(model string) (low, high Reasoning)` | OpenAI 모델 세대별 effort 범위 |
 
-`claude`는 모델 ID에 따라 범위가 정해집니다: `-4-5` / `-4-1`은 `high`까지의 thinking budget을 사용하고 `none`은 thinking 없이 `temperature` 0.2로 보냅니다. `opus-5`는 `low`부터 시작하므로 `none`은 `low`로 조정됩니다. `sonnet-5`는 `none`을 `thinking: {"type": "between_tools"}`로 보냅니다. `fable` / `mythos`는 `thinking`을 생략합니다. 그 밖의 모든 ID는 `thinking: {"type": "disabled"}`를 보냅니다.
+`claude`는 모델 ID에 따라 범위가 정해집니다: `-4-5` / `-4-1`은 `high`까지의 thinking budget을 사용하고 `none`은 thinking 없이 `temperature` 0.3(`TEMPERATURE_LOW`)로 보냅니다. `opus-5`는 `low`부터 시작하므로 `none`은 `low`로 조정됩니다. `sonnet-5`는 `none`을 `thinking: {"type": "between_tools"}`로 보냅니다. `fable` / `mythos`는 `thinking`을 생략합니다. 그 밖의 모든 ID는 `thinking: {"type": "disabled"}`를 보냅니다.
+
+`gemini`는 모델 ID에 따라 범위가 정해집니다: `gemini-3` / `gemini-4` / `-latest`는 `low`부터 `high`까지의 `thinkingLevel`을, `gemini-2.5-*`는 `none`부터 `high`까지의 thinking budget을 사용합니다. `deepseek`는 `none`부터 `max`까지이며 수준을 `reasoning_effort`로 보냅니다.
 
 ### 모드
 
@@ -494,7 +516,7 @@ import 경로는 `github.com/pardnchiu/go-llm-router/core`이고 선언된 패�
 | `Output`, `OutputChoices` | `Choices` / `Usage` / `ServiceTier` / `Error` |
 | `Usage` | `Input` / `Output` / `CacheCreate` / `CacheRead`. 각 벤더의 필드 이름을 흡수하는 커스텀 `UnmarshalJSON` 보유 |
 
-`Usage.UnmarshalJSON`은 `prompt_tokens`를 `input_tokens`에, `completion_tokens`를 `output_tokens`에 더한 뒤, `prompt_tokens_details.cached_tokens`를 `Input`에서 빼서 `CacheRead`로 합치므로 캐시 적중이 이중으로 과금되지 않습니다.
+`Usage.UnmarshalJSON`은 `prompt_tokens`를 `input_tokens`에, `completion_tokens`를 `output_tokens`에 더한 뒤, `prompt_tokens_details.cached_tokens`를 `Input`에서 빼서 `CacheRead`로 합치므로 캐시 적중이 이중으로 과금되지 않습니다. Gemini는 `thoughtsTokenCount`를 `Output`에 포함합니다.
 
 ### 스트리밍
 
@@ -565,7 +587,7 @@ type TTSOptions struct{ Voice, Format string } // wav(기본값) / mp3 / opus / 
 | 함수 | 시그니처 | 설명 |
 |---|---|---|
 | `PCMRate` | `func(mime string) int` | `audio/L16;rate=24000`에서 레이트를 읽고, 없으면 `24000` |
-| `WrapPCM16` | `func(pcm []byte, rate int) []byte` | 44바이트 WAV 헤더를 앞에 붙임 |
+| `WrapPCM16` | `func(pcm []byte, rate int) ([]byte, error)` | 44바이트 WAV 헤더를 앞에 붙임. 레이트가 0 이하이거나 너무 크면 `[Invalid]`, PCM이 WAV 크기 필드를 넘으면 `[Limit]` 반환 |
 | `DataURI` | `func(mime, b64 string) string` | mime이 비어 있으면 `image/png`를 기본값으로 사용 |
 
 ### 판정
@@ -665,6 +687,10 @@ type UsageRemaining struct {
 | `IntervalBackoff` / `ExpiryToken` / `ExpirySafety` | `time.Duration` | 5초: device code 폴링 간격 / 1시간: 기본 토큰 수명과 Gemini 캐시 TTL / 60초: 갱신 여유 |
 | `SupportTemperature` | `func(providerName, model string) bool` | Claude, `gpt-5` 계열, `deepseek-reasoner`, Gemini 프리뷰는 `temperature`를 거부 |
 | `ResponsesAPI` | `func(providerName, model string) bool` | OpenAI와 Copilot에서 Chat Completions 대신 Responses를 선택할지 결정 |
+| `Temperature` / `WithTemperature` / `ApplyTemperature` | `int` / `func(ctx, t Temperature) context.Context` / `func(ctx, body map[string]any)` | `TemperatureNone` / `Low` / `Medium` / `High`. 공급자는 이미 `temperature`가 있는 요청 본문에 `ApplyTemperature`를 적용 |
+| `TEMPERATURE_LOW` / `TEMPERATURE_MEDIUM` / `TEMPERATURE_HIGH` | `const` | 0.3(기본) / 0.7 / 0.9 |
+| `WithPreloadTools` / `PreloadTools` | `func(ctx, names []string) context.Context` / `func(ctx) []string` | `claude-code`와 `agy`가 처음부터 스키마를 넣는 도구 이름. 빈 목록이면 `ctx`는 바뀌지 않음 |
+| `StripReasoning` | `func(messages []Message) []Message` | `ReasoningContent`를 비운 복사본을 반환. OpenAI 호환 공급자와 `copilot`이 전송 전에 적용 |
 | `WithSessionID` | `func(ctx context.Context, id string) context.Context` | 프롬프트 캐싱용 세션 ID를 부착. 빈 ID는 무시 |
 | `SessionID` / `SessionUUID` | `func(ctx context.Context) string` | 원시 ID 또는 그 SHA-256 기반 UUID. 설정되지 않았으면 빈 값 |
 | `WithCacheTTL` / `CacheTTL` | `func(ctx, ttl string) context.Context` / `func(ctx) string` | 프롬프트 캐시 TTL을 요청. `claude-code`만 읽음(`"1h"`, 그 외에는 5분) |

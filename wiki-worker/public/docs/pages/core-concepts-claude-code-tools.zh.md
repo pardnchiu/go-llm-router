@@ -17,6 +17,14 @@ find_tools: {"name":"find_tools","description":"...","parameters":{...}}
 
 只列出工具名稱。唯一例外是名為 `find_tools` 的工具：它的完整定義會一併放入，prompt 要求模型在呼叫其他工具前，先以 `{"query": "select:NAME[,NAME]"}`（或關鍵字）呼叫 `find_tools` 取得 schema。傳入較多工具時，請宣告一個會回傳所請求 schema 的 `find_tools` 工具。工具清單在兩輪之間改變時，會送出新的 `<tools>` 區塊取代舊的。
 
+想讓指定工具不必先經過 `find_tools` 就能使用，可用 `llmrouter.WithPreloadTools` 列出名稱，它們的完整定義會和 `find_tools` 一起內嵌：
+
+```go
+ctx = llmrouter.WithPreloadTools(ctx, []string{"read_file", "run_command"})
+```
+
+不在 `toolDefs` 中的名稱會被忽略，空清單則不改動 `ctx`。
+
 之後的輪次以 `<user>`、`<assistant>`、`<system>`、`<tool_result name="...">` 區塊送出；先前 assistant 的工具呼叫以 `<tool_call>` 行重播。`texttool.WriteInitial` 與 `texttool.WriteMessages` 透過 `Writer` 介面（`WriteText`、`WriteImage`）輸出這些區塊，由各供應商決定圖片怎麼送：`claude-code` 以圖片區塊轉送，`agy` 換成文字。
 
 協定 prompt 也告知模型：回覆中的每個區塊都照寫出的內容執行，同一則回覆後面的文字無法撤回或更正已寫出的呼叫，寫錯要等 `<tool_result>` 回來後再修正。位於 code fence 或反引號內的區塊只顯示為文字、不會執行。
@@ -42,7 +50,7 @@ prompt 要求模型以下列格式回覆：
 | `<invoke_tool name="X">` 搭配參數 | 同 `invoke` |
 | `<invoke_tool>` 搭配 `name` 與 `arguments` 參數 | 名稱與參數由這兩個參數讀取 |
 
-帶命名空間前綴的標籤（`<ns:invoke>`）與 `</parameter_name>` 結尾標籤同樣接受。上述任一標籤都可帶 JSON body 或 `<parameter>` 子元素。
+帶命名空間前綴的標籤（`<ns:invoke>`）與 `</parameter_name>` 結尾標籤同樣接受。開頭標籤也允許在 `name=` 前使用任意空白（含換行），並可在名稱後以可選空白加上 `:` 取代 `>`（例如 `<tool_call name="X":{json}`）。上述任一標籤都可帶 JSON body 或 `<parameter>` 子元素。
 
 ## 不算呼叫的情況
 

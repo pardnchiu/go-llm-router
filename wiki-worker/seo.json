@@ -40,7 +40,8 @@
       "api-reference-oauth": "Which functions handle OAuth login?",
       "api-reference-helpers": "What HTTP, time and session helpers exist?",
       "api-reference-removed": "Function gone after upgrade? What now?",
-      "agenvoy": "How does Agenvoy use go-llm-router?"
+      "agenvoy": "How does Agenvoy use go-llm-router?",
+      "core-concepts-temperature": "How do I change LLM temperature per request?"
     },
     "zh": {
       "getting-started": "怎麼用 Go 呼叫各家 LLM？第一個請求怎麼送？",
@@ -76,7 +77,8 @@
       "api-reference-oauth": "OAuth 登入與刷新要呼叫哪些函式？",
       "api-reference-helpers": "有哪些現成的 HTTP、時間與 session 輔助函式？",
       "api-reference-removed": "升級後找不到某個函式？該改用什麼？",
-      "agenvoy": "Agenvoy 用 go-llm-router 做了哪些事？"
+      "agenvoy": "Agenvoy 用 go-llm-router 做了哪些事？",
+      "core-concepts-temperature": "每次請求的 LLM temperature 怎麼調？"
     },
     "ja": {
       "getting-started": "Go から 1 つの API で LLM を呼ぶには？",
@@ -112,7 +114,8 @@
       "api-reference-oauth": "OAuth ログインを扱う関数は？",
       "api-reference-helpers": "HTTP・時間・セッションのヘルパーは？",
       "api-reference-removed": "アップグレード後に消えた関数の代わりは？",
-      "agenvoy": "Agenvoy は go-llm-router をどう使う？"
+      "agenvoy": "Agenvoy は go-llm-router をどう使う？",
+      "core-concepts-temperature": "LLM の temperature を毎回変えるには？"
     },
     "ko": {
       "getting-started": "Go에서 API 하나로 모든 LLM을 호출하려면?",
@@ -148,15 +151,16 @@
       "api-reference-oauth": "OAuth 로그인은 어떤 함수로 처리하나요?",
       "api-reference-helpers": "HTTP·시간·세션 헬퍼에는 무엇이 있나요?",
       "api-reference-removed": "업그레이드 후 사라진 함수의 대체는?",
-      "agenvoy": "Agenvoy는 go-llm-router를 어떻게 쓰나요?"
+      "agenvoy": "Agenvoy는 go-llm-router를 어떻게 쓰나요?",
+      "core-concepts-temperature": "요청마다 LLM temperature를 바꾸려면?"
     }
   },
   "descriptions": {
     "en": {
       "home": "Go LLM library powering Agenvoy: one LLM API for 16 providers incl. Claude Code, OpenAI, Gemini, OpenRouter, and any OpenAI-compatible endpoint. By Pardn Chiu.",
-      "getting-started": "Install go-llm-router, resolve an Agent from a provider@model name, and send your first request with usage counters.",
+      "getting-started": "Install go-llm-router, send a first request from a provider@model name, then fall back to the next provider on a 429 or timeout using the returned HTTP status.",
       "agenvoy": "How the Agenvoy AI agent uses go-llm-router: model registry, Claude Code, OAuth login, decision model, images, speech, quota, and its OpenAI-compatible API.",
-      "architecture": "How router.New, the provider adapters, the OAuth token store, and the shared stream and usage pipeline fit together.",
+      "architecture": "How router.New, provider adapters, the OAuth token store, and the shared stream and usage pipeline fit together in a library that calls each LLM API directly.",
       "core-concepts": "The single Agent interface every provider implements, plus the optional stream, reasoning, image, STT, TTS, and decision capabilities.",
       "core-concepts-routing": "How router.New resolves provider@model names, rewrites unknown prefixes to compat, and lets you switch providers by name.",
       "core-concepts-reasoning": "The six reasoning levels, their aliases, how they map to each vendor, and how out-of-range requests are clamped.",
@@ -188,13 +192,14 @@
       "api-reference-removed": "Exported go-llm-router symbols removed since v0.2.0, the release that removed each, and its replacement.",
       "core-concepts-decisions": "Ask typed noul, choice, and score questions about text through TypeSafe or OpenRouter with router.NewDecision, and read probability-weighted answers.",
       "api-reference-decisions": "DecisionAgent, DecisionQuestion and DecisionResult types, the DecisionBody and DecisionResponse helpers, HTTPErrorLabel, and the core/api_key/typesafe package.",
-      "updates": "Pages added or updated on the go-llm-router docs over the 14 most recent update days, newest first, each listed under its latest update date."
+      "updates": "Pages added or updated on the go-llm-router docs over the 14 most recent update days, newest first, each listed under its latest update date.",
+      "core-concepts-temperature": "Set per-request LLM temperature through context with WithTemperature: the 0.3 default, the 0.7 and 0.9 presets, and which providers send it."
     },
     "zh": {
       "home": "Agenvoy 的 Go 多模型 LLM 函式庫：以單一 API 串接 Claude Code、OpenAI、Gemini 等 16 家 AI API，邱敬幃開發。",
-      "getting-started": "安裝 go-llm-router，用 provider@model 取得 Agent，送出第一個請求並讀取用量。",
+      "getting-started": "安裝 go-llm-router，用 provider@model 送出第一個請求並讀取用量；遇到 429 或逾時，依回傳的 HTTP 狀態碼改用下一家供應商。",
       "agenvoy": "Agenvoy AI agent 如何使用 go-llm-router：模型註冊、Claude Code 訂閱、OAuth 登入、決策模型、圖片、語音、額度與 OpenAI 相容 API。",
-      "architecture": "router.New、供應商轉接層、OAuth 權杖存取與共用串流／用量管線如何組合。",
+      "architecture": "router.New、供應商轉接層、OAuth 權杖存取與共用串流／用量管線如何組合；Go 程式直接呼叫各家 LLM API，中間不經 proxy。",
       "core-concepts": "所有供應商實作的單一 Agent 介面，以及串流、推理、圖片、STT、TTS、決策選用能力。",
       "core-concepts-routing": "router.New 如何解析 provider@model、把未知前綴改寫為 compat，並以名稱切換供應商。",
       "core-concepts-reasoning": "六個推理等級與別名、各家對映方式，以及超出範圍時的收斂規則。",
@@ -226,7 +231,8 @@
       "api-reference-removed": "v0.2.0 起移除的 go-llm-router 匯出符號、移除版本與替代做法。",
       "core-concepts-decisions": "以 router.NewDecision 透過 TypeSafe 或 OpenRouter 對文字提出 noul、choice、score 型別化問題，取得以機率加權的答案。",
       "api-reference-decisions": "DecisionAgent、DecisionQuestion 與 DecisionResult 型別、DecisionBody 與 DecisionResponse、HTTPErrorLabel，以及 core/api_key/typesafe 套件。",
-      "updates": "go-llm-router 文件最近 14 個更新日新增與更新的頁面，依日期由新到舊排列，每頁只列在最後一次更新的日期。"
+      "updates": "go-llm-router 文件最近 14 個更新日新增與更新的頁面，依日期由新到舊排列，每頁只列在最後一次更新的日期。",
+      "core-concepts-temperature": "以 WithTemperature 經 context 設定單次請求的 LLM temperature：預設 0.3、0.7 與 0.9 預設值，以及哪些供應商會送出。"
     },
     "ja": {
       "home": "邱敬幃 (Pardn Chiu) 開発の Go 製 LLM ライブラリ。Agenvoy を支え、Claude Code、Gemini API、OpenAI API など 16 のプロバイダーを 1 つの AI API で扱えます。",
@@ -264,7 +270,8 @@
       "api-reference-removed": "v0.3.0 以降に削除された go-llm-router のエクスポート済みシンボルと、削除したリリース、それぞれの代替をまとめた一覧です。",
       "core-concepts-decisions": "router.NewDecision で TypeSafe や OpenRouter に noul・choice・score の型付き質問を送り、確率で重み付けされた回答を読む方法。",
       "api-reference-decisions": "DecisionAgent、DecisionQuestion、DecisionResult の型、DecisionBody と DecisionResponse ヘルパー、HTTPErrorLabel、core/api_key/typesafe パッケージ。",
-      "updates": "go-llm-router のドキュメントで、直近の更新日に追加・更新されたページを新しい順に一覧します。"
+      "updates": "go-llm-router のドキュメントで、直近の更新日に追加・更新されたページを新しい順に一覧します。",
+      "core-concepts-temperature": "WithTemperature で context からリクエストごとの LLM temperature を指定する方法。デフォルト 0.3、0.7／0.9 のプリセットと送信するプロバイダー。"
     },
     "ko": {
       "home": "Agenvoy를 구동하는 Go LLM 라이브러리. Claude Code(클로드 코드), Gemini API, OpenAI API 등 16개 공급자를 하나의 AI API로 다룹니다. Pardn Chiu (邱敬幃) 개발.",
@@ -302,14 +309,15 @@
       "api-reference-removed": "v0.3.0 이후 제거된 go-llm-router의 내보낸 심볼과 이를 제거한 릴리스, 각각의 대체 항목을 정리한 목록입니다.",
       "core-concepts-decisions": "router.NewDecision으로 TypeSafe 또는 OpenRouter에 noul, choice, score 질문을 보내고 확률 가중 답변을 읽는 방법.",
       "api-reference-decisions": "DecisionAgent, DecisionQuestion, DecisionResult 타입, DecisionBody와 DecisionResponse 헬퍼, HTTPErrorLabel, core/api_key/typesafe 패키지.",
-      "updates": "go-llm-router 문서에서 최근 업데이트 날짜에 추가되거나 수정된 페이지를 최신순으로 보여 줍니다."
+      "updates": "go-llm-router 문서에서 최근 업데이트 날짜에 추가되거나 수정된 페이지를 최신순으로 보여 줍니다.",
+      "core-concepts-temperature": "WithTemperature로 context를 통해 요청별 LLM temperature를 지정하는 방법: 기본값 0.3, 0.7·0.9 프리셋, temperature를 보내는 공급자."
     }
   },
   "keywords": {
     "en": {
       "home": "go-llm-router, Agenvoy, Agenvoy LLM provider, LLM API, Claude Code, OpenAI API, Claude API, Gemini API, OpenAI-compatible, 邱敬幃, Pardn Chiu, pardnchiu",
-      "getting-started": "go-llm-router install, Go LLM quickstart, first LLM request in Go",
-      "architecture": "go-llm-router architecture, provider adapters, OAuth token store, SSE normalization",
+      "getting-started": "go-llm-router install, Go LLM quickstart, first LLM request in Go, LLM fallback in Go, 429 rate limit",
+      "architecture": "go-llm-router architecture, provider adapters, OAuth token store, SSE normalization, LLM gateway vs router",
       "core-concepts": "Go Agent interface, StreamAgent, ImageAgent, optional capabilities",
       "core-concepts-routing": "provider@model routing, router.New, OpenAI-compatible fallback",
       "core-concepts-reasoning": "LLM reasoning levels, thinking budget, reasoning effort, ClampReasoning",
@@ -341,7 +349,8 @@
       "api-reference-removed": "go-llm-router removed APIs, breaking changes, migration",
       "core-concepts-decisions": "Decisions API, TypeSafe, OpenRouter, DecisionAgent, router.NewDecision",
       "api-reference-decisions": "DecisionAgent, DecisionResult, HTTPErrorLabel, core/api_key/typesafe",
-      "agenvoy": "Agenvoy, Agenvoy LLM provider, AI agent harness, go-llm-router in Agenvoy, router.New"
+      "agenvoy": "Agenvoy, Agenvoy LLM provider, AI agent harness, go-llm-router in Agenvoy, router.New",
+      "core-concepts-temperature": "LLM temperature, OpenAI temperature, WithTemperature, TemperatureNone"
     },
     "zh": {
       "home": "go-llm-router, Agenvoy, Agenvoy LLM 供應商, AI API, 多模型, LLM API, Claude Code, Gemini API, 邱敬幃",

@@ -1,6 +1,6 @@
 # go-llm-router - Architecture
 
-Last updated: 2026-12-02
+Last updated: 2026-12-16
 
 > Back to [README](../README.md)
 
@@ -70,6 +70,8 @@ graph TB
         Audio[audio.go<br/>STTAgent / TTSAgent / WrapPCM16]
         DecisionFile[decision.go<br/>DecisionAgent / DecisionBody / HTTPErrorLabel]
         Session[session.go<br/>WithSessionID / SessionUUID]
+        Temp[temperature.go<br/>WithTemperature / ApplyTemperature]
+        Preload[preload_tools.go<br/>WithPreloadTools / PreloadTools]
     end
     Stream --> SSE
     Stream --> Idle
@@ -91,6 +93,8 @@ graph TB
 | `image.go` / `audio.go` | Optional multimodal interfaces plus pure helpers for sizing, sample rate, and WAV framing |
 | `decision.go` | `DecisionAgent`, question and answer types, the shared request builder and response decoder, and the HTTP error labeler |
 | `session.go` | Context-scoped session ID, hashed into a UUID that providers send as a prompt-cache key or affinity header, plus a requested cache TTL |
+| `temperature.go` | Context-scoped temperature override and the `TEMPERATURE_*` presets |
+| `preload_tools.go` | Context-scoped list of tool names whose schemas CLI providers inline |
 
 ## Module: router
 
@@ -134,7 +138,7 @@ graph TB
 
 | Group | Packages | Wire format |
 |---|---|---|
-| OpenAI-compatible | `openai`, `deepseek`, `mistral`, `nvidia`, `openrouter`, `ollamacloud`, `cloudflare`, `compat` | Chat Completions; newer OpenAI generations switch to Responses |
+| OpenAI-compatible | `openai`, `deepseek`, `mistral`, `nvidia`, `openrouter`, `ollamacloud`, `cloudflare`, `compat` | Chat Completions; newer OpenAI generations switch to Responses, sending system prompts as a leading `developer` input item |
 | Anthropic | `claude` | Messages API with thinking-budget conversion |
 | Google | `gemini` | `:generateContent` with raw JSON Schema tools (`parametersJsonSchema`) and `cachedContents` |
 | xAI | `grok` (`xai@` with an API key, `grok@` with an OAuth token) | Responses API with one body builder and SSE parser for both prefixes (the server-side `x_search` tool is added when function tools are present), plus the image endpoints; the prefixes differ only in the `Authorization` header |
@@ -255,7 +259,7 @@ sequenceDiagram
     Caller->>Router: Config{Name, APIKey/Token}
     Router-->>Caller: llmrouter.Agent
     Caller->>Agent: Send / SendStream
-    Agent->>Core: ClampReasoning / SupportFast / SupportTemperature
+    Agent->>Core: ClampReasoning / SupportFast / SupportTemperature / ApplyTemperature
     Agent->>Agent: Convert messages and tools
     Agent->>API: HTTP request
     alt Streaming

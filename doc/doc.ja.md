@@ -1,6 +1,6 @@
 # go-llm-router - ドキュメント
 
-最終更新：2026-12-06
+最終更新：2026-12-16
 
 > [README](./README.ja.md) に戻る
 
@@ -174,6 +174,26 @@ if llmrouter.SupportFast("claude", "claude-opus-5") {
 out, _, err := agent.Send(ctx, messages, nil, reasoning, mode)
 ```
 
+### temperature の上書き
+
+```go
+ctx = llmrouter.WithTemperature(ctx, llmrouter.TemperatureHigh) // None / Low / Medium / High
+
+out, _, err := agent.Send(ctx, messages, nil, llmrouter.ReasoningDefault, llmrouter.ModeDefault)
+```
+
+プロバイダーが `temperature` を送る場合、デフォルトは `TEMPERATURE_LOW`（0.3）です。`claude` は `-4-5` / `-4-1` で `none` のときだけ、`gemini` は thinking budget または推論なしのモデルでのみ送ります。`WithTemperature` はこの値を `TEMPERATURE_LOW` / `TEMPERATURE_MEDIUM` / `TEMPERATURE_HIGH`（0.3 / 0.7 / 0.9）で上書きし、`TemperatureNone` はフィールドを削除します。上書きはすでに `temperature` を含むリクエストにのみ作用するため、これを拒否するモデル（`SupportTemperature`）や temperature フィールドを持たないプロバイダー（`codex`、`xai` / `grok`、`claude-code`、`agy`）には影響しません。対象は `claude`、`compat`、`deepseek`、`gemini`（`generationConfig` 内）、`mistral`、`nvidia`、`ollama-cloud`、`openai`、`openrouter`、`copilot` の `Send` と `SendStream` です。
+
+### CLI プロバイダーへのツールスキーマの事前読み込み
+
+```go
+ctx = llmrouter.WithPreloadTools(ctx, []string{"read_file", "run_command"})
+
+out, _, err := agent.Send(ctx, messages, tools, llmrouter.ReasoningDefault, llmrouter.ModeDefault)
+```
+
+`claude-code` と `agy` はツールをテキストで表現します：プロンプトにはすべてのツール名を列挙し、スキーマは `find_tools` のものだけを埋め込むため、残りはモデルが必要に応じて参照します。`WithPreloadTools` は指定したツールのスキーマも埋め込み、API や OAuth のプロバイダーと同様に最初から使えるようにします。リクエストのツールに含まれない名前は無視され、空のリストでは `ctx` は変わりません。
+
 ### ツール呼び出し
 
 ```go
@@ -197,7 +217,7 @@ for _, call := range out.Choices[0].Message.ToolCalls {
 }
 ```
 
-ツールの結果は `Role: "tool"` と `ToolCallID` を付けて返します。Gemini の `ThoughtSignature` はそのまま返送しなければならず、そうしないと次のターンが拒否されます。
+ツールの結果は `Role: "tool"` と `ToolCallID` を付けて返します。Gemini の `ThoughtSignature` はそのまま返送しなければならず、そうしないと次のターンが拒否されます。`Arguments` または `Parameters` が不正な JSON の場合、Gemini は送信前に `[Invalid] gemini: tool call ... arguments` / `tool ... parameters` を返します。空の値はそのまま受け付けます。
 
 `xai` と `grok` はどちらも、リクエストがすでに関数ツールを宣言していて、モデルが `grok-*` のチャットモデル（`grok.SupportsXSearch`。`imagine` モデルは除外）である場合に、xAI のサーバー側 `x_search` ツールを追加します。ツールのないリクエストでは何も送りません。`x_search` は xAI 側で実行されます：Grok は同じリクエスト内で X の投稿、ユーザー、スレッドを検索し、その結果から回答します。検索ステップは `Output` から除かれ、xAI は検索ごとに別途課金します（1 つの質問で多数の検索が発生することがあります）。ツールを送らない以外に無効化する方法はありません。
 
@@ -454,7 +474,9 @@ import パスは `github.com/pardnchiu/go-llm-router/core` で、宣言されて
 | `ClampReasoning` | `func(r, lo, hi Reasoning, provider, model string) Reasoning` | 範囲内に収めるたびにデバッグログを出力 |
 | `OpenAIEffortRange` | `func(model string) (low, high Reasoning)` | OpenAI のモデル世代ごとの effort 範囲 |
 
-`claude` はモデル ID によって範囲が決まります：`-4-5` / `-4-1` は `high` までの thinking budget を使い、`none` は thinking なし・`temperature` 0.2 として送ります。`opus-5` は `low` から始まるため、`none` は `low` に収められます。`sonnet-5` は `none` を `thinking: {"type": "between_tools"}` として送ります。`fable` / `mythos` は `thinking` を省略します。その他の ID はすべて `thinking: {"type": "disabled"}` を送ります。
+`claude` はモデル ID によって範囲が決まります：`-4-5` / `-4-1` は `high` までの thinking budget を使い、`none` は thinking なし・`temperature` 0.3（`TEMPERATURE_LOW`） として送ります。`opus-5` は `low` から始まるため、`none` は `low` に収められます。`sonnet-5` は `none` を `thinking: {"type": "between_tools"}` として送ります。`fable` / `mythos` は `thinking` を省略します。その他の ID はすべて `thinking: {"type": "disabled"}` を送ります。
+
+`gemini` はモデル ID によって範囲が決まります：`gemini-3` / `gemini-4` / `-latest` は `low` から `high` までの `thinkingLevel` を使い、`gemini-2.5-*` は `none` から `high` までの thinking budget を使います。`deepseek` は `none` から `max` までをカバーし、レベルを `reasoning_effort` として送ります。
 
 ### モード
 
@@ -494,7 +516,7 @@ import パスは `github.com/pardnchiu/go-llm-router/core` で、宣言されて
 | `Output`, `OutputChoices` | `Choices` / `Usage` / `ServiceTier` / `Error` |
 | `Usage` | `Input` / `Output` / `CacheCreate` / `CacheRead`。各ベンダーのフィールド名を吸収するカスタム `UnmarshalJSON` を持つ |
 
-`Usage.UnmarshalJSON` は `prompt_tokens` を `input_tokens` に、`completion_tokens` を `output_tokens` に加算し、その後 `prompt_tokens_details.cached_tokens` を `Input` から差し引いて `CacheRead` にまとめるため、キャッシュヒットが二重に課金されることはありません。
+`Usage.UnmarshalJSON` は `prompt_tokens` を `input_tokens` に、`completion_tokens` を `output_tokens` に加算し、その後 `prompt_tokens_details.cached_tokens` を `Input` から差し引いて `CacheRead` にまとめるため、キャッシュヒットが二重に課金されることはありません。Gemini は `thoughtsTokenCount` を `Output` に含めます。
 
 ### ストリーミング
 
@@ -565,7 +587,7 @@ type TTSOptions struct{ Voice, Format string } // wav（デフォルト）/ mp3 
 | 関数 | シグネチャ | 説明 |
 |---|---|---|
 | `PCMRate` | `func(mime string) int` | `audio/L16;rate=24000` からレートを読み取り、なければ `24000` |
-| `WrapPCM16` | `func(pcm []byte, rate int) []byte` | 44 バイトの WAV ヘッダーを先頭に付加 |
+| `WrapPCM16` | `func(pcm []byte, rate int) ([]byte, error)` | 44 バイトの WAV ヘッダーを先頭に付加。レートが 0 以下または大きすぎる場合は `[Invalid]`、PCM が WAV のサイズフィールドを超える場合は `[Limit]` を返す |
 | `DataURI` | `func(mime, b64 string) string` | mime が空の場合は `image/png` をデフォルトにする |
 
 ### 判定
@@ -665,6 +687,10 @@ type UsageRemaining struct {
 | `IntervalBackoff` / `ExpiryToken` / `ExpirySafety` | `time.Duration` | 5 秒：device code のポーリング間隔 / 1 時間：トークンのデフォルト有効期間と Gemini のキャッシュ TTL / 60 秒：リフレッシュの余裕 |
 | `SupportTemperature` | `func(providerName, model string) bool` | Claude、`gpt-5` 系、`deepseek-reasoner`、Gemini のプレビュー版は `temperature` を拒否 |
 | `ResponsesAPI` | `func(providerName, model string) bool` | OpenAI と Copilot で Chat Completions ではなく Responses を選ぶかを判定 |
+| `Temperature` / `WithTemperature` / `ApplyTemperature` | `int` / `func(ctx, t Temperature) context.Context` / `func(ctx, body map[string]any)` | `TemperatureNone` / `Low` / `Medium` / `High`。プロバイダーはすでに `temperature` を含むリクエストボディに `ApplyTemperature` を適用 |
+| `TEMPERATURE_LOW` / `TEMPERATURE_MEDIUM` / `TEMPERATURE_HIGH` | `const` | 0.3（デフォルト）/ 0.7 / 0.9 |
+| `WithPreloadTools` / `PreloadTools` | `func(ctx, names []string) context.Context` / `func(ctx) []string` | `claude-code` と `agy` が最初からスキーマを埋め込むツール名。空のリストでは `ctx` は変わらない |
+| `StripReasoning` | `func(messages []Message) []Message` | `ReasoningContent` を空にしたコピーを返す。OpenAI 互換プロバイダーと `copilot` が送信前に適用 |
 | `WithSessionID` | `func(ctx context.Context, id string) context.Context` | プロンプトキャッシュ用のセッション ID を付与。空の ID は無視 |
 | `SessionID` / `SessionUUID` | `func(ctx context.Context) string` | 生の ID、またはその SHA-256 から導出した UUID。未設定なら空 |
 | `WithCacheTTL` / `CacheTTL` | `func(ctx, ttl string) context.Context` / `func(ctx) string` | プロンプトキャッシュの TTL を要求。読み取るのは `claude-code` のみ（`"1h"`、それ以外は 5 分） |

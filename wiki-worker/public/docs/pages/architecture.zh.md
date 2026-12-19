@@ -39,7 +39,7 @@ graph TB
 | 憑證層 | `core/oauth/login/copilot`、`core/oauth/login/codex`、`core/oauth/login/grok` | 登入流程、權杖保存與換新 | 相依 `core` 與 go-pkg keychain |
 | 工具層 | `core/api_key/gemini/summary` | `VoiceReply`：超過 320 字元的文字以 Gemini 改寫成可朗讀摘要，金鑰取自 keychain 的 `GEMINI_API_KEY` | 只相依 go-pkg |
 
-在同樣串接多家 LLM API 的工具中，LiteLLM、Bifrost、GoModel 定位為需另外部署的 AI gateway；`go-llm-router` 則是直接 import 進 Go 程式的函式庫，中間沒有 proxy。OpenRouter 是託管的統一介面服務；本專案以各家自己的 API key 或 OAuth token 直連供應商，`openrouter` 本身也是 16 個 provider prefix 之一。LangChainGo、Eino、Genkit 是處理 chains、agents、RAG 的應用框架；本專案只負責供應商呼叫層，可單獨使用。go-openai 與 openai-go 專注 OpenAI API；本專案以同一個 `Agent` 介面切換 16 個 provider prefix。與同樣包裝多家供應商的 gollm、GoAI、Jetify AI 及 Python 函式庫 any-llm 相比，`go-llm-router` 提供 `provider@model` 字串路由、驅動本機 Claude Code 與 Antigravity CLI、Copilot／Codex／Grok OAuth 與 keychain 儲存、額度與餘額查詢，以及保留 cache token 的 usage 正規化。
+在同樣串接多家 LLM API 的工具中，LiteLLM、Bifrost、GoModel 定位為需另外部署的 AI gateway；`go-llm-router` 則是直接 import 進 Go 程式的函式庫，中間沒有 proxy。OpenRouter 是託管的統一介面服務；本專案以各家自己的 API key 或 OAuth token 直連供應商，`openrouter` 本身也是 16 個 provider prefix 之一。LangChainGo、Eino、Genkit 是處理 chains、agents、RAG 的應用框架；本專案只負責供應商呼叫層，可單獨使用。go-openai 與 openai-go 專注 OpenAI API；本專案以同一個 `Agent` 介面切換 16 個 provider prefix。與同樣包裝多家供應商的 gollm、GoAI、Jetify AI 及 Python 函式庫 any-llm 相比，`go-llm-router` 提供 `provider@model` 字串路由、驅動本機 Claude Code 與 Antigravity CLI、Copilot／Codex／Grok OAuth 與 keychain 儲存、額度與餘額查詢，以及保留 cache token 的 usage 正規化。什麼情況仍值得另外部署 gateway，請見 [LLM gateway 與 LLM router 的差別](https://pardn.io/zh/guides/llm-gateway-vs-router/)；在程式內遇到 429 或逾時改用下一家的寫法，見[快速開始](/zh/getting-started#遇到-429-或逾時改用下一家供應商)。
 
 ## 轉接層分群
 
