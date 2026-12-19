@@ -33,7 +33,7 @@ var (
 	// *    </invoke_tool>
 	// * not on rule discovered 2026/10/09
 	// * </parameter_name> for close not with </parameter>
-	toolCallOpenPattern  = regexp.MustCompile(`<(?:(?:tool_call|(?:[a-z]+:)?invoke(?:_tool)?) name="([^"]+)"|invoke_tool)>`)
+	toolCallOpenPattern  = regexp.MustCompile(`<(?:(?:tool_call|(?:[a-z]+:)?invoke(?:_tool)?)\s+name="([^"]+)"\s*[>:]|invoke_tool>)`)
 	toolCallClosePattern = regexp.MustCompile(`</(?:tool_call|(?:[a-z]+:)?invoke(?:_tool)?)>`)
 	parameterPattern     = regexp.MustCompile(`(?s)<(?:[a-z]+:)?parameter name="([^"]+)">(.*?)</(?:[a-z]+:)?parameter(?:_name)?>`)
 	emptyTagsPattern     = regexp.MustCompile(`^(?:\s*<[A-Za-z_:]+>\s*</[A-Za-z_:]+>\s*)+$`)
