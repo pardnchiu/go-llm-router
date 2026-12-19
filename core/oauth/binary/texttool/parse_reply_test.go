@@ -150,6 +150,29 @@ func TestParseReplyToolCalls(t *testing.T) {
 			finish:  "tool_calls",
 		},
 
+		// colon instead of ">" after the name (agy, 2026/12/20): <tool_call name="x":{json}, unclosed and back to back; a line break may sit between tag and name
+		{
+			name:    "colon open unclosed at end",
+			text:    "<tool_call\nname=\"read_files\":{\"files\": [{\"path\": \"a\"}]}",
+			calls:   []wantCall{{"read_files", `{"files": [{"path": "a"}]}`}},
+			content: "",
+			finish:  "tool_calls",
+		},
+		{
+			name:    "colon open back to back",
+			text:    `<tool_call name="write_file":{"path": "a"}<tool_call name="write_file":{"path": "b"}`,
+			calls:   []wantCall{{"write_file", `{"path": "a"}`}, {"write_file", `{"path": "b"}`}},
+			content: "",
+			finish:  "tool_calls",
+		},
+		{
+			name:    "colon open closed",
+			text:    `<tool_call name="read":{"path": "a"}</tool_call>`,
+			calls:   []wantCall{{"read", `{"path": "a"}`}},
+			content: "",
+			finish:  "tool_calls",
+		},
+
 		// leftover text beside parsed calls (v1.0.1): protocol tags left in it (stray close tag, fenced or self-closing block) clear content
 		{
 			name:    "fenced self-correction beside calls",
