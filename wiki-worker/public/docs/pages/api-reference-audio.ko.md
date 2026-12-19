@@ -24,7 +24,7 @@ type TTSResult struct{ Audio []byte; MimeType string }
 | 함수 | 시그니처 |
 |---|---|
 | `PCMRate` | `func(mime string) int`; 기본값 `24000`으로 대체 |
-| `WrapPCM16` | `func(pcm []byte, rate int) []byte` |
+| `WrapPCM16` | `func(pcm []byte, rate int) ([]byte, error)`. 44바이트 WAV 헤더를 앞에 붙이며, 레이트가 양수가 아니거나 헤더 범위를 넘으면 `[Invalid]`, PCM이 WAV 크기 필드를 넘으면 `[Limit]` 반환 |
 
 ## 관련 문서
 

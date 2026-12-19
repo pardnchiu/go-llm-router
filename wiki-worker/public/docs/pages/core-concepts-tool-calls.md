@@ -19,7 +19,7 @@ tools := []llmrouter.Tool{{
 
 ## Returning results
 
-Results come back as `Role: "tool"` plus `ToolCallID`, where `ToolCallID` is the `ToolCall.ID` from the assistant turn, passed back unchanged. Gemini has no call IDs of its own: the adapter sets `ToolCall.ID` to the function name and sends `ToolCallID` back as the `functionResponse` name. Gemini additionally attaches `ToolCall.ThoughtSignature`, which **must be echoed back verbatim** or the next turn is rejected.
+Results come back as `Role: "tool"` plus `ToolCallID`, where `ToolCallID` is the `ToolCall.ID` from the assistant turn, passed back unchanged. Gemini has no call IDs of its own: the adapter sets `ToolCall.ID` to the function name and sends `ToolCallID` back as the `functionResponse` name. Gemini additionally attaches `ToolCall.ThoughtSignature`, which **must be echoed back verbatim** or the next turn is rejected. Gemini rebuilds each call's arguments from `Arguments`; when `Arguments` or a tool's `Parameters` is not valid JSON, `Send` / `SendStream` return `[Invalid] gemini: tool call ... arguments` / `tool ... parameters` before any request is sent, while empty values pass through.
 
 ## Server-side tools: X search
 
@@ -45,6 +45,20 @@ out, _, _ := agent.Send(ctx, []llmrouter.Message{
 ```
 
 `tools` is any non-empty function tool list, such as the `get_weather` example above; its presence is what attaches `x_search`.
+
+## Native tool: search_web on agy
+
+`search_web` is a native tool of the `agy` CLI. Every `agy@` agent can call it, with or without `toolDefs`, and it runs inside the CLI, so your code neither executes it nor receives its calls.
+
+| Item | Behavior |
+|---|---|
+| Provider | `agy` only |
+| When available | Always; both the plain agent and the tool agent declare `search_web` |
+| When it is used | Every web search, and any answer that needs current or external information no tool in `toolDefs` provides |
+| Your own search tools | A web-search tool in `toolDefs` or named in the system prompt is replaced by `search_web` and is never returned as a `ToolCall` |
+| Order | When a reply also calls your tools, the searches finish first |
+| What you receive | The final text and your own tool calls; `search_web` steps are not returned |
+| Turning it off | No option; use a provider other than `agy` |
 
 ## CLI providers
 

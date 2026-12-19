@@ -19,7 +19,7 @@ tools := []llmrouter.Tool{{
 
 ## 結果の返却
 
-結果は `Role: "tool"` と `ToolCallID` で返します。`ToolCallID` には assistant ターンの `ToolCall.ID` を変更せずにそのまま渡します。Gemini には独自の呼び出し ID がないため、アダプターは `ToolCall.ID` に関数名を設定し、`ToolCallID` を `functionResponse` の name として送り返します。さらに Gemini は `ToolCall.ThoughtSignature` を付けてきます。これは**そのまま送り返す必要があり**、そうしないと次のターンが拒否されます。
+結果は `Role: "tool"` と `ToolCallID` で返します。`ToolCallID` には assistant ターンの `ToolCall.ID` を変更せずにそのまま渡します。Gemini には独自の呼び出し ID がないため、アダプターは `ToolCall.ID` に関数名を設定し、`ToolCallID` を `functionResponse` の name として送り返します。さらに Gemini は `ToolCall.ThoughtSignature` を付けてきます。これは**そのまま送り返す必要があり**、そうしないと次のターンが拒否されます。Gemini は各呼び出しの引数を `Arguments` から組み立て直します。`Arguments` またはツールの `Parameters` が不正な JSON の場合、`Send` / `SendStream` はリクエストを送る前に `[Invalid] gemini: tool call ... arguments` / `tool ... parameters` を返し、空の値はそのまま通します。
 
 ## サーバー側のツール：X 検索
 
@@ -45,6 +45,20 @@ out, _, _ := agent.Send(ctx, []llmrouter.Message{
 ```
 
 `tools` は上の `get_weather` の例のような、空でない関数ツールのリストであれば何でもかまいません。それが存在することで `x_search` が付与されます。
+
+## ネイティブツール：agy の search_web
+
+`search_web` は `agy` CLI のネイティブツールです。`toolDefs` の有無にかかわらず、すべての `agy@` エージェントが呼び出せます。CLI の中で実行されるため、あなたのコードが実行することも、その呼び出しを受け取ることもありません。
+
+| 項目 | 動作 |
+|---|---|
+| プロバイダー | `agy` のみ |
+| 使える条件 | 常に使える。ツールなしとツールありのどちらのエージェントも `search_web` を宣言 |
+| 使われる場面 | すべての Web 検索、および `toolDefs` のどのツールも提供しない最新情報や外部情報が必要な回答 |
+| 独自の検索ツール | `toolDefs` にある、またはシステムプロンプトで名指しされた Web 検索ツールは `search_web` に置き換えられ、`ToolCall` として返されない |
+| 順序 | 同じ応答であなたのツールも呼ぶ場合、検索を先に終える |
+| 受け取るもの | 最終的なテキストとあなた自身のツール呼び出し。`search_web` のステップは返されない |
+| 無効化 | 方法はない。`agy` 以外のプロバイダーを使う |
 
 ## CLI プロバイダー
 

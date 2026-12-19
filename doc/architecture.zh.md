@@ -1,6 +1,6 @@
 # go-llm-router - 架構
 
-最後更新：2026-12-02
+最後更新：2026-12-16
 
 > 返回 [README](./README.zh.md)
 
@@ -70,6 +70,8 @@ graph TB
         Audio[audio.go<br/>STTAgent / TTSAgent / WrapPCM16]
         DecisionFile[decision.go<br/>DecisionAgent / DecisionBody / HTTPErrorLabel]
         Session[session.go<br/>WithSessionID / SessionUUID]
+        Temp[temperature.go<br/>WithTemperature / ApplyTemperature]
+        Preload[preload_tools.go<br/>WithPreloadTools / PreloadTools]
     end
     Stream --> SSE
     Stream --> Idle
@@ -91,6 +93,8 @@ graph TB
 | `image.go` / `audio.go` | 多模態選用介面與尺寸／取樣率／WAV 封裝等純函式 |
 | `decision.go` | `DecisionAgent`、題目與答案型別、共用的請求組裝與回應解析，以及 HTTP 錯誤標示 |
 | `session.go` | 以 context 傳遞 session ID，雜湊為 UUID 後由供應商作為前綴快取鍵或 affinity header 送出，並傳遞指定的快取 TTL |
+| `temperature.go` | 以 context 傳遞的 temperature 覆寫與 `TEMPERATURE_*` 預設值 |
+| `preload_tools.go` | 以 context 傳遞、由 CLI 供應商預先內嵌 schema 的工具名稱清單 |
 
 ## 模組：router
 
@@ -134,7 +138,7 @@ graph TB
 
 | 群組 | 套件 | 線路格式 |
 |---|---|---|
-| OpenAI 相容 | `openai`、`deepseek`、`mistral`、`nvidia`、`openrouter`、`ollamacloud`、`cloudflare`、`compat` | Chat Completions；OpenAI 新世代模型改走 Responses |
+| OpenAI 相容 | `openai`、`deepseek`、`mistral`、`nvidia`、`openrouter`、`ollamacloud`、`cloudflare`、`compat` | Chat Completions；OpenAI 新世代模型改走 Responses，system prompt 以開頭的 `developer` input 項目送出 |
 | Anthropic | `claude` | Messages API，thinking 預算換算 |
 | Google | `gemini` | `:generateContent`，工具以 `parametersJsonSchema` 傳送原始 JSON Schema，並使用 `cachedContents` |
 | xAI | `grok`（API key 走 `xai@`、OAuth 權杖走 `grok@`） | Responses API（兩個前綴共用同一套 body 組裝與 SSE 解析；帶 function 工具時附加伺服器端 `x_search` 工具）+ 圖片端點；兩個前綴只差 `Authorization` header |
@@ -255,7 +259,7 @@ sequenceDiagram
     Caller->>Router: Config{Name, APIKey/Token}
     Router-->>Caller: llmrouter.Agent
     Caller->>Agent: Send / SendStream
-    Agent->>Core: ClampReasoning / SupportFast / SupportTemperature
+    Agent->>Core: ClampReasoning / SupportFast / SupportTemperature / ApplyTemperature
     Agent->>Agent: 訊息與工具轉換
     Agent->>API: HTTP 請求
     alt 串流

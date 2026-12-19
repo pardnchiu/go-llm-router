@@ -1,6 +1,6 @@
 # go-llm-router - 技術文件
 
-最後更新：2026-12-02
+最後更新：2026-12-16
 
 > 返回 [README](./README.zh.md)
 
@@ -174,6 +174,26 @@ if llmrouter.SupportFast("claude", "claude-opus-5") {
 out, _, err := agent.Send(ctx, messages, nil, reasoning, mode)
 ```
 
+### 覆寫 temperature
+
+```go
+ctx = llmrouter.WithTemperature(ctx, llmrouter.TemperatureHigh) // None / Low / Medium / High
+
+out, _, err := agent.Send(ctx, messages, nil, llmrouter.ReasoningDefault, llmrouter.ModeDefault)
+```
+
+供應商送出 `temperature` 時預設為 `TEMPERATURE_LOW`（0.3）；`claude` 只在 `-4-5`／`-4-1` 且等級為 `none` 時送出，`gemini` 只在 thinking budget 或不推理的模型送出。`WithTemperature` 以 `TEMPERATURE_LOW`／`TEMPERATURE_MEDIUM`／`TEMPERATURE_HIGH`（0.3／0.7／0.9）覆寫該值，`TemperatureNone` 則移除該欄位。覆寫只作用於本來就帶 `temperature` 的請求，因此不接受此參數的模型（`SupportTemperature`）與沒有 temperature 欄位的供應商（`codex`、`xai`／`grok`、`claude-code`、`agy`）不受影響。適用於 `claude`、`compat`、`deepseek`、`gemini`（寫入 `generationConfig`）、`mistral`、`nvidia`、`ollama-cloud`、`openai`、`openrouter`、`copilot` 的 `Send` 與 `SendStream`。
+
+### CLI 供應商預載工具 schema
+
+```go
+ctx = llmrouter.WithPreloadTools(ctx, []string{"read_file", "run_command"})
+
+out, _, err := agent.Send(ctx, messages, tools, llmrouter.ReasoningDefault, llmrouter.ModeDefault)
+```
+
+`claude-code` 與 `agy` 以文字呈現工具：prompt 列出所有工具名稱，只內嵌 `find_tools` 的 schema，其餘由模型按需查詢。`WithPreloadTools` 會一併內嵌指定工具的 schema，使工具一開始就可用，與 API 及 OAuth 供應商一致。不在本次請求工具清單中的名稱會被忽略，空清單則不改動 `ctx`。
+
 ### 工具呼叫
 
 ```go
@@ -197,7 +217,7 @@ for _, call := range out.Choices[0].Message.ToolCalls {
 }
 ```
 
-工具結果以 `Role: "tool"` + `ToolCallID` 回傳；Gemini 的 `ThoughtSignature` 需原樣帶回，否則後續回合會被拒絕。
+工具結果以 `Role: "tool"` + `ToolCallID` 回傳；Gemini 的 `ThoughtSignature` 需原樣帶回，否則後續回合會被拒絕。`Arguments` 或 `Parameters` 不是合法 JSON 時，Gemini 會在送出前回傳 `[Invalid] gemini: tool call ... arguments`／`tool ... parameters`；空值照常接受。
 
 `xai` 與 `grok` 只要請求已宣告 function 工具，且模型為 `grok-*` 對話模型（`grok.SupportsXSearch`，排除 `imagine` 模型），就會另外附上 xAI 伺服器端的 `x_search` 工具；沒帶工具的請求不會附加。`x_search` 在 xAI 端執行：Grok 於同一次請求內搜尋 X 的貼文、使用者與討論串，並依結果回答；搜尋步驟不會出現在 `Output`，且 xAI 對每次搜尋另外計費（一個問題可能觸發多次）。除了不帶工具外，目前沒有關閉選項。
 
@@ -454,7 +474,9 @@ import 路徑為 `github.com/pardnchiu/go-llm-router/core`，該目錄宣告的 
 | `ClampReasoning` | `func(r, lo, hi Reasoning, provider, model string) Reasoning` | 收斂時輸出 debug log |
 | `OpenAIEffortRange` | `func(model string) (low, high Reasoning)` | 依 OpenAI 模型世代決定 effort 區間 |
 
-`claude` 依模型 ID 決定範圍：`-4-5`／`-4-1` 使用 thinking budget，上限 `high`，`none` 以不開 thinking 加 `temperature` 0.2 送出；`opus-5` 下限為 `low`，`none` 收斂為 `low`；`sonnet-5` 的 `none` 送出 `thinking: {"type": "between_tools"}`；`fable`／`mythos` 不帶 `thinking`；其他 ID 送出 `thinking: {"type": "disabled"}`。
+`claude` 依模型 ID 決定範圍：`-4-5`／`-4-1` 使用 thinking budget，上限 `high`，`none` 以不開 thinking 加 `temperature` 0.3（`TEMPERATURE_LOW`） 送出；`opus-5` 下限為 `low`，`none` 收斂為 `low`；`sonnet-5` 的 `none` 送出 `thinking: {"type": "between_tools"}`；`fable`／`mythos` 不帶 `thinking`；其他 ID 送出 `thinking: {"type": "disabled"}`。
+
+`gemini` 依模型 ID 決定範圍：`gemini-3`／`gemini-4`／`-latest` 以 `thinkingLevel` 送出，範圍 `low` 到 `high`；`gemini-2.5-*` 使用 thinking budget，範圍 `none` 到 `high`。`deepseek` 範圍為 `none` 到 `max`，以 `reasoning_effort` 送出等級。
 
 ### 模式
 
@@ -494,7 +516,7 @@ import 路徑為 `github.com/pardnchiu/go-llm-router/core`，該目錄宣告的 
 | `Output`、`OutputChoices` | `Choices` / `Usage` / `ServiceTier` / `Error` |
 | `Usage` | `Input` / `Output` / `CacheCreate` / `CacheRead`，自訂 `UnmarshalJSON` 吸收各家欄位命名 |
 
-`Usage.UnmarshalJSON` 會把 `prompt_tokens` 與 `input_tokens`、`completion_tokens` 與 `output_tokens` 相加，並把 `prompt_tokens_details.cached_tokens` 自 `Input` 扣除後計入 `CacheRead`，避免快取命中被重複計價。
+`Usage.UnmarshalJSON` 會把 `prompt_tokens` 與 `input_tokens`、`completion_tokens` 與 `output_tokens` 相加，並把 `prompt_tokens_details.cached_tokens` 自 `Input` 扣除後計入 `CacheRead`，避免快取命中被重複計價。Gemini 會把 `thoughtsTokenCount` 計入 `Output`。
 
 ### 串流
 
@@ -565,7 +587,7 @@ type TTSOptions struct{ Voice, Format string } // wav（預設）/ mp3 / opus / 
 | 函式 | 簽名 | 說明 |
 |---|---|---|
 | `PCMRate` | `func(mime string) int` | 自 `audio/L16;rate=24000` 取樣率，取不到時回 `24000` |
-| `WrapPCM16` | `func(pcm []byte, rate int) []byte` | 補上 44 bytes 的 WAV header |
+| `WrapPCM16` | `func(pcm []byte, rate int) ([]byte, error)` | 補上 44 bytes 的 WAV header；取樣率非正數或過大回傳 `[Invalid]`，PCM 超出 WAV 長度欄位回傳 `[Limit]` |
 | `DataURI` | `func(mime, b64 string) string` | mime 為空時預設 `image/png` |
 
 ### 決策問答
@@ -665,6 +687,10 @@ type UsageRemaining struct {
 | `IntervalBackoff` / `ExpiryToken` / `ExpirySafety` | `time.Duration` | 5 秒 device code 輪詢步進／1 小時預設權杖效期與 Gemini 快取 TTL／60 秒換新緩衝 |
 | `SupportTemperature` | `func(providerName, model string) bool` | Claude、`gpt-5` 系列、`deepseek-reasoner`、Gemini preview 皆不接受 `temperature` |
 | `ResponsesAPI` | `func(providerName, model string) bool` | 決定 OpenAI / Copilot 走 Responses 還是 Chat Completions |
+| `Temperature` / `WithTemperature` / `ApplyTemperature` | `int` / `func(ctx, t Temperature) context.Context` / `func(ctx, body map[string]any)` | `TemperatureNone`／`Low`／`Medium`／`High`；供應商對已帶 `temperature` 的請求 body 呼叫 `ApplyTemperature` |
+| `TEMPERATURE_LOW` / `TEMPERATURE_MEDIUM` / `TEMPERATURE_HIGH` | `const` | 0.3（預設）／0.7／0.9 |
+| `WithPreloadTools` / `PreloadTools` | `func(ctx, names []string) context.Context` / `func(ctx) []string` | `claude-code` 與 `agy` 預先內嵌 schema 的工具名稱；空清單不改動 `ctx` |
+| `StripReasoning` | `func(messages []Message) []Message` | 複製訊息並清空 `ReasoningContent`；OpenAI 相容供應商與 `copilot` 送出前套用 |
 | `WithSessionID` | `func(ctx context.Context, id string) context.Context` | 掛上 session ID 供前綴快取使用；空白 ID 忽略 |
 | `SessionID` / `SessionUUID` | `func(ctx context.Context) string` | 取原始 ID，或其 SHA-256 衍生的 UUID；未設定時回空字串 |
 | `WithCacheTTL` / `CacheTTL` | `func(ctx, ttl string) context.Context` / `func(ctx) string` | 指定前綴快取 TTL；僅 `claude-code` 讀取（`"1h"`，其餘為 5 分鐘） |

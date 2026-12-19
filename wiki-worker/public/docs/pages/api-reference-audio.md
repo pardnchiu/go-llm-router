@@ -24,7 +24,7 @@ type TTSResult struct{ Audio []byte; MimeType string }
 | Function | Signature |
 |---|---|
 | `PCMRate` | `func(mime string) int`; falls back to `24000` |
-| `WrapPCM16` | `func(pcm []byte, rate int) []byte` |
+| `WrapPCM16` | `func(pcm []byte, rate int) ([]byte, error)`; prepends a 44-byte WAV header, returns `[Invalid]` for a rate that is not positive or overflows the header and `[Limit]` when the PCM exceeds the WAV size field |
 
 ## Related
 

@@ -26,7 +26,7 @@ if limited, ok := agent.(llmrouter.ReasoningAgent); ok {
 }
 ```
 
-`deepseek`, `cloudflare`, and `compat` ignore the level; `claude-code` passes it to the CLI as an effort and sends `none` as `low`; `agy` maps it the same way, then sends the nearest effort the model publishes, or no effort for a model without variants (see [Antigravity CLI](/core-concepts-agy#reasoning-and-output-mapping)).
+`cloudflare` and `compat` ignore the level; `claude-code` passes it to the CLI as an effort and sends `none` as `low`; `agy` maps it the same way, then sends the nearest effort the model publishes, or no effort for a model without variants (see [Antigravity CLI](/core-concepts-agy#reasoning-and-output-mapping)).
 
 Clamping beats failing because the caller usually holds one setting shared across models; letting a lower-ceiling model run at its ceiling is closer to what the caller meant than failing the whole request.
 
@@ -36,11 +36,23 @@ Clamping beats failing because the caller usually holds one setting shared acros
 
 | Model ID contains | Range | Sent for `none` |
 |---|---|---|
-| `-4-5`, `-4-1` | `none`–`high` (thinking budget) | no thinking, `temperature` 0.2 |
+| `-4-5`, `-4-1` | `none`–`high` (thinking budget) | no thinking, `temperature` 0.3 (`TEMPERATURE_LOW`) |
 | `opus-5` | `low`–`max` | never sent; `none` clamps to `low` |
 | `sonnet-5` | `none`–`max` | `thinking: {"type": "between_tools"}` |
 | `fable`, `mythos` | `none`–`max` | no `thinking` field |
 | any other ID | `none`–`max` | `thinking: {"type": "disabled"}` |
+
+## Gemini and DeepSeek ranges
+
+`gemini` picks the range from the model ID; levels above the range clamp to its top:
+
+| Model ID | Range | Sent as |
+|---|---|---|
+| `gemini-3*`, `gemini-4*`, `*-latest` | `low`–`high` | `thinkingConfig.thinkingLevel` |
+| `gemini-2.5-*` | `none`–`high` | `thinkingConfig.thinkingBudget`: 0 (128 on `2.5-pro`) / 1024 / 8192 / 16384 |
+| other models | `none` only | no `thinkingConfig` |
+
+`deepseek` accepts `none` through `max` and sends the level as `reasoning_effort`.
 
 ## Related
 

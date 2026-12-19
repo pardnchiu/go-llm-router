@@ -17,6 +17,14 @@ find_tools: {"name":"find_tools","description":"...","parameters":{...}}
 
 도구 이름만 나열됩니다. 유일한 예외는 `find_tools`라는 이름의 도구로, 그 전체 정의가 포함되며, 프롬프트는 다른 도구를 호출하기 전에 `{"query": "select:NAME[,NAME]"}`(또는 키워드)로 `find_tools`를 호출해 스키마를 가져오라고 모델에 지시합니다. 도구를 몇 개 이상 전달한다면 요청된 스키마를 반환하는 `find_tools` 도구를 선언하십시오. 턴 사이에 도구 목록이 바뀌면 새 `<tools>` 블록이 전송되어 이전 블록을 대체합니다.
 
+특정 도구를 `find_tools`를 거치지 않고 쓰게 하려면 `llmrouter.WithPreloadTools`로 이름을 지정합니다. 그 전체 정의가 `find_tools`와 나란히 들어갑니다:
+
+```go
+ctx = llmrouter.WithPreloadTools(ctx, []string{"read_file", "run_command"})
+```
+
+`toolDefs`에 없는 이름은 무시되며, 빈 목록이면 `ctx`는 바뀌지 않습니다.
+
 이후 턴은 `<user>`, `<assistant>`, `<system>`, `<tool_result name="...">` 블록으로 도착하며, 이전 assistant의 도구 호출은 `<tool_call>` 줄로 재현됩니다. `texttool.WriteInitial`과 `texttool.WriteMessages`는 `Writer` 인터페이스(`WriteText`, `WriteImage`)를 통해 이 블록들을 렌더링하므로, 이미지를 보내는 방식은 각 공급자가 정합니다. `claude-code`는 이미지 블록으로 전달하고, `agy`는 텍스트로 바꿉니다.
 
 프로토콜 프롬프트는 응답 안의 모든 블록이 쓰인 그대로 실행된다는 점도 모델에 알립니다. 같은 응답의 뒤쪽 텍스트로 호출을 철회하거나 정정할 수 없으므로, 실수는 해당 `<tool_result>`가 도착한 뒤에 고칩니다. 코드 펜스나 백틱 안의 블록은 텍스트로 표시될 뿐 실행되지 않습니다.
@@ -42,7 +50,7 @@ find_tools: {"name":"find_tools","description":"...","parameters":{...}}
 | 매개변수를 가진 `<invoke_tool name="X">` | `invoke`와 동일 |
 | `name`과 `arguments` 매개변수를 가진 `<invoke_tool>` | 이름과 인수를 해당 매개변수에서 읽음 |
 
-네임스페이스 접두사가 붙은 태그(`<ns:invoke>`)와 `</parameter_name>` 닫는 태그도 허용됩니다. 이 태그들은 모두 JSON 본문이나 `<parameter>` 자식 중 어느 쪽이든 가질 수 있습니다.
+네임스페이스 접두사가 붙은 태그(`<ns:invoke>`)와 `</parameter_name>` 닫는 태그도 허용됩니다. 여는 태그는 `name=` 앞의 임의의 공백(줄바꿈 포함)과 이름 뒤의 선택적 공백 및 `>` 대신 `:`를 쓰는 형태(예: `<tool_call name="X":{json}`)도 허용합니다. 이 태그들은 모두 JSON 본문이나 `<parameter>` 자식 중 어느 쪽이든 가질 수 있습니다.
 
 ## 호출로 간주되지 않는 경우
 

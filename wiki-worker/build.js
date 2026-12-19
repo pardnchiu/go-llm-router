@@ -3,7 +3,7 @@ const crypto = require("crypto");
 const path = require("path");
 const { Parse } = require("@pardnchiu/nanomd");
 
-const TEMPLATE_VERSION = "10.2.0"; // wiki-generate template version; see references/templates/CHANGELOG.md
+const TEMPLATE_VERSION = "10.4.0"; // wiki-generate template version; see references/templates/CHANGELOG.md
 
 // === Site config — filled in by wiki-generate when this template is copied into a project ===
 const SITE_NAME = "go-llm-router";
@@ -142,7 +142,8 @@ for (const f of ["version.json", "parser.css"]) {
   }
 }
 const NANOMD_VERSION = JSON.parse(fs.readFileSync(path.join(NANOMD_DIR, "version.json"), "utf-8")).version;
-const NANOMD_CSS = fs.readFileSync(path.join(NANOMD_DIR, "parser.css"), "utf-8").trim();
+const NANOMD_CSS_HREF = `/nanomd-${JSON.parse(fs.readFileSync(path.join(NANOMD_DIR, "version.json"), "utf-8")).version}.css`;
+fs.copyFileSync(path.join(NANOMD_DIR, "parser.css"), path.join(__dirname, "public", NANOMD_CSS_HREF));
 const NANOMD_INSTALLED = JSON.parse(fs.readFileSync(path.join(path.dirname(require.resolve("@pardnchiu/nanomd")), "../package.json"), "utf-8")).version;
 if (NANOMD_INSTALLED !== NANOMD_VERSION) {
   console.error(`[Conflict] @pardnchiu/nanomd: installed ${NANOMD_INSTALLED}, nanomd/version.json ${NANOMD_VERSION}; run node sync-nanomd.js ${NANOMD_VERSION}`);
@@ -237,6 +238,7 @@ const NAV = [
     { slug: "core-concepts-routing", label: "Model Routing" },
     { slug: "core-concepts-reasoning", label: "Reasoning Levels" },
     { slug: "core-concepts-fast-mode", label: "Fast Mode" },
+    { slug: "core-concepts-temperature", label: "Temperature Override" },
     { slug: "core-concepts-tool-calls", label: "Tool Calls" },
     { slug: "core-concepts-streaming", label: "Streaming" },
     { slug: "core-concepts-usage", label: "Usage Normalization" },
@@ -295,6 +297,7 @@ const NAV_ZH_LABEL = {
   "core-concepts-routing": "模型路由",
   "core-concepts-reasoning": "推理等級",
   "core-concepts-fast-mode": "fast 模式",
+  "core-concepts-temperature": "覆寫 Temperature",
   "core-concepts-tool-calls": "工具呼叫",
   "core-concepts-streaming": "串流",
   "core-concepts-usage": "用量正規化",
@@ -341,6 +344,7 @@ const NAV_JA_LABEL = {
   "core-concepts-routing": "モデルルーティング",
   "core-concepts-reasoning": "推論レベル",
   "core-concepts-fast-mode": "Fast モード",
+  "core-concepts-temperature": "temperature の上書き",
   "core-concepts-tool-calls": "ツール呼び出し",
   "core-concepts-streaming": "ストリーミング",
   "core-concepts-usage": "使用量の正規化",
@@ -387,6 +391,7 @@ const NAV_KO_LABEL = {
   "core-concepts-routing": "모델 라우팅",
   "core-concepts-reasoning": "추론 수준",
   "core-concepts-fast-mode": "Fast 모드",
+  "core-concepts-temperature": "temperature 재정의",
   "core-concepts-tool-calls": "도구 호출",
   "core-concepts-streaming": "스트리밍",
   "core-concepts-usage": "사용량 정규화",
@@ -523,7 +528,10 @@ function renderMarkdown(md) {
     const block = ast.slice(i, i + 1).html();
     return node.type === "heading" ? block.replace(/^<span class="md-h(\d)">([\s\S]*)<\/span>$/, '<h$1 class="md-h$1">$2</h$1>') : block;
   }).join("");
-  return html.replace(/(<a href="(?:#|\/(?!\/))[^"]*"[^>]*?) target="_blank" rel="noopener"/g, "$1");
+  let imageCount = 0;
+  return html
+    .replace(/(<a href="(?:#|\/(?!\/))[^"]*"[^>]*?) target="_blank" rel="noopener"/g, "$1")
+    .replace(/<img(?![^>]*\sloading=)/g, tag => imageCount++ === 0 ? tag : `${tag} loading="lazy" decoding="async"`);
 }
 
 function stripH1(raw) {
@@ -586,12 +594,13 @@ function renderPage(slug, title, description, keywords, sidebar, content, toc, l
   const homeHref = `${prefix}/`;
   const isReleased = slug === "released" || slug.startsWith("released/");
   const base = `${DOMAIN}${prefix}`;
-  const canonical = slug === "home" ? `${base}/` : slug === "released" ? `${base}/released/` : `${base}/${slug}`;
+  const canonical = `${DOMAIN}${slug === "released" ? "/released/" : pathOf(lang, slug)}`;
   const keywordList = keywords.split(",").map(k => k.trim()).filter(Boolean);
   const fullKeywords = [...keywordList, ...BRAND_KEYWORDS.filter(k => !keywordList.includes(k))].join(", ");
   const fullTitle = slug === "home" ? HOME_TITLES[lang] : `${title}${ui.sep}${SITE_NAME}`;
 
-  const variants = isReleased || LANGS.length < 2 ? [] : LANGS.filter(l => hasPage(l, slug)).map(l => [l, `${DOMAIN}${pathOf(l, slug)}`]);
+  const peers = seoLocales.get(slug) || [];
+  const variants = isReleased || slug === "404" || peers.length < 2 ? [] : peers.map(l => [l, `${DOMAIN}${pathOf(l, slug)}`]);
   const xDefault = X_DEFAULT && variants.length ? (variants.find(([l]) => l === X_DEFAULT) || variants[0])[1] : "";
   const altLinks = [
     ...variants.map(([l, url]) => `<link rel="alternate" hreflang="${LANG_META[l].hreflang}" href="${url}" />`),
@@ -634,7 +643,7 @@ function renderPage(slug, title, description, keywords, sidebar, content, toc, l
   const nodeOf = dateProps => slug === "home"
     ? {
       "@type": "SoftwareSourceCode",
-      "@id": `${canonical}#software`,
+      "@id": `${DOMAIN}/#software`,
       "name": SITE_NAME,
       "description": description,
       "url": canonical,
@@ -658,7 +667,15 @@ function renderPage(slug, title, description, keywords, sidebar, content, toc, l
       "author": { "@id": PERSON_ID },
       "publisher": publisher,
     };
-  const graphOf = dateProps => org ? [person, org, website, nodeOf(dateProps)] : [person, website, nodeOf(dateProps)];
+  const breadcrumb = slug === "home" || slug === "404" ? null : {
+    "@type": "BreadcrumbList",
+    "@id": `${canonical}#breadcrumb`,
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": SITE_NAME, "item": `${base}/` },
+      { "@type": "ListItem", "position": 2, "name": title, "item": canonical },
+    ],
+  };
+  const graphOf = dateProps => [person, ...(org ? [org] : []), website, nodeOf(dateProps), ...(breadcrumb ? [breadcrumb] : [])];
   if (typeof dates === "function") dates = dates();
   const graph = graphOf(dates ? { "datePublished": dates.published, "dateModified": dates.modified } : {});
   const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@graph": graph });
@@ -728,7 +745,7 @@ function renderPage(slug, title, description, keywords, sidebar, content, toc, l
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="/docs.css" />
-    <style>${NANOMD_CSS}</style>
+    <link rel="stylesheet" href="${NANOMD_CSS_HREF}" />
     ${DEMO_SCRIPT ? `<script src="${DEMO_SCRIPT}"${Object.entries(DEMO_SCRIPT_ATTRS).map(([k, v]) => ` ${k}="${v}"`).join("")}${DEMO_LOG_IGNORE.length ? ` data-demo-ignore='${JSON.stringify(DEMO_LOG_IGNORE).replace(/&/g, "&amp;").replace(/'/g, "&#39;")}'` : ""}${DEMO_SCRIPT === NANOMD_SCRIPT ? ' data-nanomd-css="off"' : ' type="text/plain"'} data-demo defer></script>
     ` : ""}${NANOMD_SCRIPT !== DEMO_SCRIPT ? `<script src="${NANOMD_SCRIPT}" data-nanomd-css="off" defer></script>
     ` : ""}<script src="${QUICKUI_SCRIPT}" defer></script>
@@ -793,6 +810,7 @@ for (const lang of LANGS) fs.mkdirSync(langDir(lang), { recursive: true });
 
 const allSlugs = NAV.flatMap(g => g.items.map(i => i.slug));
 const buildOrder = [...allSlugs.filter(s => s !== "updates"), "updates"];
+const seoLocales = new Map(buildOrder.map(s => [s, LANGS.filter(l => hasPage(l, s))]));
 const builtSlugs = Object.fromEntries(LANGS.map(l => [l, []]));
 const pageMd = Object.fromEntries(LANGS.map(l => [l, {}]));
 const fullText = Object.fromEntries(LANGS.map(l => [l, []]));
@@ -846,7 +864,7 @@ for (const slug of buildOrder) {
     continue;
   }
   for (const lang of LANGS) {
-    if (hasPage(lang, slug)) buildPage(slug, lang);
+    if (seoLocales.get(slug).includes(lang)) buildPage(slug, lang);
   }
 }
 for (const lang of SUB_LANGS) {
@@ -988,17 +1006,14 @@ if (!HAS_SEO) {
 // === sitemap.xml ===
 const lastmodOf = key => DATES[key]?.modified || BUILD_DATE;
 let sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
-sitemap += `  <url><loc>${DOMAIN}/</loc><lastmod>${lastmodOf(dateKeyOf(ROOT_LANG, "home"))}</lastmod></url>\n`;
-for (const slug of allSlugs) {
-  if (slug === "home") continue;
-  if (!DATES[dateKeyOf(ROOT_LANG, slug)]) continue;
-  sitemap += `  <url><loc>${DOMAIN}${pathOf(ROOT_LANG, slug)}</loc><lastmod>${lastmodOf(dateKeyOf(ROOT_LANG, slug))}</lastmod></url>\n`;
-}
-for (const lang of SUB_LANGS) {
-  if (builtSlugs[lang].includes("home")) sitemap += `  <url><loc>${DOMAIN}${pathOf(lang, "home")}</loc><lastmod>${lastmodOf(dateKeyOf(lang, "home"))}</lastmod></url>\n`;
+const sitemapPaths = new Set();
+for (const lang of LANGS) {
   for (const slug of builtSlugs[lang]) {
-    if (slug === "home") continue;
-    sitemap += `  <url><loc>${DOMAIN}${pathOf(lang, slug)}</loc><lastmod>${lastmodOf(dateKeyOf(lang, slug))}</lastmod></url>\n`;
+    if (slug === "404" || slug === "released" || slug.startsWith("released/")) continue;
+    const route = pathOf(lang, slug);
+    if (sitemapPaths.has(route)) throw new Error(`Duplicate sitemap route: ${route}`);
+    sitemapPaths.add(route);
+    sitemap += `  <url><loc>${escapeHtml(`${DOMAIN}${route}`)}</loc><lastmod>${lastmodOf(dateKeyOf(lang, slug))}</lastmod></url>\n`;
   }
 }
 sitemap += `</urlset>\n`;
@@ -1027,8 +1042,14 @@ const headers = `/*\n${contentUsage ? `  Content-Usage: ${contentUsage}\n` : ""}
 /*.txt
   Content-Type: text/plain; charset=utf-8
 
+/*.json
+  X-Robots-Tag: noindex
+
 /released/*
   X-Robots-Tag: noindex, follow
+
+/nanomd-*.css
+  Cache-Control: public, max-age=31536000, immutable
 `;
 fs.writeFileSync(path.join(__dirname, "public/_headers"), headers);
 console.log("OK: _headers");

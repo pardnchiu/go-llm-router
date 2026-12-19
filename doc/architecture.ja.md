@@ -1,6 +1,6 @@
 # go-llm-router - アーキテクチャ
 
-最終更新：2026-12-06
+最終更新：2026-12-16
 
 > [README](./README.ja.md) に戻る
 
@@ -70,6 +70,8 @@ graph TB
         Audio[audio.go<br/>STTAgent / TTSAgent / WrapPCM16]
         DecisionFile[decision.go<br/>DecisionAgent / DecisionBody / HTTPErrorLabel]
         Session[session.go<br/>WithSessionID / SessionUUID]
+        Temp[temperature.go<br/>WithTemperature / ApplyTemperature]
+        Preload[preload_tools.go<br/>WithPreloadTools / PreloadTools]
     end
     Stream --> SSE
     Stream --> Idle
@@ -91,6 +93,8 @@ graph TB
 | `image.go` / `audio.go` | オプションのマルチモーダルインターフェースと、サイズ、サンプルレート、WAV フレーミング用の純粋なヘルパー |
 | `decision.go` | `DecisionAgent`、質問と回答の型、共有のリクエストビルダーとレスポンスデコーダー、HTTP エラーのラベル付け |
 | `session.go` | context スコープのセッション ID。UUID にハッシュ化され、プロバイダーがプロンプトキャッシュのキーまたはアフィニティヘッダーとして送信します。要求されたキャッシュ TTL も保持 |
+| `temperature.go` | context スコープの temperature 上書きと `TEMPERATURE_*` プリセット |
+| `preload_tools.go` | CLI プロバイダーがスキーマを埋め込むツール名の context スコープのリスト |
 
 ## モジュール: router
 
@@ -134,7 +138,7 @@ graph TB
 
 | グループ | パッケージ | ワイヤー形式 |
 |---|---|---|
-| OpenAI 互換 | `openai`, `deepseek`, `mistral`, `nvidia`, `openrouter`, `ollamacloud`, `cloudflare`, `compat` | Chat Completions。新しい世代の OpenAI モデルは Responses に切り替え |
+| OpenAI 互換 | `openai`, `deepseek`, `mistral`, `nvidia`, `openrouter`, `ollamacloud`, `cloudflare`, `compat` | Chat Completions。新しい世代の OpenAI モデルは Responses に切り替え、システムプロンプトを先頭の `developer` input 項目として送信 |
 | Anthropic | `claude` | thinking budget 変換付きの Messages API |
 | Google | `gemini` | 生の JSON Schema ツール（`parametersJsonSchema`）と `cachedContents` を使う `:generateContent` |
 | xAI | `grok`（API キーなら `xai@`、OAuth トークンなら `grok@`） | 両プレフィックス共通のボディビルダーと SSE パーサーを持つ Responses API（関数ツールがあるとサーバー側の `x_search` ツールを追加）と画像エンドポイント。プレフィックスの違いは `Authorization` ヘッダーのみ |
@@ -255,7 +259,7 @@ sequenceDiagram
     Caller->>Router: Config{Name, APIKey/Token}
     Router-->>Caller: llmrouter.Agent
     Caller->>Agent: Send / SendStream
-    Agent->>Core: ClampReasoning / SupportFast / SupportTemperature
+    Agent->>Core: ClampReasoning / SupportFast / SupportTemperature / ApplyTemperature
     Agent->>Agent: メッセージとツールを変換
     Agent->>API: HTTP リクエスト
     alt ストリーミング

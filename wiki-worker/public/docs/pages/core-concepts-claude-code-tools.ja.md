@@ -17,6 +17,14 @@ find_tools: {"name":"find_tools","description":"...","parameters":{...}}
 
 一覧に載るのはツール名だけです。唯一の例外は `find_tools` という名前のツールで、その完全な定義が含まれます。プロンプトはモデルに対し、他のツールを呼ぶ前に `{"query": "select:NAME[,NAME]"}`（またはキーワード）で `find_tools` を呼び出してスキーマを取得するよう指示します。ツールを数個より多く渡す場合は、要求されたスキーマを返す `find_tools` ツールを宣言してください。ターン間でツールの一覧が変わると、新しい `<tools>` ブロックが送られて古いものを置き換えます。
 
+特定のツールを `find_tools` を経由せずに使えるようにするには、`llmrouter.WithPreloadTools` で名前を指定します。それらの完全な定義が `find_tools` と並べて埋め込まれます：
+
+```go
+ctx = llmrouter.WithPreloadTools(ctx, []string{"read_file", "run_command"})
+```
+
+`toolDefs` にない名前は無視され、空のリストでは `ctx` は変わりません。
+
 以降のターンは `<user>`、`<assistant>`、`<system>`、`<tool_result name="...">` ブロックとして届き、以前の assistant のツール呼び出しは `<tool_call>` 行として再生されます。`texttool.WriteInitial` と `texttool.WriteMessages` はこれらのブロックを `Writer` インターフェース（`WriteText`、`WriteImage`）を通して書き出すため、画像の送り方は各プロバイダーが決めます。`claude-code` は画像ブロックとして転送し、`agy` はテキストに置き換えます。
 
 プロトコルのプロンプトはモデルに対し、返答内のすべてのブロックは書かれたとおりに実行されることも伝えます。同じ返答の後続テキストで呼び出しを取り消したり訂正したりはできないため、誤りはその `<tool_result>` が届いてから直します。コードフェンスやバッククォート内のブロックはテキストとして表示され、実行されません。
@@ -42,7 +50,7 @@ find_tools: {"name":"find_tools","description":"...","parameters":{...}}
 | パラメーター付きの `<invoke_tool name="X">` | `invoke` と同じ |
 | `name` と `arguments` のパラメーターを持つ `<invoke_tool>` | それらのパラメーターから名前と引数を読み取ります |
 
-名前空間の接頭辞が付いたタグ（`<ns:invoke>`）や `</parameter_name>` の閉じタグも受け付けます。これらのタグはどれも、JSON ボディと `<parameter>` の子要素のどちらでも持てます。
+名前空間の接頭辞が付いたタグ（`<ns:invoke>`）や `</parameter_name>` の閉じタグも受け付けます。開始タグは `name=` の前に任意の空白（改行を含む）を許容し、名前の後ろに任意の空白と `>` の代わりに `:` を置く形（例：`<tool_call name="X":{json}`）も受け付けます。これらのタグはどれも、JSON ボディと `<parameter>` の子要素のどちらでも持てます。
 
 ## 呼び出しとみなさないもの
 

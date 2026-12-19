@@ -45,3 +45,4 @@ agent, err := router.New(router.Config{
 
 - [Provider Credentials](/configuration): required fields per prefix
 - [Custom Endpoints](/configuration-endpoints): compat and Cloudflare setup
+- [Fallback on 429 or timeout](/getting-started#fall-back-to-another-provider-on-429-or-timeout): try the next `provider@model` name when one is rate-limited or slow

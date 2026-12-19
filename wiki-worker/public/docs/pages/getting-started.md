@@ -67,6 +67,52 @@ func main() {
 
 Errors carry the upstream HTTP status alongside them, so a retry policy can branch on `code` instead of parsing error strings.
 
+## Fall back to another provider on 429 or timeout
+Every adapter returns the upstream status as `code`, so a fallback chain is a plain loop in your own code. [`llmrouter.HTTPErrorLabel`](/api-reference-decisions#httperrorlabel) sorts the status and error into a category: `Unavailable` covers 429, 503, 529, and no response at all; `Timeout` covers 408, 504, 524, and an expired context. The loop below moves to the next `provider@model` only on those two labels; any other label returns at once, so a bad key or a malformed request surfaces instead of being hidden by the next provider.
+```go
+func sendWithFallback(ctx context.Context, names []string, keys map[string]string, msgs []llmrouter.Message, perAttempt time.Duration) (*llmrouter.Output, error) {
+	var lastErr error
+	for _, name := range names {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		agent, err := router.New(router.Config{Name: name, APIKey: keys[name]})
+		if err != nil {
+			return nil, err
+		}
+		attemptCtx, cancel := context.WithTimeout(ctx, perAttempt)
+		out, code, err := agent.Send(attemptCtx, msgs, nil, llmrouter.ReasoningDefault, llmrouter.ModeDefault)
+		cancel()
+		if err == nil {
+			return out, nil
+		}
+		lastErr = fmt.Errorf("%s: http %d: %w", agent.Name(), code, err)
+		switch llmrouter.HTTPErrorLabel(code, err) {
+		case "Timeout", "Unavailable":
+			continue
+		default:
+			return nil, lastErr
+		}
+	}
+	return nil, lastErr
+}
+```
+```go
+names := []string{"openai@gpt-5.1", "gemini@gemini-3-pro", "deepseek@deepseek-chat"}
+keys := map[string]string{
+	"openai@gpt-5.1":         os.Getenv("OPENAI_API_KEY"),
+	"gemini@gemini-3-pro":    os.Getenv("GEMINI_API_KEY"),
+	"deepseek@deepseek-chat": os.Getenv("DEEPSEEK_API_KEY"),
+}
+ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+defer cancel()
+out, err := sendWithFallback(ctx, names, keys,
+	[]llmrouter.Message{{Role: "user", Content: "Summarize Go generics in one sentence."}},
+	30*time.Second)
+```
+
+Each attempt gets its own deadline and the outer `ctx` caps the whole chain, so one stalled provider cannot spend the entire budget. The order of `names` is your cost and quality priority: `router.New` and `Send` never retry or switch providers on their own.
+Whether this loop belongs in your process or in a separately deployed gateway is a deployment decision; see [LLM gateway vs LLM router](https://pardn.io/guides/llm-gateway-vs-router/).
 ## Next steps
 
 - [Model Routing](/core-concepts-routing): switch providers by changing `Name`

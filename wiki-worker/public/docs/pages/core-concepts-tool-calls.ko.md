@@ -19,7 +19,7 @@ tools := []llmrouter.Tool{{
 
 ## 결과 반환
 
-결과는 `Role: "tool"`과 `ToolCallID`로 돌려보내며, `ToolCallID`는 assistant 턴의 `ToolCall.ID`를 변경 없이 그대로 전달한 값입니다. Gemini에는 자체 호출 ID가 없으므로 어댑터(adapter)가 `ToolCall.ID`를 함수 이름으로 설정하고, `ToolCallID`를 `functionResponse`의 name으로 보냅니다. Gemini는 추가로 `ToolCall.ThoughtSignature`를 붙이며, 이 값은 **그대로 다시 보내야** 합니다. 그렇지 않으면 다음 턴이 거부됩니다.
+결과는 `Role: "tool"`과 `ToolCallID`로 돌려보내며, `ToolCallID`는 assistant 턴의 `ToolCall.ID`를 변경 없이 그대로 전달한 값입니다. Gemini에는 자체 호출 ID가 없으므로 어댑터(adapter)가 `ToolCall.ID`를 함수 이름으로 설정하고, `ToolCallID`를 `functionResponse`의 name으로 보냅니다. Gemini는 추가로 `ToolCall.ThoughtSignature`를 붙이며, 이 값은 **그대로 다시 보내야** 합니다. 그렇지 않으면 다음 턴이 거부됩니다. Gemini는 각 호출의 인수를 `Arguments`에서 다시 만듭니다. `Arguments` 또는 도구의 `Parameters`가 올바른 JSON이 아니면 `Send` / `SendStream`은 요청을 보내기 전에 `[Invalid] gemini: tool call ... arguments` / `tool ... parameters`를 반환하며, 빈 값은 그대로 통과합니다.
 
 ## 서버 측 도구: X 검색
 
@@ -45,6 +45,20 @@ out, _, _ := agent.Send(ctx, []llmrouter.Message{
 ```
 
 `tools`는 위의 `get_weather` 예제처럼 비어 있지 않은 함수 도구 목록이면 무엇이든 됩니다. 이 목록이 있다는 사실이 `x_search`를 첨부하는 조건입니다.
+
+## 네이티브 도구: agy의 search_web
+
+`search_web`은 `agy` CLI의 네이티브 도구입니다. `toolDefs`가 있든 없든 모든 `agy@` 에이전트가 호출할 수 있으며, CLI 안에서 실행되므로 여러분의 코드가 실행하지도, 그 호출을 받지도 않습니다.
+
+| 항목 | 동작 |
+|---|---|
+| 공급자 | `agy`만 |
+| 사용 가능 조건 | 항상 사용 가능. 도구가 없는 에이전트와 있는 에이전트 모두 `search_web`을 선언 |
+| 사용되는 경우 | 모든 웹 검색, 그리고 `toolDefs`의 어떤 도구도 제공하지 않는 최신 정보나 외부 정보가 필요한 답변 |
+| 직접 만든 검색 도구 | `toolDefs`에 있거나 시스템 프롬프트에서 언급된 웹 검색 도구는 `search_web`으로 대체되며 `ToolCall`로 반환되지 않음 |
+| 순서 | 같은 답변에서 여러분의 도구도 호출하면 검색을 먼저 끝냄 |
+| 받는 내용 | 최종 텍스트와 여러분 자신의 도구 호출. `search_web` 단계는 반환되지 않음 |
+| 끄는 방법 | 옵션 없음. `agy` 이외의 공급자를 사용 |
 
 ## CLI 공급자
 

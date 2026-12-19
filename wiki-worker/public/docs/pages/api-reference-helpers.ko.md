@@ -9,7 +9,7 @@ Agent 인터페이스 밖에 있는 독립 헬퍼 함수를 정리합니다.
 | `NewHTTPClient` | `func() *http.Client` | `TimeoutHTTPLong`(15분) 전체 타임아웃 |
 | `NewStreamHTTPClient` | `func() *http.Client` | `TimeoutHTTPLong` 전체 타임아웃에 더해, `http.DefaultTransport` 복제본에 `TimeoutHTTPShort`(15초) 응답 헤더 타임아웃을 적용. `codex`, `grok` / `xai`, Codex / Grok OAuth 요청에서 사용 |
 | `SupportTemperature` | `func(providerName, model string) bool` | Claude, `gpt-5` 계열, `deepseek-reasoner`, Gemini preview는 이를 거부 |
-| `ResponsesAPI` | `func(providerName, model string) bool` | Chat Completions 대신 Responses를 선택. `copilot`에서는 모델의 `supported_endpoints`에 `/responses`와 `/chat/completions`가 모두 없을 때만 적용 |
+| `ResponsesAPI` | `func(providerName, model string) bool` | Chat Completions 대신 Responses를 선택. `openai`의 Responses 경로에서는 system 메시지를 맨 앞의 `developer` input 항목으로 전송. `copilot`에서는 모델의 `supported_endpoints`에 `/responses`와 `/chat/completions`가 모두 없을 때만 적용 |
 | `summary.VoiceReply`(`core/api_key/gemini/summary`) | `func(ctx context.Context, text string) (string, error)` | 320자를 넘는 텍스트를 Gemini로 소리 내어 읽기 좋은 답변으로 압축 |
 
 ## 시간 상수
@@ -33,6 +33,24 @@ Agent 인터페이스 밖에 있는 독립 헬퍼 함수를 정리합니다.
 | `WithCacheTTL` | `func(ctx context.Context, ttl string) context.Context` | 공백을 제거한 `"1h"` 같은 프롬프트 캐시 TTL을 첨부. 빈 값이면 `ctx`를 그대로 반환 |
 | `CacheTTL` | `func(ctx context.Context) string` | 첨부된 TTL, 또는 `""` |
 
+## Temperature
+
+| 심볼 | 시그니처 | 설명 |
+|---|---|---|
+| `Temperature` | `int` | `TemperatureNone`, `TemperatureLow`, `TemperatureMedium`, `TemperatureHigh` |
+| `WithTemperature` | `func(ctx context.Context, t Temperature) context.Context` | 요청에 temperature 재정의를 부착 |
+| `ApplyTemperature` | `func(ctx context.Context, body map[string]any)` | context에 따라 `body["temperature"]`를 바꾸거나 제거. 본문에 `temperature`가 없으면 아무것도 하지 않음 |
+| `TEMPERATURE_LOW` / `TEMPERATURE_MEDIUM` / `TEMPERATURE_HIGH` | `const` | 0.3(공급자 기본값) / 0.7 / 0.9 |
+
+## 요청 헬퍼
+
+| 심볼 | 시그니처 | 설명 |
+|---|---|---|
+| `WithPreloadTools` | `func(ctx context.Context, names []string) context.Context` | `claude-code`와 `agy`가 처음부터 스키마를 넣는 도구 이름. 빈 목록이면 `ctx`를 그대로 반환 |
+| `PreloadTools` | `func(ctx context.Context) []string` | 부착된 이름, 없으면 `nil` |
+| `StripReasoning` | `func(messages []Message) []Message` | `ReasoningContent`를 비운 `messages` 복사본. OpenAI 호환 공급자와 `copilot`이 전송 전에 적용 |
+
 ## 관련 문서
 
 - [세션 캐시 키](/ko/core-concepts-sessions): 키와 TTL을 사용하는 공급자
+- [temperature 재정의](/ko/core-concepts-temperature): `temperature`를 보내는 공급자

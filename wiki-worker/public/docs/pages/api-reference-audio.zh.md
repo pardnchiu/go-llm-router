@@ -24,7 +24,7 @@ type TTSResult struct{ Audio []byte; MimeType string }
 | 函式 | 簽名 |
 |---|---|
 | `PCMRate` | `func(mime string) int`，預設 `24000` |
-| `WrapPCM16` | `func(pcm []byte, rate int) []byte` |
+| `WrapPCM16` | `func(pcm []byte, rate int) ([]byte, error)`；補上 44 bytes 的 WAV header，取樣率非正數或超出 header 範圍回傳 `[Invalid]`，PCM 超出 WAV 長度欄位回傳 `[Limit]` |
 
 ## 相關頁面
 

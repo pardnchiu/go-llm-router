@@ -1,6 +1,6 @@
 # go-llm-router - 아키텍처
 
-최종 업데이트: 2026-12-06
+최종 업데이트: 2026-12-16
 
 > [README](./README.ko.md)로 돌아가기
 
@@ -70,6 +70,8 @@ graph TB
         Audio[audio.go<br/>STTAgent / TTSAgent / WrapPCM16]
         DecisionFile[decision.go<br/>DecisionAgent / DecisionBody / HTTPErrorLabel]
         Session[session.go<br/>WithSessionID / SessionUUID]
+        Temp[temperature.go<br/>WithTemperature / ApplyTemperature]
+        Preload[preload_tools.go<br/>WithPreloadTools / PreloadTools]
     end
     Stream --> SSE
     Stream --> Idle
@@ -91,6 +93,8 @@ graph TB
 | `image.go` / `audio.go` | 선택적 멀티모달 인터페이스와 크기, 샘플 레이트, WAV 프레이밍용 순수 헬퍼 |
 | `decision.go` | `DecisionAgent`, 질문과 답변 타입, 공유 요청 빌더와 응답 디코더, HTTP 오류 레이블러 |
 | `session.go` | context 범위의 세션 ID. UUID로 해시되어 공급자가 프롬프트 캐시 키 또는 어피니티 헤더로 전송하며, 요청된 캐시 TTL도 담습니다 |
+| `temperature.go` | context 범위의 temperature 재정의와 `TEMPERATURE_*` 프리셋 |
+| `preload_tools.go` | CLI 공급자가 스키마를 넣을 도구 이름의 context 범위 목록 |
 
 ## 모듈: router
 
@@ -134,7 +138,7 @@ graph TB
 
 | 그룹 | 패키지 | 와이어 형식 |
 |---|---|---|
-| OpenAI 호환 | `openai`, `deepseek`, `mistral`, `nvidia`, `openrouter`, `ollamacloud`, `cloudflare`, `compat` | Chat Completions. 최신 세대 OpenAI 모델은 Responses로 전환 |
+| OpenAI 호환 | `openai`, `deepseek`, `mistral`, `nvidia`, `openrouter`, `ollamacloud`, `cloudflare`, `compat` | Chat Completions. 최신 세대 OpenAI 모델은 Responses로 전환하며, 시스템 프롬프트를 맨 앞의 `developer` input 항목으로 전송 |
 | Anthropic | `claude` | thinking budget 변환을 포함한 Messages API |
 | Google | `gemini` | 원시 JSON Schema 도구(`parametersJsonSchema`)와 `cachedContents`를 사용하는 `:generateContent` |
 | xAI | `grok`(API 키는 `xai@`, OAuth 토큰은 `grok@`) | 두 접두사가 공유하는 본문 빌더와 SSE 파서를 갖춘 Responses API(함수 도구가 있으면 서버 측 `x_search` 도구 추가)와 이미지 엔드포인트. 접두사 간 차이는 `Authorization` 헤더뿐 |
@@ -255,7 +259,7 @@ sequenceDiagram
     Caller->>Router: Config{Name, APIKey/Token}
     Router-->>Caller: llmrouter.Agent
     Caller->>Agent: Send / SendStream
-    Agent->>Core: ClampReasoning / SupportFast / SupportTemperature
+    Agent->>Core: ClampReasoning / SupportFast / SupportTemperature / ApplyTemperature
     Agent->>Agent: 메시지와 도구 변환
     Agent->>API: HTTP 요청
     alt 스트리밍
