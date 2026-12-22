@@ -45,12 +45,22 @@ func (a *Agent) buildBody(messages []llmrouter.Message, tools []llmrouter.Tool, 
 }
 
 func (a *Agent) headers() map[string]string {
-	return map[string]string{
-		"Authorization":      "Bearer " + a.apiKey,
-		"Content-Type":       "application/json",
-		"HTTP-Referer":       "https://agenvoy.com",
-		"X-OpenRouter-Title": "Agenvoy",
+	headers := baseHeaders(a.apiKey)
+	headers["Content-Type"] = "application/json"
+	return headers
+}
+
+func baseHeaders(apiKey string) map[string]string {
+	app := llmrouter.CurrentApp()
+	headers := map[string]string{
+		"Authorization":      "Bearer " + apiKey,
+		"User-Agent":         app.Name,
+		"X-OpenRouter-Title": app.Name,
 	}
+	if app.URL != "" {
+		headers["HTTP-Referer"] = app.URL
+	}
+	return headers
 }
 
 func (a *Agent) Send(ctx context.Context, messages []llmrouter.Message, tools []llmrouter.Tool, reasoning llmrouter.Reasoning, mode llmrouter.Mode) (*llmrouter.Output, int, error) {

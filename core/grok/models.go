@@ -20,6 +20,9 @@ func Models(ctx context.Context, config llmrouter.Config, filter llmrouter.Model
 	}
 
 	client := &http.Client{Timeout: llmrouter.TimeoutHTTPShort}
+	if token, ok := config.Token.(*llmrouter.GrokToken); !ok || token == nil {
+		client = llmrouter.WithUserAgent(client)
+	}
 	data, status, err := go_pkg_http.GET[llmrouter.Models](ctx, client, modelsAPI, map[string]string{
 		"Authorization": "Bearer " + config.APIKey,
 	})

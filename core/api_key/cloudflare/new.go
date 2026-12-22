@@ -29,7 +29,7 @@ func New(config llmrouter.Config) (*Agent, error) {
 	}
 
 	return &Agent{
-		httpClient: llmrouter.NewHTTPClient(),
+		httpClient: llmrouter.WithUserAgent(llmrouter.NewHTTPClient()),
 		model:      config.Model,
 		apiKey:     config.APIKey,
 		accountID:  config.AccountID,

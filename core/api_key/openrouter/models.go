@@ -34,9 +34,7 @@ func Models(ctx context.Context, config llmrouter.Config, filter llmrouter.Model
 	}
 
 	client := &http.Client{Timeout: llmrouter.TimeoutHTTPShort}
-	data, status, err := go_pkg_http.GET[llmrouter.Models](ctx, client, endpoint, map[string]string{
-		"Authorization": "Bearer " + config.APIKey,
-	})
+	data, status, err := go_pkg_http.GET[llmrouter.Models](ctx, client, endpoint, baseHeaders(config.APIKey))
 	if err != nil {
 		return nil, fmt.Errorf("github.com/pardnchiu/go-pkg/http: GET: %w", err)
 	}
