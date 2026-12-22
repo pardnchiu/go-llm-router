@@ -20,7 +20,7 @@ func Models(ctx context.Context, config llmrouter.Config, filter llmrouter.Model
 		return nil, fmt.Errorf("Models: APIKey is required")
 	}
 
-	client := &http.Client{Timeout: llmrouter.TimeoutHTTPShort}
+	client := llmrouter.WithUserAgent(&http.Client{Timeout: llmrouter.TimeoutHTTPShort})
 	data, status, err := go_pkg_http.GET[llmrouter.Models](ctx, client, modelsAPI, map[string]string{
 		"Authorization": "Bearer " + config.APIKey,
 	})

@@ -37,7 +37,7 @@ func New(config llmrouter.Config) (*Agent, error) {
 	}
 
 	return &Agent{
-		httpClient: &http.Client{Timeout: llmrouter.TimeoutHTTPLong},
+		httpClient: llmrouter.WithUserAgent(&http.Client{Timeout: llmrouter.TimeoutHTTPLong}),
 		model:      config.Model,
 		baseURL:    baseURL,
 		apiKey:     config.APIKey,

@@ -25,9 +25,7 @@ func Usage(ctx context.Context, config llmrouter.Config) (llmrouter.UsageRemaini
 	}
 
 	client := &http.Client{Timeout: llmrouter.TimeoutHTTPShort}
-	data, status, err := go_pkg_http.GET[creditsResponse](ctx, client, creditsAPI, map[string]string{
-		"Authorization": "Bearer " + config.APIKey,
-	})
+	data, status, err := go_pkg_http.GET[creditsResponse](ctx, client, creditsAPI, baseHeaders(config.APIKey))
 	if err != nil {
 		return llmrouter.UsageRemaining{}, fmt.Errorf("github.com/pardnchiu/go-pkg/http: GET: %w", err)
 	}

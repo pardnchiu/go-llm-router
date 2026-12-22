@@ -32,6 +32,7 @@ func New(config llmrouter.Config) (*Agent, error) {
 	}
 	a.provider = llmrouter.PROVIDER_XAI
 	a.apiKey = config.APIKey
+	a.httpClient = llmrouter.WithUserAgent(a.httpClient)
 	return a, nil
 }
 

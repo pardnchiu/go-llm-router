@@ -29,7 +29,7 @@ func New(config llmrouter.Config) (*Agent, error) {
 	}
 
 	return &Agent{
-		httpClient: newHTTPClient(),
+		httpClient: llmrouter.WithUserAgent(newHTTPClient()),
 		model:      config.Model,
 		apiKey:     config.APIKey,
 		cacheStore: make(map[string]*geminiCacheEntry),
