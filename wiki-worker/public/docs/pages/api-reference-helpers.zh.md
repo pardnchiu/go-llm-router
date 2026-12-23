@@ -42,6 +42,23 @@ Agent 介面之外的獨立輔助函式。
 | `ApplyTemperature` | `func(ctx context.Context, body map[string]any)` | 依 context 改寫或移除 `body["temperature"]`；body 沒有 `temperature` 時不動作 |
 | `TEMPERATURE_LOW` / `TEMPERATURE_MEDIUM` / `TEMPERATURE_HIGH` | `const` | 0.3（供應商預設）／0.7／0.9 |
 
+## 應用識別與 User-Agent
+
+套用於各 API 金鑰供應商請求的程序全域應用識別設定。
+
+| 符號 | 簽名／值 | 說明 |
+|---|---|---|
+| `DEFAULT_APP_NAME` | `"pardnchiu/go-llm-router"` | 未呼叫 `SetApp` 時的預設 `App.Name` |
+| `DEFAULT_APP_URL` | `"https://github.com/pardnchiu/go-llm-router"` | 未呼叫 `SetApp` 時的預設 `App.URL` |
+| `App` | `struct { Name, URL string }` | 由 `CurrentApp` 回傳的應用識別結構 |
+| `SetApp` | `func(name, url string)` | 以原子操作設定全域 `App` 識別（自動去除前後空白）；`name` 為空時忽略 |
+| `CurrentApp` | `func() App` | 回傳已設定的 `App`，未設定時回傳 `{DEFAULT_APP_NAME, DEFAULT_APP_URL}` |
+| `WithUserAgent` | `func(client *http.Client) *http.Client` | 回傳 `client` 淺拷貝並包裝 `Transport`，在請求未設 `User-Agent` 時自動帶入 `CurrentApp().Name` |
+
+- API 金鑰供應商（`claude`、`openai`、`gemini`、`deepseek`、`mistral`、`nvidia`、`ollamacloud`、`cloudflare`、`compat`、`typesafe`，以及 `core/grok` 的 `xai` API 金鑰模式）均以 `WithUserAgent` 包裝 HTTP client。
+- `openrouter` 於對話、模型清單與用量查詢請求同步送出 `User-Agent`、`X-OpenRouter-Title` 與 `HTTP-Referer`（`App.URL` 非空時）。
+- OAuth 權杖供應商（`codex`、`copilot` 與 `grok` OAuth 模式）不套用 `WithUserAgent`。
+
 ## 請求輔助函式
 
 | 符號 | 簽名 | 說明 |

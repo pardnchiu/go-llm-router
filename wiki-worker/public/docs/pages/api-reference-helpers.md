@@ -42,6 +42,23 @@ Standalone helper functions outside the Agent interfaces.
 | `ApplyTemperature` | `func(ctx context.Context, body map[string]any)` | Rewrites or removes `body["temperature"]` from the context; does nothing when the body has no `temperature` |
 | `TEMPERATURE_LOW` / `TEMPERATURE_MEDIUM` / `TEMPERATURE_HIGH` | `const` | 0.3 (provider default) / 0.7 / 0.9 |
 
+## App identity and User-Agent
+
+Process-wide application identity applied to API-key provider requests.
+
+| Symbol | Signature / Value | Description |
+|---|---|---|
+| `DEFAULT_APP_NAME` | `"pardnchiu/go-llm-router"` | Default `App.Name` when `SetApp` has not been called |
+| `DEFAULT_APP_URL` | `"https://github.com/pardnchiu/go-llm-router"` | Default `App.URL` when `SetApp` has not been called |
+| `App` | `struct { Name, URL string }` | Application identity returned by `CurrentApp` |
+| `SetApp` | `func(name, url string)` | Atomically sets the process-wide `App` identity (trimmed); an empty `name` is ignored |
+| `CurrentApp` | `func() App` | Returns the configured `App`, or `{DEFAULT_APP_NAME, DEFAULT_APP_URL}` by default |
+| `WithUserAgent` | `func(client *http.Client) *http.Client` | Returns a shallow copy of `client` whose transport sets `User-Agent` to `CurrentApp().Name` when the request has no `User-Agent` header |
+
+- API-key providers (`claude`, `openai`, `gemini`, `deepseek`, `mistral`, `nvidia`, `ollamacloud`, `cloudflare`, `compat`, `typesafe`, and `xai` API-key mode in `core/grok`) wrap their HTTP clients with `WithUserAgent`.
+- `openrouter` sets `User-Agent`, `X-OpenRouter-Title`, and `HTTP-Referer` (when `App.URL` is non-empty) on chat, model listing, and usage requests.
+- OAuth token providers (`codex`, `copilot`, and `grok` OAuth mode) do not use `WithUserAgent`.
+
 ## Request helpers
 
 | Symbol | Signature | Description |

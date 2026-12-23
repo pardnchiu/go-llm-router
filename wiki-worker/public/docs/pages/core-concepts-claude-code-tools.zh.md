@@ -45,7 +45,7 @@ prompt 要求模型以下列格式回覆：
 
 | 形狀 | 參數 |
 |---|---|
-| `<tool_call name="X">{json}</tool_call>` | JSON body 原樣使用；body 內含結尾標籤時仍完整讀取；JSON body 完整且後面直接是回覆結尾或下一個開頭標籤時，可省略 `</tool_call>` |
+| `<tool_call name="X">{json}</tool_call>` | JSON body 原樣使用（JSON 字串值內未轉義的原始控制字元 `< 0x20` 會自動轉義為 `\uXXXX`，但前面緊接 `\` 者除外）；body 內含結尾標籤時仍完整讀取；JSON body 完整且後面直接是回覆結尾或下一個開頭標籤時，可省略 `</tool_call>` |
 | `<invoke name="X">` 搭配 `<parameter name="k">v</parameter>` 子元素 | 重組為 JSON 物件；每個值能以 JSON 解析就解析，否則保留為字串 |
 | `<invoke_tool name="X">` 搭配參數 | 同 `invoke` |
 | `<invoke_tool>` 搭配 `name` 與 `arguments` 參數 | 名稱與參數由這兩個參數讀取 |

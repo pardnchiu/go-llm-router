@@ -1,6 +1,16 @@
 [
   {
     "package": "core",
+    "name": "DEFAULT_APP_NAME",
+    "kind": "const-or-var"
+  },
+  {
+    "package": "core",
+    "name": "DEFAULT_APP_URL",
+    "kind": "const-or-var"
+  },
+  {
+    "package": "core",
     "name": "StreamProbeInterval",
     "kind": "const-or-var"
   },
@@ -311,6 +321,11 @@
   },
   {
     "package": "core",
+    "name": "SetApp",
+    "kind": "func"
+  },
+  {
+    "package": "core",
     "name": "SetIdleWindow",
     "kind": "func"
   },
@@ -376,6 +391,11 @@
   },
   {
     "package": "core",
+    "name": "WithUserAgent",
+    "kind": "func"
+  },
+  {
+    "package": "core",
     "name": "WrapPCM16",
     "kind": "func"
   },
@@ -383,6 +403,16 @@
     "package": "core",
     "name": "Agent",
     "kind": "type"
+  },
+  {
+    "package": "core",
+    "name": "App",
+    "kind": "type"
+  },
+  {
+    "package": "core",
+    "name": "CurrentApp",
+    "kind": "func"
   },
   {
     "package": "core",

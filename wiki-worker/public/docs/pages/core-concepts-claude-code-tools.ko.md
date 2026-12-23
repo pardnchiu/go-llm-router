@@ -45,7 +45,7 @@ ctx = llmrouter.WithPreloadTools(ctx, []string{"read_file", "run_command"})
 
 | 형태 | 인수 |
 |---|---|
-| `<tool_call name="X">{json}</tool_call>` | JSON 본문을 그대로 사용; 닫는 태그가 들어 있는 본문도 통째로 읽음; JSON 본문이 완결되고 바로 뒤가 응답의 끝이거나 다음 여는 태그이면 `</tool_call>`을 생략해도 됨 |
+| `<tool_call name="X">{json}</tool_call>` | JSON 본문을 그대로 사용(JSON 문자열 값 안의 이스케이프되지 않은 제어 문자 `< 0x20`은 직전에 `\`가 없으면 자동으로 `\uXXXX`로 이스케이프됨); 닫는 태그가 들어 있는 본문도 통째로 읽음; JSON 본문이 완결되고 바로 뒤가 응답의 끝이거나 다음 여는 태그이면 `</tool_call>`을 생략해도 됨 |
 | `<parameter name="k">v</parameter>` 자식을 가진 `<invoke name="X">` | JSON 객체로 재구성; 각 값은 가능하면 JSON으로 디코딩하고, 아니면 문자열로 유지 |
 | 매개변수를 가진 `<invoke_tool name="X">` | `invoke`와 동일 |
 | `name`과 `arguments` 매개변수를 가진 `<invoke_tool>` | 이름과 인수를 해당 매개변수에서 읽음 |

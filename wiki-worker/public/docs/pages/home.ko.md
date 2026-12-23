@@ -12,7 +12,7 @@
 
 > Claude Code, OpenRouter, Gemini 등 16개 공급자와 모든 OpenAI 호환 엔드포인트를 하나의 LLM API로 다루는 Go LLM 라이브러리
 
-> `Agenvoy` [2741d4a](https://github.com/agenvoy/Agenvoy/commit/2741d4a3be70c5bfac1bba9e1d5d54a65db15acd)에서 독립 패키지로 분리되었습니다
+> Agenvoy [2741d4a](https://github.com/agenvoy/Agenvoy/commit/2741d4a3be70c5bfac1bba9e1d5d54a65db15acd)에서 독립 패키지로 분리되었습니다
 >
 > **v0.28.17부터** Agenvoy의 LLM 공급자는 모두 이 패키지 `go-llm-router`로 통합되어 대체되었습니다.
 

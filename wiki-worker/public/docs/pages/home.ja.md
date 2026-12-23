@@ -12,7 +12,7 @@
 
 > Claude Code、OpenRouter、Gemini など 16 のプロバイダーと任意の OpenAI 互換エンドポイントを 1 つの LLM API で扱える Go 製 LLM ライブラリ
 
-> `Agenvoy` [2741d4a](https://github.com/agenvoy/Agenvoy/commit/2741d4a3be70c5bfac1bba9e1d5d54a65db15acd) から独立したパッケージとして切り出されました
+> Agenvoy [2741d4a](https://github.com/agenvoy/Agenvoy/commit/2741d4a3be70c5bfac1bba9e1d5d54a65db15acd) から独立したパッケージとして切り出されました
 >
 > **v0.28.17 以降**、Agenvoy の LLM プロバイダーはこのパッケージ `go-llm-router` に統一・置き換えられています。
 

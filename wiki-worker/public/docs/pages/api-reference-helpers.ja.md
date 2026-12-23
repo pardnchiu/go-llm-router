@@ -42,6 +42,23 @@ Agent インターフェースの外にある、単独で使えるヘルパー�
 | `ApplyTemperature` | `func(ctx context.Context, body map[string]any)` | context に従って `body["temperature"]` を書き換えるか削除。ボディに `temperature` がなければ何もしない |
 | `TEMPERATURE_LOW` / `TEMPERATURE_MEDIUM` / `TEMPERATURE_HIGH` | `const` | 0.3（プロバイダーのデフォルト）/ 0.7 / 0.9 |
 
+## アプリ識別と User-Agent
+
+API キー型プロバイダーのリクエストに適用される、プロセス全体のアプリ識別設定です。
+
+| シンボル | シグネチャ / 値 | 説明 |
+|---|---|---|
+| `DEFAULT_APP_NAME` | `"pardnchiu/go-llm-router"` | `SetApp` 未呼び出し時のデフォルト `App.Name` |
+| `DEFAULT_APP_URL` | `"https://github.com/pardnchiu/go-llm-router"` | `SetApp` 未呼び出し時のデフォルト `App.URL` |
+| `App` | `struct { Name, URL string }` | `CurrentApp` が返すアプリ識別情報 |
+| `SetApp` | `func(name, url string)` | プロセス全体の `App` をアトミックに設定（前後の空白を除去）。`name` が空の場合は無視 |
+| `CurrentApp` | `func() App` | 設定済みの `App` を返します。未設定時は `{DEFAULT_APP_NAME, DEFAULT_APP_URL}` |
+| `WithUserAgent` | `func(client *http.Client) *http.Client` | `client` のシャローコピーを返し、リクエストに `User-Agent` ヘッダーがない場合に `CurrentApp().Name` を自動付与する `Transport` でラップします |
+
+- API キー型プロバイダー（`claude`、`openai`、`gemini`、`deepseek`、`mistral`、`nvidia`、`ollamacloud`、`cloudflare`、`compat`、`typesafe`、および `core/grok` の `xai` API キーモード）は HTTP クライアントを `WithUserAgent` でラップします。
+- `openrouter` はチャット、モデル一覧、使用量照会の各リクエストで `User-Agent`、`X-OpenRouter-Title`、`HTTP-Referer`（`App.URL` が空でない場合）を送信します。
+- OAuth トークン型プロバイダー（`codex`、`copilot`、`grok` の OAuth モード）には `WithUserAgent` は適用されません。
+
 ## リクエストヘルパー
 
 | シンボル | シグネチャ | 説明 |

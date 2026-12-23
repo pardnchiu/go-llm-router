@@ -3,7 +3,7 @@ const crypto = require("crypto");
 const path = require("path");
 const { Parse } = require("@pardnchiu/nanomd");
 
-const TEMPLATE_VERSION = "10.4.0"; // wiki-generate template version; see references/templates/CHANGELOG.md
+const TEMPLATE_VERSION = "10.4.3"; // wiki-generate template version; see references/templates/CHANGELOG.md
 
 // === Site config — filled in by wiki-generate when this template is copied into a project ===
 const SITE_NAME = "go-llm-router";
@@ -594,13 +594,12 @@ function renderPage(slug, title, description, keywords, sidebar, content, toc, l
   const homeHref = `${prefix}/`;
   const isReleased = slug === "released" || slug.startsWith("released/");
   const base = `${DOMAIN}${prefix}`;
-  const canonical = `${DOMAIN}${slug === "released" ? "/released/" : pathOf(lang, slug)}`;
+  const canonical = slug === "home" ? `${base}/` : slug === "released" ? `${base}/released/` : `${base}/${slug}`;
   const keywordList = keywords.split(",").map(k => k.trim()).filter(Boolean);
   const fullKeywords = [...keywordList, ...BRAND_KEYWORDS.filter(k => !keywordList.includes(k))].join(", ");
   const fullTitle = slug === "home" ? HOME_TITLES[lang] : `${title}${ui.sep}${SITE_NAME}`;
 
-  const peers = seoLocales.get(slug) || [];
-  const variants = isReleased || slug === "404" || peers.length < 2 ? [] : peers.map(l => [l, `${DOMAIN}${pathOf(l, slug)}`]);
+  const variants = isReleased || LANGS.length < 2 ? [] : LANGS.filter(l => hasPage(l, slug)).map(l => [l, `${DOMAIN}${pathOf(l, slug)}`]);
   const xDefault = X_DEFAULT && variants.length ? (variants.find(([l]) => l === X_DEFAULT) || variants[0])[1] : "";
   const altLinks = [
     ...variants.map(([l, url]) => `<link rel="alternate" hreflang="${LANG_META[l].hreflang}" href="${url}" />`),
@@ -667,15 +666,7 @@ function renderPage(slug, title, description, keywords, sidebar, content, toc, l
       "author": { "@id": PERSON_ID },
       "publisher": publisher,
     };
-  const breadcrumb = slug === "home" || slug === "404" ? null : {
-    "@type": "BreadcrumbList",
-    "@id": `${canonical}#breadcrumb`,
-    "itemListElement": [
-      { "@type": "ListItem", "position": 1, "name": SITE_NAME, "item": `${base}/` },
-      { "@type": "ListItem", "position": 2, "name": title, "item": canonical },
-    ],
-  };
-  const graphOf = dateProps => [person, ...(org ? [org] : []), website, nodeOf(dateProps), ...(breadcrumb ? [breadcrumb] : [])];
+  const graphOf = dateProps => org ? [person, org, website, nodeOf(dateProps)] : [person, website, nodeOf(dateProps)];
   if (typeof dates === "function") dates = dates();
   const graph = graphOf(dates ? { "datePublished": dates.published, "dateModified": dates.modified } : {});
   const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@graph": graph });
@@ -810,7 +801,6 @@ for (const lang of LANGS) fs.mkdirSync(langDir(lang), { recursive: true });
 
 const allSlugs = NAV.flatMap(g => g.items.map(i => i.slug));
 const buildOrder = [...allSlugs.filter(s => s !== "updates"), "updates"];
-const seoLocales = new Map(buildOrder.map(s => [s, LANGS.filter(l => hasPage(l, s))]));
 const builtSlugs = Object.fromEntries(LANGS.map(l => [l, []]));
 const pageMd = Object.fromEntries(LANGS.map(l => [l, {}]));
 const fullText = Object.fromEntries(LANGS.map(l => [l, []]));
@@ -864,7 +854,7 @@ for (const slug of buildOrder) {
     continue;
   }
   for (const lang of LANGS) {
-    if (seoLocales.get(slug).includes(lang)) buildPage(slug, lang);
+    if (hasPage(lang, slug)) buildPage(slug, lang);
   }
 }
 for (const lang of SUB_LANGS) {
@@ -1006,14 +996,17 @@ if (!HAS_SEO) {
 // === sitemap.xml ===
 const lastmodOf = key => DATES[key]?.modified || BUILD_DATE;
 let sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
-const sitemapPaths = new Set();
-for (const lang of LANGS) {
+sitemap += `  <url><loc>${DOMAIN}/</loc><lastmod>${lastmodOf(dateKeyOf(ROOT_LANG, "home"))}</lastmod></url>\n`;
+for (const slug of allSlugs) {
+  if (slug === "home") continue;
+  if (!DATES[dateKeyOf(ROOT_LANG, slug)]) continue;
+  sitemap += `  <url><loc>${DOMAIN}${pathOf(ROOT_LANG, slug)}</loc><lastmod>${lastmodOf(dateKeyOf(ROOT_LANG, slug))}</lastmod></url>\n`;
+}
+for (const lang of SUB_LANGS) {
+  if (builtSlugs[lang].includes("home")) sitemap += `  <url><loc>${DOMAIN}${pathOf(lang, "home")}</loc><lastmod>${lastmodOf(dateKeyOf(lang, "home"))}</lastmod></url>\n`;
   for (const slug of builtSlugs[lang]) {
-    if (slug === "404" || slug === "released" || slug.startsWith("released/")) continue;
-    const route = pathOf(lang, slug);
-    if (sitemapPaths.has(route)) throw new Error(`Duplicate sitemap route: ${route}`);
-    sitemapPaths.add(route);
-    sitemap += `  <url><loc>${escapeHtml(`${DOMAIN}${route}`)}</loc><lastmod>${lastmodOf(dateKeyOf(lang, slug))}</lastmod></url>\n`;
+    if (slug === "home") continue;
+    sitemap += `  <url><loc>${DOMAIN}${pathOf(lang, slug)}</loc><lastmod>${lastmodOf(dateKeyOf(lang, slug))}</lastmod></url>\n`;
   }
 }
 sitemap += `</urlset>\n`;
@@ -1027,7 +1020,7 @@ const contentUsage = aiprefPairs.map(([k, v]) => `${k}=${v}`).join(", ");
 const contentSignal = signalPairs.map(([k, v]) => `${k}=${v === "y" ? "yes" : "no"}`).join(", ");
 const robots = `User-agent: *
 Allow: /
-${contentUsage ? `Content-Usage: ${contentUsage}\n` : ""}${contentSignal ? `Content-signal: ${contentSignal}\n` : ""}${AI_TRAIN === "y" || AI_TRAIN === "n" ? `\nUser-Agent: __usage_ai-training\n${AI_TRAIN === "y" ? "Allow" : "Disallow"}: /\n` : ""}
+${contentSignal ? `Content-signal: ${contentSignal}\n` : ""}${AI_TRAIN === "y" || AI_TRAIN === "n" ? `\nUser-Agent: __usage_ai-training\n${AI_TRAIN === "y" ? "Allow" : "Disallow"}: /\n` : ""}
 Sitemap: ${DOMAIN}/sitemap.xml
 `;
 fs.writeFileSync(path.join(__dirname, "public/robots.txt"), robots);

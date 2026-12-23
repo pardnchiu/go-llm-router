@@ -42,6 +42,23 @@ Agent 인터페이스 밖에 있는 독립 헬퍼 함수를 정리합니다.
 | `ApplyTemperature` | `func(ctx context.Context, body map[string]any)` | context에 따라 `body["temperature"]`를 바꾸거나 제거. 본문에 `temperature`가 없으면 아무것도 하지 않음 |
 | `TEMPERATURE_LOW` / `TEMPERATURE_MEDIUM` / `TEMPERATURE_HIGH` | `const` | 0.3(공급자 기본값) / 0.7 / 0.9 |
 
+## 앱 식별 및 User-Agent
+
+API 키 기반 공급자 요청에 적용되는 프로세스 전역 앱 식별 설정입니다.
+
+| 심볼 | 시그니처 / 값 | 설명 |
+|---|---|---|
+| `DEFAULT_APP_NAME` | `"pardnchiu/go-llm-router"` | `SetApp`을 호출하지 않았을 때의 기본 `App.Name` |
+| `DEFAULT_APP_URL` | `"https://github.com/pardnchiu/go-llm-router"` | `SetApp`을 호출하지 않았을 때의 기본 `App.URL` |
+| `App` | `struct { Name, URL string }` | `CurrentApp`이 반환하는 앱 식별 정보 |
+| `SetApp` | `func(name, url string)` | 프로세스 전역 `App`을 원자적으로 설정(앞뒤 공백 제거). `name`이 비어 있으면 무시 |
+| `CurrentApp` | `func() App` | 설정된 `App`을 반환하며, 미설정 시 `{DEFAULT_APP_NAME, DEFAULT_APP_URL}` 반환 |
+| `WithUserAgent` | `func(client *http.Client) *http.Client` | `client`의 얕은 복사본을 반환하고, 요청에 `User-Agent` 헤더가 없으면 `CurrentApp().Name`을 자동 설정하는 `Transport`로 감쌈 |
+
+- API 키 공급자(`claude`, `openai`, `gemini`, `deepseek`, `mistral`, `nvidia`, `ollamacloud`, `cloudflare`, `compat`, `typesafe`, 그리고 `core/grok`의 `xai` API 키 모드)는 HTTP 클라이언트를 `WithUserAgent`로 감쌉니다.
+- `openrouter`는 채팅, 모델 목록, 사용량 조회 요청에 `User-Agent`, `X-OpenRouter-Title`, `HTTP-Referer`(`App.URL`이 비어 있지 않을 때)를 함께 전송합니다.
+- OAuth 토큰 공급자(`codex`, `copilot`, `grok` OAuth 모드)에는 `WithUserAgent`가 적용되지 않습니다.
+
 ## 요청 헬퍼
 
 | 심볼 | 시그니처 | 설명 |

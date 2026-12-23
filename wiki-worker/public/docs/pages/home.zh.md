@@ -12,7 +12,7 @@
 
 > Go LLM 函式庫，以單一 LLM API 串接 Claude Code、OpenRouter、Gemini 等 16 家供應商與任何 OpenAI 相容端點
 
-> 自 `Agenvoy` [2741d4a](https://github.com/agenvoy/Agenvoy/commit/2741d4a3be70c5bfac1bba9e1d5d54a65db15acd) 抽離為獨立套件
+> 自 Agenvoy [2741d4a](https://github.com/agenvoy/Agenvoy/commit/2741d4a3be70c5bfac1bba9e1d5d54a65db15acd) 抽離為獨立套件
 >
 > **自 v0.28.17 起**，Agenvoy 的 LLM 供應商全面改由本套件 `go-llm-router` 提供。
 

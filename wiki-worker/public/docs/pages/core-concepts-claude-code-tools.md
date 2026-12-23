@@ -45,7 +45,7 @@ The parser also accepts the shapes models produce on their own:
 
 | Shape | Arguments |
 |---|---|
-| `<tool_call name="X">{json}</tool_call>` | the JSON body as-is; a body that contains closing tags is still read whole; `</tool_call>` may be omitted when the JSON body is complete and is followed by the end of the reply or the next opening tag |
+| `<tool_call name="X">{json}</tool_call>` | the JSON body as-is (unescaped raw control characters `< 0x20` inside JSON string values are automatically escaped as `\uXXXX` unless preceded by `\`); a body that contains closing tags is still read whole; `</tool_call>` may be omitted when the JSON body is complete and is followed by the end of the reply or the next opening tag |
 | `<invoke name="X">` with `<parameter name="k">v</parameter>` children | rebuilt as a JSON object; each value is JSON-decoded when possible, otherwise kept as a string |
 | `<invoke_tool name="X">` with parameters | same as `invoke` |
 | `<invoke_tool>` with `name` and `arguments` parameters | name and arguments read from those parameters |
