@@ -1,6 +1,6 @@
 # go-llm-router - Architecture
 
-Last updated: 2026-12-16
+Last updated: 2026-12-24
 
 > Back to [README](../README.md)
 
@@ -72,6 +72,7 @@ graph TB
         Session[session.go<br/>WithSessionID / SessionUUID]
         Temp[temperature.go<br/>WithTemperature / ApplyTemperature]
         Preload[preload_tools.go<br/>WithPreloadTools / PreloadTools]
+        AppID[app.go<br/>SetApp / CurrentApp / WithUserAgent]
     end
     Stream --> SSE
     Stream --> Idle
@@ -95,6 +96,7 @@ graph TB
 | `session.go` | Context-scoped session ID, hashed into a UUID that providers send as a prompt-cache key or affinity header, plus a requested cache TTL |
 | `temperature.go` | Context-scoped temperature override and the `TEMPERATURE_*` presets |
 | `preload_tools.go` | Context-scoped list of tool names whose schemas CLI providers inline |
+| `app.go` | Process-wide atomic app identity (`SetApp` / `CurrentApp`) and `WithUserAgent` HTTP transport wrapper used by API-key and Grok clients |
 
 ## Module: router
 

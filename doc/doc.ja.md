@@ -1,6 +1,6 @@
 # go-llm-router - ドキュメント
 
-最終更新：2026-12-16
+最終更新：2026-12-24
 
 > [README](./README.ja.md) に戻る
 
@@ -67,6 +67,16 @@ v1.0.0 ではパッケージを認証方式ごとに移動し、いくつかの�
 `claude-code` と `agy` は独自の認証情報を保存しません。ローカルでログイン済みの `claude` / `agy` CLI を駆動し、`router.Config.EnableBinary` が `true` でない限り構築を拒否します（`New` は `[Denied] claudecode: New: EnableBinary is required` / `[Denied] agy: New: EnableBinary is required` を返します）。
 
 `agy` は ACP（`agy acp`）ではなく CLI のヘッドレス stream-json モードで CLI を駆動し、`claude-code` と同じ構成を保つことで、2 つの CLI プロバイダーが 1 つの実装パターンを共有します。これらのプロバイダーは `Send` しか実装していないため、ACP がストリーミングする思考テキストには受け手がありません。
+
+### アプリケーション識別子と User-Agent
+
+起動時に `llmrouter.SetApp(name, url)` を 1 回呼ぶと、外部向け HTTP リクエストにアプリケーション情報を付与できます：
+
+```go
+llmrouter.SetApp("my-app", "https://example.com")
+```
+
+API キー方式のプロバイダー（`core/api_key/*`）と Grok API キークライアントは `llmrouter.WithUserAgent` で HTTP クライアントをラップし、`User-Agent` が未設定のときに `CurrentApp().Name`（デフォルトは `pardnchiu/go-llm-router`）を設定します。OpenRouter も `Send`、`Models`、`Usage` で `HTTP-Referer` と `X-Title` に `CurrentApp().URL` と `CurrentApp().Name` を使用します。空の名前は無視されます。
 
 ## 使い方
 
@@ -683,6 +693,8 @@ type UsageRemaining struct {
 |---|---|---|
 | `NewHTTPClient` | `func() *http.Client` | `TimeoutHTTPLong`（15 分）のタイムアウト |
 | `NewStreamHTTPClient` | `func() *http.Client` | `TimeoutHTTPShort`（15 秒）のレスポンスヘッダータイムアウトを追加。`codex`、`xai` / `grok`、Codex / Grok の OAuth リクエストで使用 |
+| `App` / `SetApp` / `CurrentApp` | `struct{Name, URL}` / `func(name, url string)` / `func() App` | `User-Agent` と OpenRouter の `HTTP-Referer` / `X-Title` ヘッダーに使うプロセス全体の原子的アプリ識別子。デフォルトは `DEFAULT_APP_NAME`（`pardnchiu/go-llm-router`）と `DEFAULT_APP_URL` |
+| `WithUserAgent` | `func(client *http.Client) *http.Client` | `User-Agent` が未設定のとき `CurrentApp().Name` を設定する transport でクライアントを複製。API キー方式のプロバイダーと Grok API キークライアントで使用 |
 | `TimeoutHTTPShort` / `TimeoutHTTPLong` / `TimeoutWait` | `time.Duration` | 15 秒：一覧取得・使用量・ヘッダーのタイムアウト / 15 分：リクエストのタイムアウト / 10 分：device code の待機と Gemini のアイドルウィンドウ |
 | `IntervalBackoff` / `ExpiryToken` / `ExpirySafety` | `time.Duration` | 5 秒：device code のポーリング間隔 / 1 時間：トークンのデフォルト有効期間と Gemini のキャッシュ TTL / 60 秒：リフレッシュの余裕 |
 | `SupportTemperature` | `func(providerName, model string) bool` | Claude、`gpt-5` 系、`deepseek-reasoner`、Gemini のプレビュー版は `temperature` を拒否 |

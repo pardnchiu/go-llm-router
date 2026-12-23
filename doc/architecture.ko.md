@@ -1,6 +1,6 @@
 # go-llm-router - 아키텍처
 
-최종 업데이트: 2026-12-16
+최종 업데이트: 2026-12-24
 
 > [README](./README.ko.md)로 돌아가기
 
@@ -72,6 +72,7 @@ graph TB
         Session[session.go<br/>WithSessionID / SessionUUID]
         Temp[temperature.go<br/>WithTemperature / ApplyTemperature]
         Preload[preload_tools.go<br/>WithPreloadTools / PreloadTools]
+        AppID[app.go<br/>SetApp / CurrentApp / WithUserAgent]
     end
     Stream --> SSE
     Stream --> Idle
@@ -95,6 +96,7 @@ graph TB
 | `session.go` | context 범위의 세션 ID. UUID로 해시되어 공급자가 프롬프트 캐시 키 또는 어피니티 헤더로 전송하며, 요청된 캐시 TTL도 담습니다 |
 | `temperature.go` | context 범위의 temperature 재정의와 `TEMPERATURE_*` 프리셋 |
 | `preload_tools.go` | CLI 공급자가 스키마를 넣을 도구 이름의 context 범위 목록 |
+| `app.go` | 프로세스 전역 원자적 앱 식별자(`SetApp` / `CurrentApp`)와 API 키 및 Grok 클라이언트가 사용하는 `WithUserAgent` HTTP transport 래퍼 |
 
 ## 모듈: router
 
