@@ -1,6 +1,6 @@
 # go-llm-router - 架構
 
-最後更新：2026-12-16
+最後更新：2026-12-24
 
 > 返回 [README](./README.zh.md)
 
@@ -72,6 +72,7 @@ graph TB
         Session[session.go<br/>WithSessionID / SessionUUID]
         Temp[temperature.go<br/>WithTemperature / ApplyTemperature]
         Preload[preload_tools.go<br/>WithPreloadTools / PreloadTools]
+        AppID[app.go<br/>SetApp / CurrentApp / WithUserAgent]
     end
     Stream --> SSE
     Stream --> Idle
@@ -95,6 +96,7 @@ graph TB
 | `session.go` | 以 context 傳遞 session ID，雜湊為 UUID 後由供應商作為前綴快取鍵或 affinity header 送出，並傳遞指定的快取 TTL |
 | `temperature.go` | 以 context 傳遞的 temperature 覆寫與 `TEMPERATURE_*` 預設值 |
 | `preload_tools.go` | 以 context 傳遞、由 CLI 供應商預先內嵌 schema 的工具名稱清單 |
+| `app.go` | 全行程原子的應用識別（`SetApp`／`CurrentApp`）與 `WithUserAgent` HTTP transport 包裝器，供 API key 與 Grok client 使用 |
 
 ## 模組：router
 

@@ -1,6 +1,6 @@
 # go-llm-router - Documentation
 
-Last updated: 2026-12-16
+Last updated: 2026-12-24
 
 > Back to [README](../README.md)
 
@@ -67,6 +67,16 @@ All three fall back to the legacy key `agenvoy.<provider>.token` on read.
 `claude-code` and `agy` store no credential of their own: they drive the locally logged-in `claude` / `agy` CLI and refuse to build unless `router.Config.EnableBinary` is `true` (`New` returns `[Denied] claudecode: New: EnableBinary is required` / `[Denied] agy: New: EnableBinary is required`).
 
 `agy` drives the CLI through its headless stream-json mode rather than ACP (`agy acp`), keeping the same packaging as `claude-code` so both CLI providers share one implementation pattern; ACP's streamed thought text has no consumer while these providers implement `Send` only.
+
+### Application identity and User-Agent
+
+Call `llmrouter.SetApp(name, url)` once at startup to identify your application on outbound HTTP requests:
+
+```go
+llmrouter.SetApp("my-app", "https://example.com")
+```
+
+API-key providers (`core/api_key/*`) and Grok API-key clients wrap their HTTP clients with `llmrouter.WithUserAgent`, which sets `User-Agent` to `CurrentApp().Name` when unset (default `pardnchiu/go-llm-router`). OpenRouter also reads `CurrentApp().URL` and `CurrentApp().Name` for `HTTP-Referer` and `X-Title` across `Send`, `Models`, and `Usage`. Blank names are ignored.
 
 ## Usage
 
@@ -683,6 +693,8 @@ Every package exposes `Usage(ctx context.Context, config llmrouter.Config) (llmr
 |---|---|---|
 | `NewHTTPClient` | `func() *http.Client` | `TimeoutHTTPLong` (15-minute) timeout |
 | `NewStreamHTTPClient` | `func() *http.Client` | Adds a `TimeoutHTTPShort` (15-second) response-header timeout; used by `codex`, `xai` / `grok`, and the Codex / Grok OAuth requests |
+| `App` / `SetApp` / `CurrentApp` | `struct{Name, URL}` / `func(name, url string)` / `func() App` | Process-wide atomic app identity used for `User-Agent` and OpenRouter `HTTP-Referer` / `X-Title` headers; defaults to `DEFAULT_APP_NAME` (`pardnchiu/go-llm-router`) and `DEFAULT_APP_URL` |
+| `WithUserAgent` | `func(client *http.Client) *http.Client` | Clones the client with a transport that sets `User-Agent` to `CurrentApp().Name` when unset; used by API-key providers and Grok API-key clients |
 | `TimeoutHTTPShort` / `TimeoutHTTPLong` / `TimeoutWait` | `time.Duration` | 15 s listing, usage, and header timeout / 15 min request timeout / 10 min device code wait and Gemini idle window |
 | `IntervalBackoff` / `ExpiryToken` / `ExpirySafety` | `time.Duration` | 5 s device code poll step / 1 h default token lifetime and Gemini cache TTL / 60 s refresh margin |
 | `SupportTemperature` | `func(providerName, model string) bool` | Claude, the `gpt-5` family, `deepseek-reasoner`, and Gemini previews reject `temperature` |

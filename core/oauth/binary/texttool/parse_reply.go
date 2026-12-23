@@ -3,6 +3,7 @@ package texttool
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"regexp"
 	"slices"
 	"strings"
@@ -233,19 +234,61 @@ func jsonToolCallBody(text string, bodyStart int) (string, int, bool) {
 	jsonStart := len(text) - len(trimmed)
 	decoder := json.NewDecoder(strings.NewReader(trimmed))
 	var raw json.RawMessage
-	if decoder.Decode(&raw) != nil {
-		return "", 0, false
+	var body string
+	var jsonEnd int
+	if decoder.Decode(&raw) == nil {
+		jsonEnd = jsonStart + int(decoder.InputOffset())
+		body = text[jsonStart:jsonEnd]
+	} else {
+		escaped, size, ok := escapeControlChars(trimmed)
+		if !ok {
+			return "", 0, false
+		}
+		jsonEnd = jsonStart + size
+		body = escaped
 	}
-	jsonEnd := jsonStart + int(decoder.InputOffset())
 	after := strings.TrimLeft(text[jsonEnd:], " \t\r\n")
 	if open := toolCallOpenPattern.FindStringIndex(after); after == "" || (open != nil && open[0] == 0) {
-		return text[jsonStart:jsonEnd], len(text) - len(after), true
+		return body, len(text) - len(after), true
 	}
 	closing := toolCallClosePattern.FindStringIndex(after)
 	if closing == nil || closing[0] != 0 {
 		return "", 0, false
 	}
-	return text[jsonStart:jsonEnd], len(text) - len(after) + closing[1], true
+	return body, len(text) - len(after) + closing[1], true
+}
+
+func escapeControlChars(text string) (string, int, bool) {
+	var body strings.Builder
+	depth, inString, escaped := 0, false, false
+	for i := 0; i < len(text); i++ {
+		c := text[i]
+		if inString && c < 0x20 {
+			if escaped {
+				return "", 0, false
+			}
+			fmt.Fprintf(&body, `\u%04x`, c)
+			continue
+		}
+		body.WriteByte(c)
+		switch {
+		case escaped:
+			escaped = false
+		case inString && c == '\\':
+			escaped = true
+		case c == '"':
+			inString = !inString
+		case inString:
+		case c == '{' || c == '[':
+			depth++
+		case c == '}' || c == ']':
+			depth--
+			if depth == 0 {
+				return body.String(), i + 1, json.Valid([]byte(body.String()))
+			}
+		}
+	}
+	return "", 0, false
 }
 
 func wrappedCall(body string) (string, string) {

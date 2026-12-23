@@ -172,6 +172,42 @@ func TestParseReplyToolCalls(t *testing.T) {
 			content: "",
 			finish:  "tool_calls",
 		},
+		{
+			name:    "extra whitespace around name and opener",
+			text:    "<tool_call  name=\"read\"  >{\"path\": \"a\"}</tool_call><tool_call\tname=\"write\" :{\"path\": \"b\"}</tool_call>",
+			calls:   []wantCall{{"read", `{"path": "a"}`}, {"write", `{"path": "b"}`}},
+			content: "",
+			finish:  "tool_calls",
+		},
+
+		// unescaped control characters inside JSON string values (2026/12/24): raw \n/\r/\t are escaped as \uXXXX
+		{
+			name:    "raw newline and tab in json string",
+			text:    "<tool_call name=\"write\">{\"path\": \"a.txt\", \"content\": \"line1\n\tline2\"}</tool_call>",
+			calls:   []wantCall{{"write", `{"path": "a.txt", "content": "line1\u000a\u0009line2"}`}},
+			content: "",
+			finish:  "tool_calls",
+		},
+		{
+			name:    "raw crlf in nested json with escaped quotes and close tag",
+			text:    "<tool_call name=\"write\">{\"files\": [{\"body\": \"say \\\"hi\\\"\r\n</tool_call>\\\\\"}]}</tool_call>",
+			calls:   []wantCall{{"write", `{"files": [{"body": "say \"hi\"\u000d\u000a</tool_call>\\"}]}`}},
+			content: "",
+			finish:  "tool_calls",
+		},
+		{
+			name:    "raw newline in unclosed json back to back",
+			text:    "<tool_call name=\"write\">{\"content\": \"a\nb\"}\n<tool_call name=\"read\">{\"path\": \"c\"}",
+			calls:   []wantCall{{"write", `{"content": "a\u000ab"}`}, {"read", `{"path": "c"}`}},
+			content: "",
+			finish:  "tool_calls",
+		},
+		{
+			name:    "escaped raw newline in unclosed json rejected",
+			text:    "<tool_call name=\"write\">{\"content\": \"a\\\nb\"}",
+			content: "<tool_call name=\"write\">{\"content\": \"a\\\nb\"}",
+			finish:  "stop",
+		},
 
 		// leftover text beside parsed calls (v1.0.1): protocol tags left in it (stray close tag, fenced or self-closing block) clear content
 		{

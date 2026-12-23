@@ -1,6 +1,6 @@
 # go-llm-router - アーキテクチャ
 
-最終更新：2026-12-16
+最終更新：2026-12-24
 
 > [README](./README.ja.md) に戻る
 
@@ -72,6 +72,7 @@ graph TB
         Session[session.go<br/>WithSessionID / SessionUUID]
         Temp[temperature.go<br/>WithTemperature / ApplyTemperature]
         Preload[preload_tools.go<br/>WithPreloadTools / PreloadTools]
+        AppID[app.go<br/>SetApp / CurrentApp / WithUserAgent]
     end
     Stream --> SSE
     Stream --> Idle
@@ -95,6 +96,7 @@ graph TB
 | `session.go` | context スコープのセッション ID。UUID にハッシュ化され、プロバイダーがプロンプトキャッシュのキーまたはアフィニティヘッダーとして送信します。要求されたキャッシュ TTL も保持 |
 | `temperature.go` | context スコープの temperature 上書きと `TEMPERATURE_*` プリセット |
 | `preload_tools.go` | CLI プロバイダーがスキーマを埋め込むツール名の context スコープのリスト |
+| `app.go` | プロセス全体の原子的アプリ識別子（`SetApp` / `CurrentApp`）と、API キーおよび Grok クライアントが使う `WithUserAgent` HTTP transport ラッパー |
 
 ## モジュール: router
 

@@ -1,6 +1,6 @@
 # go-llm-router - 문서
 
-최종 업데이트: 2026-12-16
+최종 업데이트: 2026-12-24
 
 > [README](./README.ko.md)로 돌아가기
 
@@ -67,6 +67,16 @@ v1.0.0은 패키지를 인증 방식별로 옮기고 몇몇 식별자의 이름�
 `claude-code`와 `agy`는 자체 자격 증명을 저장하지 않습니다. 로컬에 로그인된 `claude` / `agy` CLI를 구동하며, `router.Config.EnableBinary`가 `true`가 아니면 생성을 거부합니다(`New`는 `[Denied] claudecode: New: EnableBinary is required` / `[Denied] agy: New: EnableBinary is required`를 반환합니다).
 
 `agy`는 ACP(`agy acp`) 대신 CLI의 헤드리스 stream-json 모드로 CLI를 구동하며, `claude-code`와 같은 구성을 유지해 두 CLI 공급자가 하나의 구현 패턴을 공유합니다. 이 공급자들은 `Send`만 구현하므로 ACP가 스트리밍하는 사고 텍스트를 받을 곳이 없습니다.
+
+### 애플리케이션 식별자와 User-Agent
+
+시작 시 `llmrouter.SetApp(name, url)`을 한 번 호출하면 아웃바운드 HTTP 요청에 애플리케이션 정보를 표시할 수 있습니다:
+
+```go
+llmrouter.SetApp("my-app", "https://example.com")
+```
+
+API 키 공급자(`core/api_key/*`)와 Grok API 키 클라이언트는 `llmrouter.WithUserAgent`로 HTTP 클라이언트를 감싸 `User-Agent`가 비어 있을 때 `CurrentApp().Name`(기본값 `pardnchiu/go-llm-router`)을 설정합니다. OpenRouter도 `Send`, `Models`, `Usage` 전반에서 `HTTP-Referer`와 `X-Title`에 `CurrentApp().URL`과 `CurrentApp().Name`을 사용합니다. 빈 이름은 무시됩니다.
 
 ## 사용법
 
@@ -683,6 +693,8 @@ type UsageRemaining struct {
 |---|---|---|
 | `NewHTTPClient` | `func() *http.Client` | `TimeoutHTTPLong`(15분) 타임아웃 |
 | `NewStreamHTTPClient` | `func() *http.Client` | `TimeoutHTTPShort`(15초) 응답 헤더 타임아웃을 추가. `codex`, `xai` / `grok`, Codex / Grok OAuth 요청에서 사용 |
+| `App` / `SetApp` / `CurrentApp` | `struct{Name, URL}` / `func(name, url string)` / `func() App` | `User-Agent`와 OpenRouter `HTTP-Referer` / `X-Title` 헤더에 쓰이는 프로세스 전역 원자적 앱 식별자. 기본값은 `DEFAULT_APP_NAME`(`pardnchiu/go-llm-router`)과 `DEFAULT_APP_URL` |
+| `WithUserAgent` | `func(client *http.Client) *http.Client` | `User-Agent`가 비어 있을 때 `CurrentApp().Name`을 설정하는 transport로 클라이언트를 복제. API 키 공급자와 Grok API 키 클라이언트에서 사용 |
 | `TimeoutHTTPShort` / `TimeoutHTTPLong` / `TimeoutWait` | `time.Duration` | 15초: 목록·사용량·헤더 타임아웃 / 15분: 요청 타임아웃 / 10분: device code 대기와 Gemini 유휴 윈도우 |
 | `IntervalBackoff` / `ExpiryToken` / `ExpirySafety` | `time.Duration` | 5초: device code 폴링 간격 / 1시간: 기본 토큰 수명과 Gemini 캐시 TTL / 60초: 갱신 여유 |
 | `SupportTemperature` | `func(providerName, model string) bool` | Claude, `gpt-5` 계열, `deepseek-reasoner`, Gemini 프리뷰는 `temperature`를 거부 |

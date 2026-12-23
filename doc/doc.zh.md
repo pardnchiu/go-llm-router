@@ -1,6 +1,6 @@
 # go-llm-router - 技術文件
 
-最後更新：2026-12-16
+最後更新：2026-12-24
 
 > 返回 [README](./README.zh.md)
 
@@ -67,6 +67,16 @@ v1.0.0 依驗證方式搬移套件並更名部分識別字；請更新 import �
 `claude-code` 與 `agy` 不保存自己的憑證，而是驅動本機已登入的 `claude`／`agy` CLI；`router.Config.EnableBinary` 不為 `true` 時拒絕建立（`New` 回傳 `[Denied] claudecode: New: EnableBinary is required`／`[Denied] agy: New: EnableBinary is required`）。
 
 `agy` 透過 CLI 的 headless stream-json 模式驅動，而非 ACP（`agy acp`），與 `claude-code` 採用相同打包方式，讓兩個 CLI provider 共用同一套實作模式；ACP 可串流的思考內容，在這兩個 provider 只實作 `Send` 的情況下沒有用處。
+
+### 應用識別與 User-Agent
+
+啟動時呼叫一次 `llmrouter.SetApp(name, url)`，即可在對外 HTTP 請求標示應用程式身分：
+
+```go
+llmrouter.SetApp("my-app", "https://example.com")
+```
+
+所有 API key 供應商（`core/api_key/*`）與 Grok API key client 皆會以 `llmrouter.WithUserAgent` 包裝 HTTP client，在未設定 `User-Agent` 時自動帶入 `CurrentApp().Name`（預設為 `pardnchiu/go-llm-router`）。OpenRouter 的 `Send`、`Models` 與 `Usage` 也會改讀 `CurrentApp().URL` 與 `CurrentApp().Name` 填入 `HTTP-Referer` 與 `X-Title`。空白名稱會被忽略。
 
 ## 使用方式
 
@@ -683,6 +693,8 @@ type UsageRemaining struct {
 |---|---|---|
 | `NewHTTPClient` | `func() *http.Client` | `TimeoutHTTPLong`（15 分鐘）timeout |
 | `NewStreamHTTPClient` | `func() *http.Client` | 另加 `TimeoutHTTPShort`（15 秒）response header timeout；`codex`、`xai`／`grok` 與 Codex／Grok OAuth 請求使用 |
+| `App` / `SetApp` / `CurrentApp` | `struct{Name, URL}` / `func(name, url string)` / `func() App` | 全行程原子的應用識別，供 `User-Agent` 與 OpenRouter `HTTP-Referer`／`X-Title` 標頭使用；預設為 `DEFAULT_APP_NAME`（`pardnchiu/go-llm-router`）與 `DEFAULT_APP_URL` |
+| `WithUserAgent` | `func(client *http.Client) *http.Client` | 複製 client 並包裝 transport，在 `User-Agent` 未設時自動寫入 `CurrentApp().Name`；供 API key 供應商與 Grok API key client 使用 |
 | `TimeoutHTTPShort` / `TimeoutHTTPLong` / `TimeoutWait` | `time.Duration` | 15 秒清單、用量與 header timeout／15 分鐘請求 timeout／10 分鐘 device code 等待與 Gemini 閒置窗口 |
 | `IntervalBackoff` / `ExpiryToken` / `ExpirySafety` | `time.Duration` | 5 秒 device code 輪詢步進／1 小時預設權杖效期與 Gemini 快取 TTL／60 秒換新緩衝 |
 | `SupportTemperature` | `func(providerName, model string) bool` | Claude、`gpt-5` 系列、`deepseek-reasoner`、Gemini preview 皆不接受 `temperature` |
