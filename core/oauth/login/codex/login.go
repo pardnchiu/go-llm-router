@@ -86,6 +86,12 @@ func exchangeCode(ctx context.Context, code, verifier, redirect string) (*llmrou
 	if raw.Error != nil {
 		return nil, fmt.Errorf("token error %v: %v", raw.Error, raw.ErrorDesc)
 	}
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("[Upstream] oauth/login/codex: exchangeCode: http %d", resp.StatusCode)
+	}
+	if raw.AccessToken == "" {
+		return nil, fmt.Errorf("[Upstream] oauth/login/codex: exchangeCode: empty access_token")
+	}
 
 	expiry := time.Now().Add(time.Duration(raw.ExpiresIn) * time.Second)
 	if raw.ExpiresIn == 0 {
@@ -129,29 +135,37 @@ func startCallbackServer(expectedState string, codeCh chan<- string, errCh chan<
 	mux.HandleFunc("/auth/callback", func(w http.ResponseWriter, r *http.Request) {
 		q := r.URL.Query()
 
+		if q.Get("state") != expectedState {
+			fmt.Fprint(w, "Authorization failed: state mismatch")
+			return
+		}
+
 		if errParam := q.Get("error"); errParam != "" {
 			desc := q.Get("error_description")
 			w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 			fmt.Fprintf(w, "Authorization failed: %s: %s", html.EscapeString(errParam), html.EscapeString(desc))
-			errCh <- fmt.Errorf("%s: %s", errParam, desc)
-			return
-		}
-
-		if q.Get("state") != expectedState {
-			fmt.Fprint(w, "Authorization failed: state mismatch")
-			errCh <- fmt.Errorf("state mismatch")
+			select {
+			case errCh <- fmt.Errorf("%s: %s", errParam, desc):
+			default:
+			}
 			return
 		}
 
 		code := q.Get("code")
 		if code == "" {
 			fmt.Fprint(w, "Authorization failed: missing code")
-			errCh <- fmt.Errorf("missing code")
+			select {
+			case errCh <- fmt.Errorf("missing code"):
+			default:
+			}
 			return
 		}
 
 		fmt.Fprint(w, "Authorization successful — you can close this tab.")
-		codeCh <- code
+		select {
+		case codeCh <- code:
+		default:
+		}
 	})
 
 	srv := &http.Server{

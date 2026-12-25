@@ -43,6 +43,12 @@ func refresh(ctx context.Context, token *llmrouter.CodexToken) (*llmrouter.Codex
 	if raw.Error != nil {
 		return nil, fmt.Errorf("refresh error %v: %v", raw.Error, raw.ErrorDesc)
 	}
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("[Upstream] oauth/login/codex: refresh: http %d", resp.StatusCode)
+	}
+	if raw.AccessToken == "" {
+		return nil, fmt.Errorf("[Upstream] oauth/login/codex: refresh: empty access_token")
+	}
 
 	expiry := time.Now().Add(time.Duration(raw.ExpiresIn) * time.Second)
 	if raw.ExpiresIn == 0 {
