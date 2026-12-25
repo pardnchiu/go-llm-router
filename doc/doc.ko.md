@@ -1,6 +1,6 @@
 # go-llm-router - 문서
 
-최종 업데이트: 2026-12-24
+최종 업데이트: 2026-12-25
 
 > [README](./README.ko.md)로 돌아가기
 
@@ -160,7 +160,7 @@ for evt := range events {
 }
 ```
 
-모든 SSE 응답은 스트리밍 중에 감시됩니다. 3회 연속 프로브(첫 번째는 30초 후, 이후 10초마다)에서 데이터가 없거나, 텍스트·추론·도구 호출 콘텐츠가 전혀 없는 데이터만 있거나, 최근 16 KiB의 출력이 퇴화된 반복으로 무너지면, 스트림은 `context.DeadlineExceeded`를 감싼 `[Timeout]` 오류로 종료됩니다. 느린 소비자를 기다리는 시간은 계산되지 않으며, SSE keep-alive 주석은 스트림을 유지시킵니다. 단발성 디코딩 불가 프레임은 건너뛰고, 3회 연속이면 `[Upstream]` 오류로 스트림을 종료합니다. Gemini는 몇 분 동안 조용히 추론할 수 있으므로, 첫 프로브를 `TimeoutWait`(10분)로 미루고 대신 HTTP/2 ping으로 끊긴 연결을 감지합니다(프레임 없이 30초가 지나면 전송하고, 20초 동안 응답이 없으면 끊음).
+모든 SSE 응답은 스트리밍 중에 감시됩니다. 3회 연속 프로브(첫 번째는 30초 후, 이후 10초마다)에서 데이터가 없거나, 텍스트·추론·도구 호출 콘텐츠가 전혀 없는 데이터만 있거나, 최근 16 KiB의 출력이 퇴화된 반복으로 무너지면, 스트림은 `context.DeadlineExceeded`를 감싼 `[Timeout]` 오류로 종료됩니다. 느린 소비자를 기다리는 시간은 계산되지 않으며, SSE keep-alive 주석은 스트림을 유지시킵니다. 단발성 디코딩 불가 프레임은 건너뛰고, 3회 연속이면 `[Upstream]` 오류로 스트림을 종료합니다. Gemini는 몇 분 동안 조용히 추론할 수 있으므로, 첫 프로브를 `TimeoutWait`(10분)로 미루고 대신 HTTP/2 ping으로 끊긴 연결을 감지합니다(프레임 없이 30초가 지나면 전송하고, 20초 동안 응답이 없으면 끊음). 단일 프레임이 64 MiB를 넘으면 스트림은 `[Limit]` 오류로 종료됩니다. 스트림 전체 길이에는 제한이 없습니다.
 
 ### 추론 수준과 fast 모드
 
@@ -227,7 +227,7 @@ for _, call := range out.Choices[0].Message.ToolCalls {
 }
 ```
 
-도구 결과는 `Role: "tool"`과 `ToolCallID`를 붙여 돌려보냅니다. Gemini의 `ThoughtSignature`는 그대로 되돌려 보내야 하며, 그렇지 않으면 다음 턴이 거부됩니다. `Arguments` 또는 `Parameters`가 올바르지 않은 JSON이면 Gemini는 전송 전에 `[Invalid] gemini: tool call ... arguments` / `tool ... parameters`를 반환합니다. 빈 값은 그대로 허용됩니다.
+도구 결과는 `Role: "tool"`과 `ToolCallID`를 붙여 돌려보냅니다. Gemini의 `ThoughtSignature`는 그대로 되돌려 보내야 하며, 그렇지 않으면 다음 턴이 거부됩니다. `Arguments` 또는 `Parameters`가 올바르지 않은 JSON이면 Gemini는 전송 전에 `[Invalid] gemini: tool call ... arguments` / `tool ... parameters`를 반환합니다. 빈 값은 그대로 허용됩니다. Claude도 `Arguments`를 똑같이 처리합니다. JSON 객체가 아니면 `Send`와 `SendStream`은 `[Invalid] claude: tool call ... arguments`를 반환하므로, 그런 호출이 담긴 기록은 고칠 때까지 실패합니다.
 
 `xai`와 `grok`은 모두 요청에 이미 함수 도구가 선언되어 있고 모델이 `grok-*` 채팅 모델(`grok.SupportsXSearch`, `imagine` 모델 제외)일 때 xAI 서버 측 `x_search` 도구를 추가합니다. 도구가 없는 요청에는 아무것도 보내지 않습니다. `x_search`는 xAI 측에서 실행됩니다: Grok이 같은 요청 안에서 X 게시물, 사용자, 스레드를 검색하고 그 결과로 답변합니다. 검색 단계는 `Output`에서 빠지며, xAI는 검색마다 별도로 과금합니다(질문 하나가 여러 번의 검색을 일으킬 수 있음). 도구를 보내지 않는 것 외에는 끌 방법이 없습니다.
 
@@ -372,7 +372,7 @@ ID는 `SessionUUID`에 의해 안정적인 UUID로 해시되므로, 원시 대�
 | `claude-code` | 세션, 모델, 시스템 프롬프트마다 `claude` CLI 프로세스 하나를 재사용(원시 세션 ID) |
 | `agy` | 세션, 모델, 시스템 프롬프트마다 `agy` CLI 프로세스 하나를 재사용(원시 세션 ID). `router.Config.StateDir`를 설정하면 재시작 후 `--conversation`으로 대화를 재개 |
 
-`llmrouter.WithCacheTTL(ctx, "1h")`는 `claude-code`를 1시간 프롬프트 캐시로 전환하고 세션을 `router.Config.StateDir` 아래에 영속화하므로, 재시작 후에도 재개됩니다. 그 밖의 값은 5분 캐시를 유지합니다.
+`llmrouter.WithCacheTTL(ctx, "1h")`는 `claude-code`를 1시간 프롬프트 캐시로 전환하고 세션을 `router.Config.StateDir` 아래에 영속화하므로, 재시작 후에도 재개됩니다. 그 밖의 값은 5분 캐시를 유지합니다. 상태 파일은 `<StateDir>/<session ID>/`에 저장됩니다. ID에 `/`나 `\`가 들어 있거나 ID가 `.` 또는 `..`이면 대신 `SessionUUID`를 폴더 이름으로 사용하므로, `StateDir` 밖에서 쓰거나 삭제하는 일이 없습니다.
 
 ### 자체 호스팅 및 서드파티 호환 엔드포인트
 
@@ -538,14 +538,14 @@ import 경로는 `github.com/pardnchiu/go-llm-router/core`이고 선언된 패�
 | `ErrStreamUnsupported` | 업스트림이 비 SSE 콘텐츠로 응답하면 `StreamError.Err`에 감싸짐 |
 | `OpenStream` | `func(ctx, client, url, headers, body, label) (*http.Response, error)` |
 | `StreamChat` / `StreamResponses` | Chat Completions와 Responses API SSE를 파싱해 이벤트 채널로 만듦 |
-| `ScanSSE` | `func(reader *bufio.Reader, handle func(event, data string) bool) error` |
+| `ScanSSE` | `func(reader *bufio.Reader, handle func(event, data string) bool) error`. 단일 프레임이 `StreamBodyLimit`을 넘으면 `[Limit]`을 반환 |
 | `WatchIdle` | `func(body io.ReadCloser, label string) io.ReadCloser`. SSE 본문을 유휴 및 반복 감시기로 감쌈(`OpenStream`이 적용) |
 | `SetIdleWindow` | `func(body io.Reader, probe time.Duration)`. 감시 대상 본문의 첫 프로브 지연을 교체. Gemini는 `TimeoutWait`를 설정 |
 | `TouchIdle` | `func(body io.Reader, deltas ...string)`. 파서가 프레임을 콘텐츠로 표시하고 그 텍스트를 반복 감지에 전달 |
 | `DecodeFrame` | `func(body io.Reader, label, data string, v any) (bool, error)`. 디코딩할 수 없는 프레임을 건너뛰고, 3회 연속(감시되지 않는 본문에서는 첫 번째)이면 오류 |
 | `StreamProbeInterval` / `StreamRecheckInterval` / `StreamMaxProbeFailures` | 30초 / 10초 / 3 |
 | `StreamRepeatWindow` / `StreamRepeatMaxPeriod` / `StreamRepeatMaxBytes` / `StreamRepeatCheckBytes` | 16 KiB 윈도우, 최장 4 KiB 반복 구간, 서로 다른 4바이트, 512바이트마다 검사 |
-| `StreamBodyLimit` / `ErrorBodyLimit` / `ErrorFrameLimit` / `JSONBodyLimit` | 읽기 상한 64 MiB / 8 KiB / 512 B / 64 KiB. SSE 스트림에는 상한이 없으며, `StreamBodyLimit`은 현재 비스트림 오디오 다운로드를 제한 |
+| `StreamBodyLimit` / `ErrorBodyLimit` / `ErrorFrameLimit` / `JSONBodyLimit` | 읽기 상한 64 MiB / 8 KiB / 512 B / 64 KiB. `StreamBodyLimit`은 단일 SSE 프레임(스트림 전체가 아님)과 OpenAI 음성 다운로드를 제한 |
 
 ### 이미지
 
@@ -590,8 +590,8 @@ type TTSOptions struct{ Voice, Format string } // wav(기본값) / mp3 / opus / 
 
 | 공급자 | STT | TTS | 비고 |
 |---|---|---|---|
-| `openai` | `/v1/audio/transcriptions` | `/v1/audio/speech` | 모델은 에이전트 모델. 기본 음성 `alloy` |
-| `openrouter` | multipart `/api/v1/audio/transcriptions` | `/api/v1/audio/speech` | `Voice`가 비어 있으면 OpenRouter 카탈로그에서 해당 모델의 `supported_voices` 첫 항목으로 결정. 목록에 없는 음성은 유효한 목록과 함께 로컬에서 실패. `mp3`만 그대로 통과하며, 그 밖의 `Format`은 `pcm`을 요청해 `WrapPCM16`으로 WAV를 반환 |
+| `openai` | `/v1/audio/transcriptions` | `/v1/audio/speech` | 모델은 에이전트 모델. 기본 음성 `alloy`. 오디오가 64 MiB를 넘으면 `[Limit]`을 반환 |
+| `openrouter` | multipart `/api/v1/audio/transcriptions` | `/api/v1/audio/speech` | `Voice`가 비어 있으면 OpenRouter 카탈로그에서 해당 모델의 `supported_voices` 첫 항목으로 결정. 목록에 없는 음성은 유효한 목록과 함께 로컬에서 실패. `mp3`만 그대로 통과하며, 그 밖의 `Format`은 `pcm`을 요청해 `WrapPCM16`으로 WAV를 반환. 오디오가 256 MiB를 넘으면 `[Limit]`을 반환하므로, 긴 텍스트는 `mp3`를 쓰거나 나눠서 보냄 |
 | `gemini` | `:generateContent`를 통한 축어 트랜스크립트 | `:generateContent`의 `AUDIO` 모달리티 | 기본 음성 `Kore`. PCM은 `WrapPCM16`으로 WAV에 감쌈 |
 
 | 함수 | 시그니처 | 설명 |
@@ -658,11 +658,11 @@ type DecisionResult struct {
 | `Load` | `func() (*llmrouter.XxxToken, error)` | keychain에서 토큰을 읽고 디코딩 |
 | `HasToken` | `func() bool` | 로그인 여부를 반환 |
 | `ClearToken` | `func() error` | 레거시 키를 포함해 토큰을 삭제 |
-| `LoginWithCallback` | `func(ctx, onCode/onURL) (*llmrouter.XxxToken, error)` | Copilot은 device flow(`*DeviceCode` 전달), Codex와 Grok은 PKCE 인가 URL |
+| `LoginWithCallback` | `func(ctx, onCode/onURL) (*llmrouter.XxxToken, error)` | Copilot은 device flow(`*DeviceCode` 전달), Codex와 Grok은 PKCE 인가 URL. Codex와 Grok의 콜백은 `state`가 일치하지 않는 요청을 무시 |
 | `Login` | `func(ctx, onURL, onCode) (*llmrouter.CodexToken, error)` | Codex 전용: 브라우저 콜백 로그인과 device code 로그인을 동시에 실행하고 먼저 얻은 토큰을 반환 |
 | `LoginWithDeviceCode` | `func(ctx, onCode func(*DeviceCode)) (*llmrouter.CodexToken, error)` | Codex 전용: 로컬 브라우저 없는 device code 로그인, 최대 `TimeoutWait`까지 폴링 |
 | `Submit` | `func(input string) error` | Grok 전용: 붙여넣은 인가 코드 또는 전체 콜백 URL로 대기 중인 `LoginWithCallback`을 완료 |
-| `EnsureFresh` / `EnsureFreshSession` | `func(ctx, token[, refresh]) (...)` | 만료 `ExpirySafety`(60초) 전에 갱신. Copilot은 추가로 단기 세션 토큰을 교환 |
+| `EnsureFresh` / `EnsureFreshSession` | `func(ctx, token[, refresh]) (...)` | 만료 `ExpirySafety`(60초) 전에 갱신. Copilot은 추가로 단기 세션 토큰을 교환. Codex와 Grok은 로그인과 갱신 모두에서 HTTP 200이 아니거나 액세스 토큰이 없는 토큰 응답을 거부하고 오류를 반환 |
 
 ### 사용량 조회
 
@@ -710,6 +710,7 @@ type UsageRemaining struct {
 | `claudecode.CheckBinary` / `claudecode.Is` | `func() error` / `func(name string) bool` | `claude` CLI가 `PATH`에 있는지 확인. 이름이 `claude-code` 접두사를 쓰는지 반환 |
 | `agy.CheckBinary` / `agy.Is` | `func() error` / `func(name string) bool` | `agy` CLI가 `PATH`에 있는지 확인. 이름이 `agy` 접두사를 쓰는지 반환 |
 | `texttool.ErrEmptyReply` | `error` | `[Upstream] reply: neither an answer nor tool calls`. CLI 응답에 텍스트도 도구 호출도 없을 때(`claude: ...` / `agy: ...`로 감싸서) 반환 |
+| `texttool.SessionDir` | `func(ctx context.Context) string` | CLI 공급자의 세션 상태를 담는 폴더 이름. 원시 세션 ID, 또는 ID가 안전한 단일 경로 요소가 아니면 `SessionUUID` |
 | `HTTPErrorLabel` | `func(code int, err error) string` | HTTP 실패의 오류 레이블: context 오류면 `Canceled` / `Timeout`, 응답이 없으면 `Unavailable`, 그다음 상태 코드로 판단(`Invalid`, `Denied`, `Limit`, `Not found`, `Conflict`, `Timeout`, `Unavailable`), 그 외에는 `Upstream` |
 | `TruncateFrame` | `func(data string) string` | 오류 메시지 속 SSE 프레임을 512바이트로 제한 |
 | `summary.VoiceReply` | `func(ctx, text string) (string, error)` | keychain의 `GEMINI_API_KEY`를 사용해 Gemini로 320자를 넘는 텍스트를 말하기 좋은 응답으로 압축 |

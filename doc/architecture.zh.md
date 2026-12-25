@@ -1,6 +1,6 @@
 # go-llm-router - 架構
 
-最後更新：2026-12-24
+最後更新：2026-12-25
 
 > 返回 [README](./README.zh.md)
 
@@ -93,7 +93,7 @@ graph TB
 | `prefix.go` | `PROVIDER_*` 前綴常數與 `Providers()` |
 | `image.go` / `audio.go` | 多模態選用介面與尺寸／取樣率／WAV 封裝等純函式 |
 | `decision.go` | `DecisionAgent`、題目與答案型別、共用的請求組裝與回應解析，以及 HTTP 錯誤標示 |
-| `session.go` | 以 context 傳遞 session ID，雜湊為 UUID 後由供應商作為前綴快取鍵或 affinity header 送出，並傳遞指定的快取 TTL |
+| `session.go` | 以 context 傳遞 session ID，雜湊為 UUID 後由供應商作為前綴快取鍵或 affinity header 送出，並傳遞指定的快取 TTL；CLI 供應商以原始 ID 作為狀態資料夾名稱，ID 不是單一安全路徑元件時改用 UUID |
 | `temperature.go` | 以 context 傳遞的 temperature 覆寫與 `TEMPERATURE_*` 預設值 |
 | `preload_tools.go` | 以 context 傳遞、由 CLI 供應商預先內嵌 schema 的工具名稱清單 |
 | `app.go` | 全行程原子的應用識別（`SetApp`／`CurrentApp`）與 `WithUserAgent` HTTP transport 包裝器，供 API key 與 Grok client 使用 |
@@ -171,7 +171,7 @@ graph LR
     Events --> Done[done / error]
 ```
 
-`OpenStream` 為每個 SSE body 套上 `WatchIdle`；自行解析 SSE 的 `Send` 路徑（`codex`、`xai`、`grok`）也一併套用。連續三次探測沒有資料或沒有內容，或最新輸出陷入重複循環時，串流以包裝 `context.DeadlineExceeded` 的 `[Timeout]` 錯誤結束，呼叫端可比照逾時重試。零星無法解析的 frame 會被略過，連續三個才讓串流失敗。串流不設長度上限；錯誤訊息中的 frame 截至 512 bytes，錯誤 body 截至 8 KiB。
+`OpenStream` 為每個 SSE body 套上 `WatchIdle`；自行解析 SSE 的 `Send` 路徑（`codex`、`xai`、`grok`）也一併套用。連續三次探測沒有資料或沒有內容，或最新輸出陷入重複循環時，串流以包裝 `context.DeadlineExceeded` 的 `[Timeout]` 錯誤結束，呼叫端可比照逾時重試。零星無法解析的 frame 會被略過，連續三個才讓串流失敗。串流不設長度上限，但單一 frame 超過 64 MiB 時以 `[Limit]` 錯誤結束；錯誤訊息中的 frame 截至 512 bytes，錯誤 body 截至 8 KiB。
 
 ## 模組：oauth
 
@@ -193,7 +193,7 @@ graph TB
     Agent --> Upstream[供應商端點]
 ```
 
-`Load` 先讀新鍵，失敗時回退舊的 `agenvoy.*` 鍵；Copilot 多一層短期 session token 交換。
+`Load` 先讀新鍵，失敗時回退舊的 `agenvoy.*` 鍵；Copilot 多一層短期 session token 交換。Codex 與 Grok 的 callback server 會先檢查 `state`，忽略不符的請求，無關的請求因此無法中斷登入；重複的 callback 也不會卡住登入。非 HTTP 200 或缺少 access token 的回應會被拒絕並回錯。
 
 ## 模組：多模態
 
@@ -212,7 +212,7 @@ graph TB
     TTS --> OpenRouterTTS[openrouter<br/>/api/v1/audio/speech + WrapPCM16]
 ```
 
-圖片與語音模型都由 agent 模型決定，唯 `codex` 由後端以對話模型生成。
+圖片與語音模型都由 agent 模型決定，唯 `codex` 由後端以對話模型生成。語音下載上限為 `openai` 64 MiB、`openrouter` 256 MiB（其模型可接受更長的文字）；超過時回傳 `[Limit]` 錯誤，不會截斷。
 
 ## 模組：決策問答
 

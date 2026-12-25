@@ -1,6 +1,6 @@
 # go-llm-router - 아키텍처
 
-최종 업데이트: 2026-12-24
+최종 업데이트: 2026-12-25
 
 > [README](./README.ko.md)로 돌아가기
 
@@ -93,7 +93,7 @@ graph TB
 | `prefix.go` | `PROVIDER_*` 접두사 상수와 `Providers()` |
 | `image.go` / `audio.go` | 선택적 멀티모달 인터페이스와 크기, 샘플 레이트, WAV 프레이밍용 순수 헬퍼 |
 | `decision.go` | `DecisionAgent`, 질문과 답변 타입, 공유 요청 빌더와 응답 디코더, HTTP 오류 레이블러 |
-| `session.go` | context 범위의 세션 ID. UUID로 해시되어 공급자가 프롬프트 캐시 키 또는 어피니티 헤더로 전송하며, 요청된 캐시 TTL도 담습니다 |
+| `session.go` | context 범위의 세션 ID. UUID로 해시되어 공급자가 프롬프트 캐시 키 또는 어피니티 헤더로 전송하며, 요청된 캐시 TTL도 담습니다. CLI 공급자는 ID가 안전한 단일 경로 요소이면 원시 ID를, 아니면 UUID를 상태 폴더 이름으로 사용 |
 | `temperature.go` | context 범위의 temperature 재정의와 `TEMPERATURE_*` 프리셋 |
 | `preload_tools.go` | CLI 공급자가 스키마를 넣을 도구 이름의 context 범위 목록 |
 | `app.go` | 프로세스 전역 원자적 앱 식별자(`SetApp` / `CurrentApp`)와 API 키 및 Grok 클라이언트가 사용하는 `WithUserAgent` HTTP transport 래퍼 |
@@ -171,7 +171,7 @@ graph LR
     Events --> Done[done / error]
 ```
 
-`OpenStream`은 모든 SSE 본문을 `WatchIdle`로 감쌉니다. SSE를 직접 파싱하는 `Send` 경로(`codex`, `xai`, `grok`)도 마찬가지로 감쌉니다. 데이터가 없거나 콘텐츠가 없는 프로브가 3회 연속되거나 최근 출력에 퇴화된 반복이 나타나면, `context.DeadlineExceeded`를 감싼 `[Timeout]` 오류로 스트림을 종료하므로 호출자는 일반 타임아웃처럼 재시도할 수 있습니다. 단발성 디코딩 불가 프레임은 건너뛰며, 3회 연속일 때만 스트림이 실패합니다. 스트림에는 길이 제한이 없습니다. 오류에 인용되는 프레임은 512바이트, 오류 본문은 8 KiB에서 잘립니다.
+`OpenStream`은 모든 SSE 본문을 `WatchIdle`로 감쌉니다. SSE를 직접 파싱하는 `Send` 경로(`codex`, `xai`, `grok`)도 마찬가지로 감쌉니다. 데이터가 없거나 콘텐츠가 없는 프로브가 3회 연속되거나 최근 출력에 퇴화된 반복이 나타나면, `context.DeadlineExceeded`를 감싼 `[Timeout]` 오류로 스트림을 종료하므로 호출자는 일반 타임아웃처럼 재시도할 수 있습니다. 단발성 디코딩 불가 프레임은 건너뛰며, 3회 연속일 때만 스트림이 실패합니다. 스트림에는 길이 제한이 없지만, 단일 프레임이 64 MiB를 넘으면 `[Limit]` 오류로 종료됩니다. 오류에 인용되는 프레임은 512바이트, 오류 본문은 8 KiB에서 잘립니다.
 
 ## 모듈: oauth
 
@@ -193,7 +193,7 @@ graph TB
     Agent --> Upstream[공급자 엔드포인트]
 ```
 
-`Load`는 먼저 현재 키를 읽고, 없으면 레거시 `agenvoy.*` 키로 폴백합니다. Copilot은 단기 세션 토큰으로의 교환을 한 번 더 수행합니다.
+`Load`는 먼저 현재 키를 읽고, 없으면 레거시 `agenvoy.*` 키로 폴백합니다. Copilot은 단기 세션 토큰으로의 교환을 한 번 더 수행합니다. Codex와 Grok의 콜백 서버는 가장 먼저 `state`를 확인하고 일치하지 않는 요청을 무시하므로, 무관한 요청이 로그인을 끝낼 수 없습니다. 콜백이 반복되어도 로그인은 멈추지 않습니다. HTTP 200이 아니거나 액세스 토큰이 없는 토큰 응답은 거부되고 오류가 됩니다.
 
 ## 모듈: 멀티모달
 
@@ -212,7 +212,7 @@ graph TB
     TTS --> OpenRouterTTS[openrouter<br/>/api/v1/audio/speech + WrapPCM16]
 ```
 
-이미지와 오디오 모델은 에이전트의 모델 그 자체입니다. `codex`만 백엔드에서 채팅 모델로 생성합니다.
+이미지와 오디오 모델은 에이전트의 모델 그 자체입니다. `codex`만 백엔드에서 채팅 모델로 생성합니다. 음성 다운로드 상한은 `openai`가 64 MiB, 훨씬 긴 텍스트를 받는 모델이 있는 `openrouter`가 256 MiB입니다. 더 큰 오디오는 잘리지 않고 `[Limit]` 오류를 반환합니다.
 
 ## 모듈: 판정
 

@@ -1,6 +1,6 @@
 # go-llm-router - Architecture
 
-Last updated: 2026-12-24
+Last updated: 2026-12-25
 
 > Back to [README](../README.md)
 
@@ -93,7 +93,7 @@ graph TB
 | `prefix.go` | `PROVIDER_*` prefix constants and `Providers()` |
 | `image.go` / `audio.go` | Optional multimodal interfaces plus pure helpers for sizing, sample rate, and WAV framing |
 | `decision.go` | `DecisionAgent`, question and answer types, the shared request builder and response decoder, and the HTTP error labeler |
-| `session.go` | Context-scoped session ID, hashed into a UUID that providers send as a prompt-cache key or affinity header, plus a requested cache TTL |
+| `session.go` | Context-scoped session ID, hashed into a UUID that providers send as a prompt-cache key or affinity header, plus a requested cache TTL; CLI providers use the raw ID as the state folder name when it is a single safe path element, and the UUID otherwise |
 | `temperature.go` | Context-scoped temperature override and the `TEMPERATURE_*` presets |
 | `preload_tools.go` | Context-scoped list of tool names whose schemas CLI providers inline |
 | `app.go` | Process-wide atomic app identity (`SetApp` / `CurrentApp`) and `WithUserAgent` HTTP transport wrapper used by API-key and Grok clients |
@@ -171,7 +171,7 @@ graph LR
     Events --> Done[done / error]
 ```
 
-`OpenStream` wraps every SSE body in `WatchIdle`; the `Send` paths that parse SSE themselves (`codex`, `xai`, `grok`) wrap theirs too. Three consecutive probes without data or without content, or degenerate repetition in the latest output, end the stream with a `[Timeout]` error wrapping `context.DeadlineExceeded`, so callers can retry it like any timeout. Isolated undecodable frames are skipped and only three in a row fail the stream. Streams are not length-capped; frames quoted in errors are cut at 512 bytes and error bodies at 8 KiB.
+`OpenStream` wraps every SSE body in `WatchIdle`; the `Send` paths that parse SSE themselves (`codex`, `xai`, `grok`) wrap theirs too. Three consecutive probes without data or without content, or degenerate repetition in the latest output, end the stream with a `[Timeout]` error wrapping `context.DeadlineExceeded`, so callers can retry it like any timeout. Isolated undecodable frames are skipped and only three in a row fail the stream. Streams are not length-capped, but a single frame over 64 MiB ends the stream with a `[Limit]` error; frames quoted in errors are cut at 512 bytes and error bodies at 8 KiB.
 
 ## Module: oauth
 
@@ -193,7 +193,7 @@ graph TB
     Agent --> Upstream[Provider endpoint]
 ```
 
-`Load` reads the current key first and falls back to the legacy `agenvoy.*` key; Copilot adds one more exchange for a short-lived session token.
+`Load` reads the current key first and falls back to the legacy `agenvoy.*` key; Copilot adds one more exchange for a short-lived session token. The Codex and Grok callback servers check `state` before anything else and ignore requests that do not match, so an unrelated request cannot end a login; repeated callbacks never block it. A token response that is not HTTP 200 or has no access token is rejected with an error.
 
 ## Module: multimodal
 
@@ -212,7 +212,7 @@ graph TB
     TTS --> OpenRouterTTS[openrouter<br/>/api/v1/audio/speech + WrapPCM16]
 ```
 
-Image and audio models are the agent model; `codex` alone generates from its chat model on the backend.
+Image and audio models are the agent model; `codex` alone generates from its chat model on the backend. Speech downloads are capped at 64 MiB for `openai` and 256 MiB for `openrouter`, whose models accept much longer text; larger audio returns a `[Limit]` error instead of being cut.
 
 ## Module: decisions
 

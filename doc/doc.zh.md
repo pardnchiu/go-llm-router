@@ -1,6 +1,6 @@
 # go-llm-router - 技術文件
 
-最後更新：2026-12-24
+最後更新：2026-12-25
 
 > 返回 [README](./README.zh.md)
 
@@ -160,7 +160,7 @@ for evt := range events {
 }
 ```
 
-每個 SSE 回應在串流期間都受監控。連續三次探測（第一次在 30 秒，之後每 10 秒）都沒有資料，或有資料卻沒有任何文字、推理或工具呼叫內容，或最新 16 KiB 的輸出陷入重複循環時，串流以包裝 `context.DeadlineExceeded` 的 `[Timeout]` 錯誤結束。等待慢速 consumer 的時間不計入，SSE keep-alive comment 會維持串流存活。零星無法解析的 frame 會被略過，連續三個才以 `[Upstream]` 錯誤結束串流。Gemini 推理時可能數分鐘無輸出，因此首次探測延後為 `TimeoutWait`（10 分鐘），改以 HTTP/2 ping 偵測斷線（30 秒無 frame 即送出，20 秒無回應即中斷）。
+每個 SSE 回應在串流期間都受監控。連續三次探測（第一次在 30 秒，之後每 10 秒）都沒有資料，或有資料卻沒有任何文字、推理或工具呼叫內容，或最新 16 KiB 的輸出陷入重複循環時，串流以包裝 `context.DeadlineExceeded` 的 `[Timeout]` 錯誤結束。等待慢速 consumer 的時間不計入，SSE keep-alive comment 會維持串流存活。零星無法解析的 frame 會被略過，連續三個才以 `[Upstream]` 錯誤結束串流。Gemini 推理時可能數分鐘無輸出，因此首次探測延後為 `TimeoutWait`（10 分鐘），改以 HTTP/2 ping 偵測斷線（30 秒無 frame 即送出，20 秒無回應即中斷）。單一 frame 超過 64 MiB 時，串流以 `[Limit]` 錯誤結束；串流總長度不受限。
 
 ### 推理等級與 fast 模式
 
@@ -227,7 +227,7 @@ for _, call := range out.Choices[0].Message.ToolCalls {
 }
 ```
 
-工具結果以 `Role: "tool"` + `ToolCallID` 回傳；Gemini 的 `ThoughtSignature` 需原樣帶回，否則後續回合會被拒絕。`Arguments` 或 `Parameters` 不是合法 JSON 時，Gemini 會在送出前回傳 `[Invalid] gemini: tool call ... arguments`／`tool ... parameters`；空值照常接受。
+工具結果以 `Role: "tool"` + `ToolCallID` 回傳；Gemini 的 `ThoughtSignature` 需原樣帶回，否則後續回合會被拒絕。`Arguments` 或 `Parameters` 不是合法 JSON 時，Gemini 會在送出前回傳 `[Invalid] gemini: tool call ... arguments`／`tool ... parameters`；空值照常接受。Claude 對 `Arguments` 採相同處理：不是 JSON 物件時，`Send` 與 `SendStream` 回傳 `[Invalid] claude: tool call ... arguments`，對話紀錄若含有這類呼叫，修正前會持續回錯。
 
 `xai` 與 `grok` 只要請求已宣告 function 工具，且模型為 `grok-*` 對話模型（`grok.SupportsXSearch`，排除 `imagine` 模型），就會另外附上 xAI 伺服器端的 `x_search` 工具；沒帶工具的請求不會附加。`x_search` 在 xAI 端執行：Grok 於同一次請求內搜尋 X 的貼文、使用者與討論串，並依結果回答；搜尋步驟不會出現在 `Output`，且 xAI 對每次搜尋另外計費（一個問題可能觸發多次）。除了不帶工具外，目前沒有關閉選項。
 
@@ -372,7 +372,7 @@ ID 經 `SessionUUID` 雜湊為固定 UUID，原始對話 ID 不會送出程序�
 | `claude-code` | 依 session、模型與 system prompt 重用同一個 `claude` CLI 行程（使用原始 session ID） |
 | `agy` | 依 session、模型與 system prompt 重用同一個 `agy` CLI 行程（使用原始 session ID）；設定 `router.Config.StateDir` 時，重啟後以 `--conversation` 接續對話 |
 
-`llmrouter.WithCacheTTL(ctx, "1h")` 讓 `claude-code` 改用一小時的前綴快取，並把 session 存到 `router.Config.StateDir`，重啟後可接續；其他值維持 5 分鐘快取。
+`llmrouter.WithCacheTTL(ctx, "1h")` 讓 `claude-code` 改用一小時的前綴快取，並把 session 存到 `router.Config.StateDir`，重啟後可接續；其他值維持 5 分鐘快取。狀態檔位於 `<StateDir>/<session ID>/`；ID 含 `/`、`\`，或為 `.`、`..` 時，改以 `SessionUUID` 作為資料夾名稱，因此不會寫入或刪除 `StateDir` 以外的檔案。
 
 ### 自架或第三方相容端點
 
@@ -538,14 +538,14 @@ import 路徑為 `github.com/pardnchiu/go-llm-router/core`，該目錄宣告的 
 | `ErrStreamUnsupported` | 上游回傳非 SSE 內容時包在 `StreamError.Err` 內 |
 | `OpenStream` | `func(ctx, client, url, headers, body, label) (*http.Response, error)` |
 | `StreamChat` / `StreamResponses` | 分別解析 Chat Completions 與 Responses API 的 SSE，回傳事件 channel |
-| `ScanSSE` | `func(reader *bufio.Reader, handle func(event, data string) bool) error` |
+| `ScanSSE` | `func(reader *bufio.Reader, handle func(event, data string) bool) error`；單一 frame 超過 `StreamBodyLimit` 時回傳 `[Limit]` |
 | `WatchIdle` | `func(body io.ReadCloser, label string) io.ReadCloser`；為 SSE body 掛上閒置與重複輸出監控（`OpenStream` 已套用） |
 | `SetIdleWindow` | `func(body io.Reader, probe time.Duration)`；替換受監控 body 的首次探測延遲；Gemini 設為 `TimeoutWait` |
 | `TouchIdle` | `func(body io.Reader, deltas ...string)`；parser 標記該 frame 有內容，並把文字送進重複偵測 |
 | `DecodeFrame` | `func(body io.Reader, label, data string, v any) (bool, error)`；略過無法解析的 frame，連續第三個才回錯（未受監控的 body 第一個就回錯） |
 | `StreamProbeInterval` / `StreamRecheckInterval` / `StreamMaxProbeFailures` | 30 秒 / 10 秒 / 3 次 |
 | `StreamRepeatWindow` / `StreamRepeatMaxPeriod` / `StreamRepeatMaxBytes` / `StreamRepeatCheckBytes` | 16 KiB 視窗、最長 4 KiB 的重複片段、4 種 byte、每 512 bytes 檢查一次 |
-| `StreamBodyLimit` / `ErrorBodyLimit` / `ErrorFrameLimit` / `JSONBodyLimit` | 64 MiB / 8 KiB / 512 B / 64 KiB 的讀取上限；SSE 串流不設上限，`StreamBodyLimit` 現用於非串流的音訊下載 |
+| `StreamBodyLimit` / `ErrorBodyLimit` / `ErrorFrameLimit` / `JSONBodyLimit` | 64 MiB / 8 KiB / 512 B / 64 KiB 的讀取上限；`StreamBodyLimit` 限制單一 SSE frame（不限制整個串流）與 OpenAI 語音下載 |
 
 ### 圖片
 
@@ -590,8 +590,8 @@ type TTSOptions struct{ Voice, Format string } // wav（預設）/ mp3 / opus / 
 
 | 供應商 | STT | TTS | 備註 |
 |---|---|---|---|
-| `openai` | `/v1/audio/transcriptions` | `/v1/audio/speech` | 模型即 agent 模型，預設聲音 `alloy` |
-| `openrouter` | multipart `/api/v1/audio/transcriptions` | `/api/v1/audio/speech` | `Voice` 留空時取 OpenRouter 目錄中該模型 `supported_voices` 的第一個；不在清單內的 voice 直接在本地回錯並列出合法清單；只有 `mp3` 直接回傳，其餘 `Format` 一律請求 `pcm` 並經 `WrapPCM16` 輸出 WAV |
+| `openai` | `/v1/audio/transcriptions` | `/v1/audio/speech` | 模型即 agent 模型，預設聲音 `alloy`；音訊超過 64 MiB 時回傳 `[Limit]` |
+| `openrouter` | multipart `/api/v1/audio/transcriptions` | `/api/v1/audio/speech` | `Voice` 留空時取 OpenRouter 目錄中該模型 `supported_voices` 的第一個；不在清單內的 voice 直接在本地回錯並列出合法清單；只有 `mp3` 直接回傳，其餘 `Format` 一律請求 `pcm` 並經 `WrapPCM16` 輸出 WAV；音訊超過 256 MiB 時回傳 `[Limit]`，長文請改用 `mp3` 或分段 |
 | `gemini` | `:generateContent` 逐字轉寫 | `:generateContent` 的 `AUDIO` 模態 | 預設聲音 `Kore`，PCM 由 `WrapPCM16` 封成 WAV |
 
 | 函式 | 簽名 | 說明 |
@@ -658,11 +658,11 @@ type DecisionResult struct {
 | `Load` | `func() (*llmrouter.XxxToken, error)` | 自 keychain 讀取並解碼權杖 |
 | `HasToken` | `func() bool` | 判斷是否已登入 |
 | `ClearToken` | `func() error` | 移除權杖，含舊鍵 |
-| `LoginWithCallback` | `func(ctx, onCode/onURL) (*llmrouter.XxxToken, error)` | Copilot 為 device flow（回傳 `*DeviceCode`），Codex 與 Grok 為 PKCE 授權 URL |
+| `LoginWithCallback` | `func(ctx, onCode/onURL) (*llmrouter.XxxToken, error)` | Copilot 為 device flow（回傳 `*DeviceCode`），Codex 與 Grok 為 PKCE 授權 URL；Codex 與 Grok 的 callback 會忽略 `state` 不符的請求 |
 | `Login` | `func(ctx, onURL, onCode) (*llmrouter.CodexToken, error)` | 僅 Codex：同時跑瀏覽器 callback 與 device code 登入，回傳先取得的權杖 |
 | `LoginWithDeviceCode` | `func(ctx, onCode func(*DeviceCode)) (*llmrouter.CodexToken, error)` | 僅 Codex：不需本機瀏覽器的 device code 登入，輪詢上限 `TimeoutWait` |
 | `Submit` | `func(input string) error` | 僅 Grok：以貼上的授權碼或完整 callback URL 完成進行中的 `LoginWithCallback` |
-| `EnsureFresh` / `EnsureFreshSession` | `func(ctx, token[, refresh]) (...)` | 過期前 `ExpirySafety`（60 秒）換新；Copilot 另外換取短期 session token |
+| `EnsureFresh` / `EnsureFreshSession` | `func(ctx, token[, refresh]) (...)` | 過期前 `ExpirySafety`（60 秒）換新；Copilot 另外換取短期 session token；登入與換新時，Codex 與 Grok 會拒絕非 HTTP 200 或缺少 access token 的回應並回錯 |
 
 ### 用量查詢
 
@@ -710,6 +710,7 @@ type UsageRemaining struct {
 | `claudecode.CheckBinary` / `claudecode.Is` | `func() error` / `func(name string) bool` | 檢查 `PATH` 上有 `claude` CLI；判斷名稱是否使用 `claude-code` 前綴 |
 | `agy.CheckBinary` / `agy.Is` | `func() error` / `func(name string) bool` | 檢查 `PATH` 上有 `agy` CLI；判斷名稱是否使用 `agy` 前綴 |
 | `texttool.ErrEmptyReply` | `error` | `[Upstream] reply: neither an answer nor tool calls`；CLI 回覆既無文字也無工具呼叫時回傳（包裝為 `claude: ...`／`agy: ...`） |
+| `texttool.SessionDir` | `func(ctx context.Context) string` | CLI 供應商存放 session 狀態的資料夾名稱：原始 session ID；ID 不是單一安全路徑元件時改用 `SessionUUID` |
 | `HTTPErrorLabel` | `func(code int, err error) string` | HTTP 失敗的錯誤標示：context 錯誤對應 `Canceled`／`Timeout`，沒有回應為 `Unavailable`，其餘依狀態碼（`Invalid`、`Denied`、`Limit`、`Not found`、`Conflict`、`Timeout`、`Unavailable`），都不符則為 `Upstream` |
 | `TruncateFrame` | `func(data string) string` | 錯誤訊息中的 SSE frame 截至 512 bytes |
 | `summary.VoiceReply` | `func(ctx, text string) (string, error)` | 超過 320 字元時以 Gemini 壓縮為可朗讀版本，金鑰取自 keychain 的 `GEMINI_API_KEY` |

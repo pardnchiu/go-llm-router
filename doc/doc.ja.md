@@ -1,6 +1,6 @@
 # go-llm-router - ドキュメント
 
-最終更新：2026-12-24
+最終更新：2026-12-25
 
 > [README](./README.ja.md) に戻る
 
@@ -160,7 +160,7 @@ for evt := range events {
 }
 ```
 
-すべての SSE レスポンスはストリーミング中に監視されます。3 回連続のプローブ（初回は 30 秒後、以降 10 秒ごと）でデータがない、またはテキスト・推論・ツール呼び出しのいずれのコンテンツも含まないデータしかない場合、あるいは直近 16 KiB の出力が退化した繰り返しに陥った場合、ストリームは `context.DeadlineExceeded` をラップした `[Timeout]` エラーで終了します。遅いコンシューマーを待っている時間はカウントされず、SSE の keep-alive コメントはストリームを維持します。単発のデコード不能フレームはスキップされ、3 回連続すると `[Upstream]` エラーでストリームが終了します。Gemini は数分間黙って推論することがあるため、初回プローブを `TimeoutWait`（10 分）に遅らせ、代わりに HTTP/2 ping で切断を検出します（フレームなしで 30 秒経過後に送信し、応答なしで 20 秒経過すると切断）。
+すべての SSE レスポンスはストリーミング中に監視されます。3 回連続のプローブ（初回は 30 秒後、以降 10 秒ごと）でデータがない、またはテキスト・推論・ツール呼び出しのいずれのコンテンツも含まないデータしかない場合、あるいは直近 16 KiB の出力が退化した繰り返しに陥った場合、ストリームは `context.DeadlineExceeded` をラップした `[Timeout]` エラーで終了します。遅いコンシューマーを待っている時間はカウントされず、SSE の keep-alive コメントはストリームを維持します。単発のデコード不能フレームはスキップされ、3 回連続すると `[Upstream]` エラーでストリームが終了します。Gemini は数分間黙って推論することがあるため、初回プローブを `TimeoutWait`（10 分）に遅らせ、代わりに HTTP/2 ping で切断を検出します（フレームなしで 30 秒経過後に送信し、応答なしで 20 秒経過すると切断）。1 つのフレームが 64 MiB を超えると、ストリームは `[Limit]` エラーで終了します。ストリーム全体の長さに上限はありません。
 
 ### 推論レベルと fast モード
 
@@ -227,7 +227,7 @@ for _, call := range out.Choices[0].Message.ToolCalls {
 }
 ```
 
-ツールの結果は `Role: "tool"` と `ToolCallID` を付けて返します。Gemini の `ThoughtSignature` はそのまま返送しなければならず、そうしないと次のターンが拒否されます。`Arguments` または `Parameters` が不正な JSON の場合、Gemini は送信前に `[Invalid] gemini: tool call ... arguments` / `tool ... parameters` を返します。空の値はそのまま受け付けます。
+ツールの結果は `Role: "tool"` と `ToolCallID` を付けて返します。Gemini の `ThoughtSignature` はそのまま返送しなければならず、そうしないと次のターンが拒否されます。`Arguments` または `Parameters` が不正な JSON の場合、Gemini は送信前に `[Invalid] gemini: tool call ... arguments` / `tool ... parameters` を返します。空の値はそのまま受け付けます。Claude も `Arguments` を同様に扱います。JSON オブジェクトでない場合、`Send` と `SendStream` は `[Invalid] claude: tool call ... arguments` を返すため、そのような呼び出しを含む履歴は修正するまで失敗します。
 
 `xai` と `grok` はどちらも、リクエストがすでに関数ツールを宣言していて、モデルが `grok-*` のチャットモデル（`grok.SupportsXSearch`。`imagine` モデルは除外）である場合に、xAI のサーバー側 `x_search` ツールを追加します。ツールのないリクエストでは何も送りません。`x_search` は xAI 側で実行されます：Grok は同じリクエスト内で X の投稿、ユーザー、スレッドを検索し、その結果から回答します。検索ステップは `Output` から除かれ、xAI は検索ごとに別途課金します（1 つの質問で多数の検索が発生することがあります）。ツールを送らない以外に無効化する方法はありません。
 
@@ -372,7 +372,7 @@ ID は `SessionUUID` によって安定した UUID にハッシュ化される�
 | `claude-code` | セッション、モデル、システムプロンプトごとに 1 つの `claude` CLI プロセスを再利用（生のセッション ID） |
 | `agy` | セッション、モデル、システムプロンプトごとに 1 つの `agy` CLI プロセスを再利用（生のセッション ID）。`router.Config.StateDir` を設定すると、再起動後に `--conversation` で会話を再開 |
 
-`llmrouter.WithCacheTTL(ctx, "1h")` は `claude-code` を 1 時間のプロンプトキャッシュに切り替え、セッションを `router.Config.StateDir` 配下に永続化するため、再起動後も再開できます。それ以外の値では 5 分のキャッシュのままです。
+`llmrouter.WithCacheTTL(ctx, "1h")` は `claude-code` を 1 時間のプロンプトキャッシュに切り替え、セッションを `router.Config.StateDir` 配下に永続化するため、再起動後も再開できます。それ以外の値では 5 分のキャッシュのままです。状態ファイルは `<StateDir>/<session ID>/` に置かれます。ID が `/` や `\` を含む場合、または `.` や `..` の場合は、代わりに `SessionUUID` をフォルダー名に使うため、`StateDir` の外で書き込みや削除が行われることはありません。
 
 ### セルフホストおよびサードパーティの互換エンドポイント
 
@@ -538,14 +538,14 @@ import パスは `github.com/pardnchiu/go-llm-router/core` で、宣言されて
 | `ErrStreamUnsupported` | 上流が非 SSE のコンテンツで応答したときに `StreamError.Err` にラップされる |
 | `OpenStream` | `func(ctx, client, url, headers, body, label) (*http.Response, error)` |
 | `StreamChat` / `StreamResponses` | Chat Completions と Responses API の SSE を解析してイベントチャネルにする |
-| `ScanSSE` | `func(reader *bufio.Reader, handle func(event, data string) bool) error` |
+| `ScanSSE` | `func(reader *bufio.Reader, handle func(event, data string) bool) error`。1 つのフレームが `StreamBodyLimit` を超えると `[Limit]` を返す |
 | `WatchIdle` | `func(body io.ReadCloser, label string) io.ReadCloser`。SSE ボディをアイドルおよび繰り返しのウォッチドッグでラップ（`OpenStream` が適用） |
 | `SetIdleWindow` | `func(body io.Reader, probe time.Duration)`。監視対象ボディの初回プローブまでの遅延を置き換える。Gemini は `TimeoutWait` を設定 |
 | `TouchIdle` | `func(body io.Reader, deltas ...string)`。パーサーがフレームをコンテンツとしてマークし、そのテキストを繰り返し検出に渡す |
 | `DecodeFrame` | `func(body io.Reader, label, data string, v any) (bool, error)`。デコード不能なフレームをスキップし、3 回連続（監視されていないボディでは初回）でエラー |
 | `StreamProbeInterval` / `StreamRecheckInterval` / `StreamMaxProbeFailures` | 30 秒 / 10 秒 / 3 |
 | `StreamRepeatWindow` / `StreamRepeatMaxPeriod` / `StreamRepeatMaxBytes` / `StreamRepeatCheckBytes` | 16 KiB のウィンドウ、最長 4 KiB の繰り返し区間、4 種類の異なるバイト、512 バイトごとにチェック |
-| `StreamBodyLimit` / `ErrorBodyLimit` / `ErrorFrameLimit` / `JSONBodyLimit` | 読み取り上限 64 MiB / 8 KiB / 512 B / 64 KiB。SSE ストリームには上限がなく、`StreamBodyLimit` は現在、非ストリームの音声ダウンロードを制限する |
+| `StreamBodyLimit` / `ErrorBodyLimit` / `ErrorFrameLimit` / `JSONBodyLimit` | 読み取り上限 64 MiB / 8 KiB / 512 B / 64 KiB。`StreamBodyLimit` は単一の SSE フレーム（ストリーム全体ではない）と OpenAI の音声ダウンロードを制限する |
 
 ### 画像
 
@@ -590,8 +590,8 @@ type TTSOptions struct{ Voice, Format string } // wav（デフォルト）/ mp3 
 
 | プロバイダー | STT | TTS | 備考 |
 |---|---|---|---|
-| `openai` | `/v1/audio/transcriptions` | `/v1/audio/speech` | モデルは Agent のモデル。デフォルトの音声は `alloy` |
-| `openrouter` | multipart の `/api/v1/audio/transcriptions` | `/api/v1/audio/speech` | `Voice` が空の場合は OpenRouter カタログにおけるそのモデルの `supported_voices` の先頭エントリに解決。リスト外の音声は有効なリストを示してローカルで失敗。`mp3` のみそのまま通し、その他の `Format` は `pcm` を要求して `WrapPCM16` で WAV にして返す |
+| `openai` | `/v1/audio/transcriptions` | `/v1/audio/speech` | モデルは Agent のモデル。デフォルトの音声は `alloy`。音声が 64 MiB を超えると `[Limit]` を返す |
+| `openrouter` | multipart の `/api/v1/audio/transcriptions` | `/api/v1/audio/speech` | `Voice` が空の場合は OpenRouter カタログにおけるそのモデルの `supported_voices` の先頭エントリに解決。リスト外の音声は有効なリストを示してローカルで失敗。`mp3` のみそのまま通し、その他の `Format` は `pcm` を要求して `WrapPCM16` で WAV にして返す。音声が 256 MiB を超えると `[Limit]` を返すため、長文は `mp3` を使うか分割する |
 | `gemini` | `:generateContent` による逐語トランスクリプト | `:generateContent` の `AUDIO` モダリティ | デフォルトの音声は `Kore`。PCM は `WrapPCM16` で WAV にラップ |
 
 | 関数 | シグネチャ | 説明 |
@@ -658,11 +658,11 @@ type DecisionResult struct {
 | `Load` | `func() (*llmrouter.XxxToken, error)` | keychain からトークンを読み取ってデコード |
 | `HasToken` | `func() bool` | ログイン済みかどうかを返す |
 | `ClearToken` | `func() error` | 旧来のキーも含めてトークンを削除 |
-| `LoginWithCallback` | `func(ctx, onCode/onURL) (*llmrouter.XxxToken, error)` | Copilot は device flow（`*DeviceCode` を渡す）、Codex と Grok は PKCE 認可 URL |
+| `LoginWithCallback` | `func(ctx, onCode/onURL) (*llmrouter.XxxToken, error)` | Copilot は device flow（`*DeviceCode` を渡す）、Codex と Grok は PKCE 認可 URL。Codex と Grok のコールバックは `state` が一致しないリクエストを無視する |
 | `Login` | `func(ctx, onURL, onCode) (*llmrouter.CodexToken, error)` | Codex のみ：ブラウザーコールバックと device code のログインを同時に実行し、最初に得られたトークンを返す |
 | `LoginWithDeviceCode` | `func(ctx, onCode func(*DeviceCode)) (*llmrouter.CodexToken, error)` | Codex のみ：ローカルブラウザーなしの device code ログイン。最大 `TimeoutWait` までポーリング |
 | `Submit` | `func(input string) error` | Grok のみ：貼り付けた認可コードまたはコールバック URL 全体で、保留中の `LoginWithCallback` を完了する |
-| `EnsureFresh` / `EnsureFreshSession` | `func(ctx, token[, refresh]) (...)` | 期限切れの `ExpirySafety`（60 秒）前にリフレッシュ。Copilot はさらに短期間有効なセッショントークンへ交換 |
+| `EnsureFresh` / `EnsureFreshSession` | `func(ctx, token[, refresh]) (...)` | 期限切れの `ExpirySafety`（60 秒）前にリフレッシュ。Copilot はさらに短期間有効なセッショントークンへ交換。Codex と Grok は、ログイン時もリフレッシュ時も、HTTP 200 以外またはアクセストークンのないトークン応答を拒否してエラーを返す |
 
 ### 使用量の照会
 
@@ -710,6 +710,7 @@ type UsageRemaining struct {
 | `claudecode.CheckBinary` / `claudecode.Is` | `func() error` / `func(name string) bool` | `claude` CLI が `PATH` 上にあるか確認。名前が `claude-code` プレフィックスを使っているかを返す |
 | `agy.CheckBinary` / `agy.Is` | `func() error` / `func(name string) bool` | `agy` CLI が `PATH` 上にあるか確認。名前が `agy` プレフィックスを使っているかを返す |
 | `texttool.ErrEmptyReply` | `error` | `[Upstream] reply: neither an answer nor tool calls`。CLI の応答にテキストもツール呼び出しも含まれない場合に（`claude: ...` / `agy: ...` としてラップして）返される |
+| `texttool.SessionDir` | `func(ctx context.Context) string` | CLI プロバイダーのセッション状態を置くフォルダー名。生のセッション ID、または ID が単一の安全なパス要素でない場合は `SessionUUID` |
 | `HTTPErrorLabel` | `func(code int, err error) string` | HTTP 失敗のエラーラベル：context のエラーなら `Canceled` / `Timeout`、レスポンスがなければ `Unavailable`、次にステータスで判定（`Invalid`、`Denied`、`Limit`、`Not found`、`Conflict`、`Timeout`、`Unavailable`）、それ以外は `Upstream` |
 | `TruncateFrame` | `func(data string) string` | エラーメッセージ内の SSE フレームを 512 バイトに制限 |
 | `summary.VoiceReply` | `func(ctx, text string) (string, error)` | keychain の `GEMINI_API_KEY` を使い、Gemini で 320 文字を超えるテキストを読み上げ可能な応答に圧縮 |
