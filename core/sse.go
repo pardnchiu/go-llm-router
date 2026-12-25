@@ -2,9 +2,24 @@ package llmrouter
 
 import (
 	"bufio"
+	"fmt"
 	"io"
 	"strings"
 )
+
+func readSSELine(reader *bufio.Reader, limit int) (string, error) {
+	var line []byte
+	for {
+		chunk, err := reader.ReadSlice('\n')
+		if len(line)+len(chunk) > limit {
+			return "", fmt.Errorf("[Limit] sse: ScanSSE: frame exceeds %d bytes", StreamBodyLimit)
+		}
+		line = append(line, chunk...)
+		if err != bufio.ErrBufferFull {
+			return string(line), err
+		}
+	}
+}
 
 func ScanSSE(reader *bufio.Reader, handle func(event, data string) bool) error {
 	var (
@@ -24,7 +39,7 @@ func ScanSSE(reader *bufio.Reader, handle func(event, data string) bool) error {
 	}
 
 	for {
-		raw, readErr := reader.ReadString('\n')
+		raw, readErr := readSSELine(reader, StreamBodyLimit-data.Len())
 
 		if raw != "" {
 			line := strings.TrimRight(raw, "\r\n")

@@ -33,7 +33,9 @@ func ModelInfos(ctx context.Context, config llmrouter.Config, filter llmrouter.M
 	}
 
 	client := llmrouter.WithUserAgent(&http.Client{Timeout: llmrouter.TimeoutHTTPShort})
-	data, status, err := go_pkg_http.GET[llmrouter.GeminiModels](ctx, client, modelsAPI+"?key="+config.APIKey, nil)
+	data, status, err := go_pkg_http.GET[llmrouter.GeminiModels](ctx, client, modelsAPI, map[string]string{
+		"x-goog-api-key": config.APIKey,
+	})
 	if err != nil {
 		return nil, fmt.Errorf("github.com/pardnchiu/go-pkg/http: GET: %w", err)
 	}

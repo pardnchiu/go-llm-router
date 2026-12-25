@@ -104,11 +104,11 @@ type processState struct {
 
 var stateFileName = strings.NewReplacer("@", "_", "/", "_", "|", "_")
 
-func statePath(stateDir, sessionID, name string) string {
+func statePath(stateDir, sessionDir, name string) string {
 	if stateDir == "" {
 		return ""
 	}
-	return filepath.Join(stateDir, sessionID, ".claude_code", stateFileName.Replace(name)+".json")
+	return filepath.Join(stateDir, sessionDir, ".claude_code", stateFileName.Replace(name)+".json")
 }
 
 func (p *process) restore(path string) {
