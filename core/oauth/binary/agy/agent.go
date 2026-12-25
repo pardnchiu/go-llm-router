@@ -80,7 +80,7 @@ func (a *Agent) Send(ctx context.Context, messages []llmrouter.Message, toolDefs
 
 	spec := texttool.SpecOf(system, effort)
 	list := texttool.Fingerprints(rest)
-	path := statePath(a.stateDir, sessionID, slot)
+	path := statePath(a.stateDir, texttool.SessionDir(ctx), slot)
 	p.persist = path != ""
 
 	if p.persist && !p.loaded {

@@ -126,11 +126,11 @@ var stateFileName = strings.NewReplacer("@", "_", "/", "_", "|", "_")
 
 var conversationIDPattern = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
 
-func statePath(stateDir, sessionID, name string) string {
+func statePath(stateDir, sessionDir, name string) string {
 	if stateDir == "" {
 		return ""
 	}
-	return filepath.Join(stateDir, sessionID, ".agy", stateFileName.Replace(name)+".json")
+	return filepath.Join(stateDir, sessionDir, ".agy", stateFileName.Replace(name)+".json")
 }
 
 func workspace() (string, error) {
