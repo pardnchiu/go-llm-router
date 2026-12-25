@@ -14,7 +14,7 @@ const (
 	messagesAPI = "https://api.anthropic.com/v1/messages"
 )
 
-func (a *Agent) buildRequestBody(messages []llmrouter.Message, tools []llmrouter.Tool, reasoning llmrouter.Reasoning) map[string]any {
+func (a *Agent) buildRequestBody(messages []llmrouter.Message, tools []llmrouter.Tool, reasoning llmrouter.Reasoning) (map[string]any, error) {
 	var systemPrompts []map[string]any
 	var newMessages []map[string]any
 
@@ -29,7 +29,10 @@ func (a *Agent) buildRequestBody(messages []llmrouter.Message, tools []llmrouter
 			continue
 		}
 
-		message := a.convertToMessage(msg)
+		message, err := a.convertToMessage(msg)
+		if err != nil {
+			return nil, err
+		}
 		newMessages = append(newMessages, message)
 	}
 
@@ -53,7 +56,7 @@ func (a *Agent) buildRequestBody(messages []llmrouter.Message, tools []llmrouter
 	}
 	a.applyReasoning(requestBody, reasoning)
 
-	return requestBody
+	return requestBody, nil
 }
 
 func (a *Agent) applyMode(body map[string]any, mode llmrouter.Mode) bool {
@@ -78,7 +81,10 @@ func (a *Agent) headers(fast bool) map[string]string {
 }
 
 func (a *Agent) Send(ctx context.Context, messages []llmrouter.Message, tools []llmrouter.Tool, reasoning llmrouter.Reasoning, mode llmrouter.Mode) (*llmrouter.Output, int, error) {
-	requestBody := a.buildRequestBody(messages, tools, reasoning)
+	requestBody, err := a.buildRequestBody(messages, tools, reasoning)
+	if err != nil {
+		return nil, 0, err
+	}
 	llmrouter.ApplyTemperature(ctx, requestBody)
 	fast := a.applyMode(requestBody, mode)
 
@@ -99,7 +105,7 @@ func (a *Agent) Send(ctx context.Context, messages []llmrouter.Message, tools []
 	return out, code, nil
 }
 
-func (a *Agent) convertToMessage(message llmrouter.Message) map[string]any {
+func (a *Agent) convertToMessage(message llmrouter.Message) (map[string]any, error) {
 	if message.ToolCallID != "" {
 		var toolResultContent any = message.Content
 		if parts, ok := message.Content.([]llmrouter.ContentPart); ok {
@@ -137,14 +143,18 @@ func (a *Agent) convertToMessage(message llmrouter.Message) map[string]any {
 					"content":     toolResultContent,
 				},
 			},
-		}
+		}, nil
 	}
 
 	if len(message.ToolCalls) > 0 {
 		var content []map[string]any
 		for _, tool := range message.ToolCalls {
 			var input map[string]any
-			json.Unmarshal([]byte(tool.Function.Arguments), &input)
+			if tool.Function.Arguments != "" {
+				if err := json.Unmarshal([]byte(tool.Function.Arguments), &input); err != nil {
+					return nil, fmt.Errorf("[Invalid] claude: tool call %q arguments: %w", tool.Function.Name, err)
+				}
+			}
 			if input == nil {
 				input = map[string]any{}
 			}
@@ -158,7 +168,7 @@ func (a *Agent) convertToMessage(message llmrouter.Message) map[string]any {
 		return map[string]any{
 			"role":    message.Role,
 			"content": content,
-		}
+		}, nil
 	}
 
 	if parts, ok := message.Content.([]llmrouter.ContentPart); ok {
@@ -187,13 +197,13 @@ func (a *Agent) convertToMessage(message llmrouter.Message) map[string]any {
 		return map[string]any{
 			"role":    message.Role,
 			"content": content,
-		}
+		}, nil
 	}
 
 	return map[string]any{
 		"role":    message.Role,
 		"content": message.Content,
-	}
+	}, nil
 }
 
 func markCacheControl(message map[string]any) {

@@ -16,6 +16,7 @@ const (
 	transcriptionAPI = "https://openrouter.ai/api/v1/audio/transcriptions"
 	speechAPI        = "https://openrouter.ai/api/v1/audio/speech"
 	defaultAudioMime = "audio/mpeg"
+	speechBodyLimit  = 256 << 20
 )
 
 type speechModels struct {
@@ -116,9 +117,12 @@ func (a *Agent) Speak(ctx context.Context, text string, opts llmrouter.TTSOption
 		return nil, fmt.Errorf("openrouter speech: http %d: %s", resp.StatusCode, strings.TrimSpace(string(raw)))
 	}
 
-	audio, err := io.ReadAll(io.LimitReader(resp.Body, llmrouter.StreamBodyLimit))
+	audio, err := io.ReadAll(io.LimitReader(resp.Body, speechBodyLimit+1))
 	if err != nil {
 		return nil, fmt.Errorf("io.ReadAll: %w", err)
+	}
+	if len(audio) > speechBodyLimit {
+		return nil, fmt.Errorf("[Limit] openrouter speech: audio exceeds %d bytes; use mp3 or split the text", speechBodyLimit)
 	}
 	mime := resp.Header.Get("Content-Type")
 	if format == "pcm" {

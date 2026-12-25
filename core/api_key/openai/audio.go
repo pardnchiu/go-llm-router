@@ -94,9 +94,12 @@ func (a *Agent) Speak(ctx context.Context, text string, opts llmrouter.TTSOption
 		return nil, fmt.Errorf("openai speech: http %d: %s", resp.StatusCode, strings.TrimSpace(string(raw)))
 	}
 
-	audio, err := io.ReadAll(resp.Body)
+	audio, err := io.ReadAll(io.LimitReader(resp.Body, llmrouter.StreamBodyLimit+1))
 	if err != nil {
 		return nil, fmt.Errorf("io.ReadAll: %w", err)
+	}
+	if len(audio) > llmrouter.StreamBodyLimit {
+		return nil, fmt.Errorf("[Limit] openai speech: audio exceeds %d bytes", llmrouter.StreamBodyLimit)
 	}
 	mime := resp.Header.Get("Content-Type")
 	if mime == "" {
